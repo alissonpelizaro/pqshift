@@ -270,6 +270,9 @@ pre code { font: inherit; background: none; border: 0; padding: 0; }
   font: 500 0.84em/1 var(--mono); background: #fff; border: 1px solid var(--rule);
   padding: 2px 5px; white-space: nowrap; color: var(--ink);
 }
+@media (max-width: 720px) {
+  :not(pre) > code { white-space: normal; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+}
 
 /* ------------------------------------------------------------ tables (drawing schedules) */
 .table-wrap { overflow-x: auto; margin: 24px 0; border: 1.5px solid var(--ink); background: #fff; }

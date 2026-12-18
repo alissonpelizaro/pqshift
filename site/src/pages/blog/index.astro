@@ -1,0 +1,90 @@
+---
+import Base from "../../layouts/Base.astro";
+import { allPosts, author, formatDate, postHref, readingMinutes, sheet } from "../../lib/blog";
+import "../../styles/doc.css";
+import "../../styles/blog.css";
+
+const base = import.meta.env.BASE_URL;
+const posts = await allPosts();
+const [lead, ...rest] = posts;
+const who = author("alisson-pelizaro");
+const img = (src: string) => `${base}${src.replace(/^\//, "")}`;
+const latest = posts.reduce((a, p) => (p.data.date > a ? p.data.date : a), posts[0].data.date);
+const description = "Field notes on the post-quantum migration: harvest-now-decrypt-later, FIPS 203/204/205, NIST IR 8547 and CNSA 2.0 deadlines, cryptographic inventories, CBOMs, hybrid TLS and SSH, certificates and CI gates.";
+
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  name: "PQShift field notes",
+  description,
+  url: new URL(`${base}blog/`, Astro.site).href,
+  author: { "@type": "Person", name: who.name, url: who.url, sameAs: [who.url] },
+  blogPost: posts.map((p) => ({
+    "@type": "BlogPosting",
+    headline: p.data.title,
+    url: new URL(postHref(p.id), Astro.site).href,
+    datePublished: p.data.date.toISOString(),
+    author: { "@type": "Person", name: author(p.data.author).name },
+  })),
+};
+---
+<Base title="Field notes" description={description} active="blog">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </Fragment>
+
+  <div class="blog wrap">
+    <header class="doc-head blog-head">
+      <div class="title">
+        <p class="kicker"><span>PQShift</span><span>Field notes</span></p>
+        <h1>Notes from the <em>post-quantum</em> migration</h1>
+        <p class="lede">What breaks, what the standards say, which dates are fixed, and how to find and replace quantum-vulnerable cryptography in a real codebase. Written for engineers who have to do the work.</p>
+        <p class="byline">By <a rel="author" href={who.url}>{who.name}</a><span>·</span><a href={`${base}blog/rss.xml`}>RSS feed</a></p>
+      </div>
+      <div class="cells" aria-hidden="true">
+        <span class="sheet"><span class="label">Register</span>B</span>
+        <span><span class="label">Sheets</span>{posts.length}</span>
+        <span><span class="label">Updated</span>{latest.toISOString().slice(0, 10)}</span>
+      </div>
+    </header>
+
+    <a class="lead-card" href={postHref(lead.id)}>
+      <span class="plate"><img src={img(lead.data.image.src)} alt={lead.data.image.alt} width="1600" height="900" fetchpriority="high" /><span class="tab">{sheet(lead)}</span></span>
+      <span class="body">
+        <span class="meta">{lead.data.tags[0]} · {formatDate(lead.data.date)} · {readingMinutes(lead)} min</span>
+        <span class="ttl">{lead.data.title}</span>
+        <span class="desc">{lead.data.description}</span>
+        <span class="more">Read sheet {sheet(lead)} <span class="k">→</span></span>
+      </span>
+    </a>
+
+    <div class="cards sheets">
+      {rest.map((p) => (
+        <a class="card" href={postHref(p.id)}>
+          <span class="plate"><img src={img(p.data.image.src)} alt={p.data.image.alt} width="1600" height="900" loading="lazy" /><span class="tab">{sheet(p)}</span></span>
+          <span class="meta">{p.data.tags[0]} · {readingMinutes(p)} min</span>
+          <span class="ttl">{p.data.title}</span>
+          <span class="desc">{p.data.description}</span>
+        </a>
+      ))}
+    </div>
+
+    <section class="register" aria-label="Drawing register">
+      <p class="label">Drawing register</p>
+      <table>
+        <thead><tr><th>Sheet</th><th>Title</th><th>Topic</th><th>Published</th><th>Reading</th></tr></thead>
+        <tbody>
+          {posts.map((p) => (
+            <tr>
+              <td class="no">{sheet(p)}</td>
+              <td><a href={postHref(p.id)}>{p.data.title}</a></td>
+              <td>{p.data.tags[0]}</td>
+              <td class="mono">{p.data.date.toISOString().slice(0, 10)}</td>
+              <td class="mono">{readingMinutes(p)} min</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</Base>

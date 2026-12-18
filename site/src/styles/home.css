@@ -174,3 +174,16 @@ section.on-blue { background: var(--blue); background-image: var(--grid-blue); c
   .facts-grid span { font-size: 13px; }
   .facts-grid > div { padding: 12px 12px 14px; }
 }
+
+/* ------------------------------------------------------------ field notes strip */
+.note-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.note-card { display: grid; align-content: start; gap: 10px; text-decoration: none; color: var(--ink); }
+.note-plate { position: relative; display: block; border: 1.5px solid var(--ink); background: var(--ink); overflow: hidden; }
+.note-plate img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 0.5s ease; }
+.note-tab { position: absolute; left: -1px; bottom: -1px; padding: 6px 9px 5px; background: var(--ink); color: #fff; font: 600 10.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.note-meta { margin-top: 4px; font: 600 10.5px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
+.note-ttl { font: 800 24px/1.08 var(--display); font-stretch: 76%; }
+.note-card:hover .note-plate img { transform: scale(1.035); }
+.note-card:hover .note-ttl { color: var(--blue); }
+@media (prefers-reduced-motion: reduce) { .note-plate img { transition: none; } }
+@media (max-width: 900px) { .note-grid { grid-template-columns: 1fr; gap: 36px; } }

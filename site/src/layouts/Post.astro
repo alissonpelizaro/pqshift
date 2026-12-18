@@ -1,0 +1,165 @@
+---
+import Base from "./Base.astro";
+import { allPosts, author, formatDate, postHref, readingMinutes, related, sheet, type Post } from "../lib/blog";
+import "../styles/doc.css";
+import "../styles/blog.css";
+
+interface Props {
+  entry: Post;
+  headings: { depth: number; slug: string; text: string }[];
+}
+const { entry, headings } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const d = entry.data;
+const who = author(d.author);
+const no = sheet(entry);
+const minutes = readingMinutes(entry);
+const toc = headings.filter((h) => h.depth === 2);
+const more = related(entry, await allPosts());
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const hero = `${base}${d.image.src.replace(/^\//, "")}`;
+const ogImage = d.image.src.replace(/^\//, "").replace(/\.jpg$/, "-og.jpg");
+const repo = "https://github.com/alissonpelizaro/pqshift";
+
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: d.title,
+  description: d.description,
+  datePublished: d.date.toISOString(),
+  dateModified: (d.updated ?? d.date).toISOString(),
+  image: [new URL(hero, Astro.site).href],
+  keywords: d.tags.join(", "),
+  wordCount: (entry.body ?? "").split(/\s+/).filter(Boolean).length,
+  mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+  author: { "@type": "Person", name: who.name, url: who.url, sameAs: [who.url] },
+  publisher: { "@type": "Organization", name: "PQShift", url: new URL(base, Astro.site).href, logo: { "@type": "ImageObject", url: new URL(`${base}og.png`, Astro.site).href } },
+  about: { "@type": "SoftwareApplication", name: "PQShift", applicationCategory: "SecurityApplication", operatingSystem: "Linux, macOS, Windows", url: new URL(base, Astro.site).href, license: "https://www.apache.org/licenses/LICENSE-2.0", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
+};
+---
+<Base title={d.title} description={d.description} active="blog" searchSection="Blog" image={ogImage} type="article">
+  <Fragment slot="head">
+    <meta property="article:published_time" content={d.date.toISOString()} />
+    {d.updated && <meta property="article:modified_time" content={d.updated.toISOString()} />}
+    <meta property="article:author" content={who.url} />
+    <meta name="author" content={who.name} />
+    {d.tags.map((t) => <meta property="article:tag" content={t} />)}
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </Fragment>
+
+  <div class="post wrap" style={`--chap: "${no}"`}>
+    <nav class="crumbs" aria-label="Breadcrumb" data-pagefind-ignore>
+      <a href={base}>PQShift</a><span>/</span><a href={`${base}blog/`}>Field notes</a><span>/</span><span aria-current="page">{no}</span>
+    </nav>
+
+    <header class="doc-head post-head">
+      <div class="title">
+        <p class="kicker" data-pagefind-ignore><span>Field notes</span><span>{d.tags[0]}</span></p>
+        <h1>{d.title}</h1>
+        <p class="lede">{d.description}</p>
+        <p class="byline" data-pagefind-ignore>
+          By <a rel="author" href={who.url}>{who.name}</a>
+          <span>·</span><time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+          <span>·</span>{minutes} min read
+        </p>
+      </div>
+      <div class="cells" aria-hidden="true" data-pagefind-ignore>
+        <span class="sheet"><span class="label">Sheet</span>{no}</span>
+        <span><span class="label">Published</span>{d.date.toISOString().slice(0, 10)}</span>
+        <span><span class="label">Reading</span>{minutes} min</span>
+      </div>
+    </header>
+
+    <figure class="post-hero">
+      <img src={hero} alt={d.image.alt} width="1600" height="900" fetchpriority="high" />
+      <figcaption data-pagefind-ignore>
+        <span class="tab">Plate {no}</span>
+        <span>Photo: <a href={d.image.source}>{d.image.credit}</a>, {d.image.licenseUrl ? <a href={d.image.licenseUrl}>{d.image.license}</a> : d.image.license}, via Wikimedia Commons. Cropped.</span>
+      </figcaption>
+    </figure>
+
+    <div class="post-grid">
+      <article class="prose post-body">
+        <slot />
+      </article>
+
+      <aside class="post-aside" data-pagefind-ignore>
+        {toc.length > 1 && (
+          <div class="toc-block">
+            <p class="label">In this note</p>
+            <ol>
+              {toc.map((h, i) => <li><a href={`#${h.slug}`} data-toc={h.slug}><span class="n">{i + 1}</span>{h.text}</a></li>)}
+            </ol>
+          </div>
+        )}
+        <div class="toc-block">
+          <p class="label">Filed under</p>
+          <ul class="tags">{d.tags.map((t) => <li>{t}</li>)}</ul>
+        </div>
+        <div class="toc-block">
+          <p class="label">Try it</p>
+          <a class="aside-cta" href={`${base}docs/quickstart/`}><span>Scan a repository in five minutes</span><span class="k">→</span></a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="author-card" aria-label="About the author" data-pagefind-ignore>
+      <span class="label">Author</span>
+      <div>
+        <p class="name"><a rel="author" href={who.url}>{who.name}</a></p>
+        <p class="role">{who.role}</p>
+        <p class="bio">{who.bio}</p>
+      </div>
+      <a class="btn small" href={who.url}><span class="t">LinkedIn</span><span class="k">↗</span></a>
+    </section>
+
+    <section class="post-cta" data-pagefind-ignore>
+      <div>
+        <p class="label">PQShift · open source · Apache-2.0</p>
+        <p class="pitch">Find every RSA, Diffie-Hellman and elliptic-curve dependency in your estate, ranked by the data it protects.</p>
+      </div>
+      <pre class="codeblock"><code>go install github.com/alissonpelizaro/pqshift/cmd/pqshift@latest
+pqshift scan .</code></pre>
+      <div class="actions">
+        <a class="btn primary" href={`${base}docs/quickstart/`}><span class="t">Quickstart</span><span class="k">→</span></a>
+        <a class="btn" href={repo}><span class="t">GitHub</span><span class="k">↗</span></a>
+      </div>
+    </section>
+
+    {more.length > 0 && (
+      <section class="related" aria-label="Related notes" data-pagefind-ignore>
+        <p class="label">Related sheets</p>
+        <div class="cards">
+          {more.map((p) => (
+            <a class="card" href={postHref(p.id)}>
+              <span class="plate"><img src={`${base}${p.data.image.src.replace(/^\//, "")}`} alt="" loading="lazy" width="1600" height="900" /><span class="tab">{sheet(p)}</span></span>
+              <span class="meta">{p.data.tags[0]} · {readingMinutes(p)} min</span>
+              <span class="ttl">{p.data.title}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+
+  <script>
+    const links = new Map<string, HTMLElement>();
+    document.querySelectorAll<HTMLElement>("[data-toc]").forEach((a) => links.set(a.dataset.toc!, a));
+    if (links.size) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute("aria-current"));
+          links.get(e.target.id)?.setAttribute("aria-current", "true");
+        }
+      }, { rootMargin: "-20% 0px -70% 0px" });
+      document.querySelectorAll(".prose h2[id]").forEach((h) => io.observe(h));
+    }
+    document.querySelectorAll(".prose > table").forEach((t) => {
+      const w = document.createElement("div");
+      w.className = "table-wrap";
+      t.replaceWith(w);
+      w.appendChild(t);
+    });
+  </script>
+</Base>

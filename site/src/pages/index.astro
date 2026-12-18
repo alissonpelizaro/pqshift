@@ -7,6 +7,7 @@ import rules from "../data/rules.json";
 import algorithms from "../data/algorithms.json";
 import libraries from "../data/libraries.json";
 import bench from "../data/bench.json";
+import { allPosts, postHref, readingMinutes, sheet } from "../lib/blog";
 import "../styles/home.css";
 
 const base = import.meta.env.BASE_URL;
@@ -49,6 +50,11 @@ const milestones = [
   { date: "2033-12-31", label: "CNSA 2.0 exclusive for web, cloud and operating systems", who: "NSA" },
   { date: "2035-12-31", label: "Quantum-vulnerable public-key algorithms disallowed", who: "NIST" },
 ];
+const posts = await allPosts();
+const notes = ["harvest-now-decrypt-later", "why-grep-cannot-find-your-cryptography", "hybrid-key-exchange-x25519mlkem768"]
+  .map((id) => posts.find((p) => p.id === id))
+  .filter((p) => p !== undefined);
+
 const t0 = Date.parse("2024-01-01"), t1 = Date.parse("2036-06-30");
 const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
 ---
@@ -248,6 +254,27 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
         <span class="k">with</span>:
           <span class="k">fail-on</span>: <span class="s">high</span>
           <span class="k">baseline</span>: <span class="s">.pqshift/baseline.json</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ======================================================== field notes -->
+  <section class="block" id="notes">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="num"><b>B</b><small>{String(posts.length).padStart(2, "0")}</small></span><span class="rule" data-title="Field notes"></span>
+        <h2>Notes from the <em>post‑quantum migration.</em></h2>
+        <p>Long-form articles on the threat, the standards and the deadlines, and on the engineering work itself: what to inventory, how hybrids behave on the wire, and how to stop new quantum-vulnerable code in CI.</p>
+      </header>
+      <div class="note-grid">
+        {notes.map((p) => (
+          <a class="note-card" href={postHref(p.id)}>
+            <span class="note-plate"><img src={`${base}${p.data.image.src.replace(/^\//, "")}`} alt={p.data.image.alt} width="1600" height="900" loading="lazy" decoding="async" /><span class="note-tab">{sheet(p)}</span></span>
+            <span class="note-meta">{p.data.tags[0]} · {readingMinutes(p)} min</span>
+            <span class="note-ttl">{p.data.title}</span>
+          </a>
+        ))}
+      </div>
+      <p class="tl-note"><a href={`${base}blog/`}>All {posts.length} field notes →</a></p>
     </div>
   </section>
 
