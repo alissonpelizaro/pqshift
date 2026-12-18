@@ -1,0 +1,123 @@
+# C/C++ detection rules: OpenSSL (1.x and 3.x APIs), mbedTLS, libsodium, liboqs.
+rules:
+  - id: c.openssl.rsa-generate
+    languages: [c, cpp]
+    pattern: '\bRSA_generate_key(?:_ex)?\s*\(\s*(?:[^,()]+,\s*)?(\d+)?'
+    algorithm: RSA
+    function: keygen
+    keySizeGroup: 1
+    description: RSA key generation with the OpenSSL 1.x API.
+  - id: c.openssl.evp-rsa-gen
+    languages: [c, cpp]
+    pattern: '\bEVP_RSA_gen\s*\(\s*(\d+)?'
+    algorithm: RSA
+    function: keygen
+    keySizeGroup: 1
+    description: RSA key generation with EVP_RSA_gen (OpenSSL 3).
+  - id: c.openssl.rsa-encrypt
+    languages: [c, cpp]
+    pattern: '\b(?:RSA_public_encrypt|RSA_private_decrypt|RSA_private_encrypt|RSA_public_decrypt)\s*\('
+    algorithm: RSA
+    function: encrypt
+    description: Raw RSA encryption with OpenSSL.
+  - id: c.openssl.rsa-sign
+    languages: [c, cpp]
+    pattern: '\bRSA_(?:sign|verify)\s*\('
+    algorithm: RSA
+    function: sign
+    description: RSA signature with OpenSSL.
+  - id: c.openssl.ec-curve
+    languages: [c, cpp]
+    pattern: '\bEC_(?:KEY_new_by_curve_name|GROUP_new_by_curve_name)\s*\(\s*(NID_\w+)'
+    algorithm: EC
+    function: keygen
+    curveGroup: 1
+    description: Elliptic-curve key or group with OpenSSL.
+  - id: c.openssl.ecdsa
+    languages: [c, cpp]
+    pattern: '\bECDSA_(?:sign|do_sign|verify|do_verify)\s*\('
+    algorithm: ECDSA
+    function: sign
+    description: ECDSA signature with OpenSSL.
+  - id: c.openssl.ecdh
+    languages: [c, cpp]
+    pattern: '\bECDH_compute_key\s*\('
+    algorithm: ECDH
+    function: key-agree
+    description: ECDH key agreement with OpenSSL.
+  - id: c.openssl.dh
+    languages: [c, cpp]
+    pattern: '\bDH_(?:new|generate_key|generate_parameters_ex|compute_key)\s*\('
+    algorithm: DH
+    function: key-agree
+    description: Finite-field Diffie-Hellman with OpenSSL.
+  - id: c.openssl.dsa
+    languages: [c, cpp]
+    pattern: '\bDSA_(?:generate_parameters_ex|sign|do_sign|new)\s*\('
+    algorithm: DSA
+    function: sign
+    description: DSA with OpenSSL.
+  - id: c.openssl.evp-pkey-id
+    languages: [c, cpp]
+    pattern: '\bEVP_PKEY_(?:CTX_new_id|keygen_init|assign|new_raw_private_key)\s*\(\s*EVP_PKEY_(RSA_PSS|RSA|EC|X25519|X448|ED25519|ED448|DHX|DH|DSA)\b'
+    algorithmGroup: 1
+    algorithmMap: {RSA_PSS: RSA-PSS, DHX: DH}
+    functionGroup: 1
+    functionMap: {RSA_PSS: sign, X25519: key-agree, X448: key-agree, ED25519: sign, ED448: sign, DH: key-agree, DHX: key-agree, DSA: sign}
+    keySizeNear: 'EVP_PKEY_CTX_set_rsa_keygen_bits\s*\([^,]+,\s*(\d+)'
+    curveNear: 'EVP_PKEY_CTX_set_ec_paramgen_curve_nid\s*\([^,]+,\s*(NID_\w+)'
+    window: 8
+    description: OpenSSL EVP key context for a classical algorithm.
+  - id: c.openssl.evp-pkey-name
+    languages: [c, cpp]
+    pattern: '\bEVP_PKEY_(?:Q_keygen|CTX_new_from_name)\s*\([^";]*"([\w-]+)"\s*(?:,\s*(?:\(size_t\)\s*)?(\d+)|,\s*"([\w-]+)")?'
+    algorithmGroup: 1
+    function: keygen
+    keySizeGroup: 2
+    curveGroup: 3
+    description: OpenSSL 3 key generation by algorithm name.
+  - id: c.openssl.tls-groups
+    languages: [c, cpp]
+    pattern: '\bSSL_(?:CTX_)?set1_(?:groups|curves)_list\s*\([^"]*"([^"]+)"'
+    listGroup: 1
+    function: key-agree
+    description: TLS key-exchange groups configured in code.
+  - id: c.openssl.tmp-ecdh
+    languages: [c, cpp]
+    pattern: '\bSSL_CTX_set_tmp_ecdh\s*\('
+    algorithm: ECDH
+    function: key-agree
+    description: Fixed TLS ECDH parameters.
+  - id: c.openssl.legacy-evp
+    languages: [c, cpp]
+    pattern: '\bEVP_(des_ede3\w*|des_ede\w*|des_\w+|rc4\w*|rc2_\w+|bf_\w+|md5|md4|sha1)\s*\(\s*\)'
+    algorithmGroup: 1
+    description: Legacy cipher or hash through the OpenSSL EVP API.
+  - id: c.mbedtls
+    languages: [c, cpp]
+    imports: [mbedtls]
+    pattern: '\bmbedtls_(rsa|ecdsa|ecdh|dhm|ecp)_(?:gen_key|genkey|setup|make_params|calc_secret|sign|write_signature|pkcs1_encrypt|group_load)\w*\s*\('
+    algorithmGroup: 1
+    algorithmMap: {rsa: RSA, ecdsa: ECDSA, ecdh: ECDH, dhm: DH, ecp: EC}
+    description: Classical public-key API in mbedTLS.
+  - id: c.libsodium
+    languages: [c, cpp]
+    imports: [sodium]
+    pattern: '\bcrypto_(box|kx|scalarmult|sign)_(?:keypair|seed_keypair|easy|detached|client_session_keys|server_session_keys|curve25519)?\w*\s*\('
+    algorithmGroup: 1
+    algorithmMap: {box: X25519, kx: X25519, scalarmult: X25519, sign: Ed25519}
+    description: Classical public-key API in libsodium.
+  - id: c.liboqs.kem
+    languages: [c, cpp]
+    imports: [oqs]
+    pattern: '\bOQS_KEM_new\s*\(\s*"?(OQS_KEM_alg_\w+|[\w-]+)'
+    algorithmGroup: 1
+    function: encapsulate
+    description: Post-quantum KEM with liboqs.
+  - id: c.liboqs.sig
+    languages: [c, cpp]
+    imports: [oqs]
+    pattern: '\bOQS_SIG_new\s*\(\s*"?(OQS_SIG_alg_\w+|[\w-]+)'
+    algorithmGroup: 1
+    function: sign
+    description: Post-quantum signature with liboqs.

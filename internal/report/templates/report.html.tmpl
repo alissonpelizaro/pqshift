@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQShift report · {{.Res.Target}}</title>
+<style>
+:root{--paper:#f1ece2;--paper2:#e8e1d3;--ink:#16150f;--ink2:#4a473e;--ink3:#7a7567;--rule:#cfc6b4;
+--signal:#e5462c;--amber:#c98712;--lattice:#0f6e5a;--sky:#2f5d8a;
+--serif:"Iowan Old Style","Charter","Georgia",serif;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans)}
+body{margin:0;background-image:radial-gradient(circle,rgba(22,21,15,.07) 1px,transparent 1.2px);background-size:22px 22px}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 32px 80px}
+.label{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+header{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:20px}
+.brand{display:flex;gap:10px;align-items:center;font:700 13px/1 var(--mono);letter-spacing:.08em}
+.brand i{width:14px;height:14px;display:inline-block;background:
+ radial-gradient(circle at 3px 3px,var(--ink) 1.6px,transparent 2px) 0 0/7px 7px}
+h1{font:400 44px/1.05 var(--serif);margin:14px 0 8px;letter-spacing:-.01em;word-break:break-word}
+.meta{font:12px/1.6 var(--mono);color:var(--ink2)}
+.meta b{color:var(--ink);font-weight:600}
+.stamp{border:2px solid var(--ink);padding:10px 14px;text-align:right;font:12px/1.4 var(--mono);background:var(--paper)}
+.stamp strong{display:block;font:400 34px/1 var(--serif);margin-top:4px}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:28px;margin-top:28px}
+.panel{background:var(--paper);border:1px solid var(--rule);padding:22px}
+.panel h2{font:400 22px/1.2 var(--serif);margin:6px 0 14px}
+.readiness{font:400 88px/0.9 var(--serif);letter-spacing:-.03em}
+.readiness small{font-size:34px}
+.dots{display:grid;grid-template-columns:repeat(16,1fr);gap:5px;margin:18px 0 12px}
+.dots span{aspect-ratio:1;border-radius:50%;background:var(--signal)}
+.dots span.safe{background:var(--lattice)}
+.dots span.broken{background:var(--ink)}
+.dots span.unknown{background:transparent;border:1.5px solid var(--ink3)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:11px var(--mono);color:var(--ink2)}
+.cats{list-style:none;margin:10px 0 0;padding:0}
+.cats li{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--rule);font-size:13.5px}
+.cats code{font:11px var(--mono);color:var(--ink2)}
+.cats b{font:500 15px var(--mono)}
+.legend em{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;font-style:normal}
+.sev{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.sev div{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 16px}
+.sev strong{display:block;font:400 40px/1 var(--serif)}
+.sev .critical strong{color:var(--signal)}.sev .high strong{color:#b53a22}.sev .medium strong{color:var(--amber)}.sev .low strong{color:var(--sky)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:18px;border-top:1px solid var(--ink)}
+.facts div{padding:12px 0}.facts strong{font:400 26px/1 var(--serif);display:block;margin-top:6px}
+.inv{width:100%;border-collapse:collapse;font-size:13px}
+.inv td{padding:7px 0;border-bottom:1px dashed var(--rule);vertical-align:middle}
+.inv td.n{text-align:right;font:12px var(--mono);width:44px}
+.inv .bar{height:6px;background:var(--rule);position:relative;width:100%}
+.inv .bar i{position:absolute;inset:0 auto 0 0;background:var(--signal)}
+.inv .bar i.safe{background:var(--lattice)}.inv .bar i.broken{background:var(--ink)}.inv .bar i.unknown{background:var(--ink3)}
+.pill{font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border:1px solid currentColor;white-space:nowrap}
+.pill.safe{color:var(--lattice)}.pill.vuln{color:var(--signal)}.pill.broken{color:var(--ink);background:var(--ink);color:var(--paper)}.pill.unknown{color:var(--ink3)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:34px 0 0;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.tools h2{font:400 30px/1 var(--serif);margin:0 auto 0 0}
+.chip{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ink);background:transparent;padding:8px 10px;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+input[type=search]{font:13px var(--mono);border:1px solid var(--ink);background:var(--paper);padding:8px 10px;width:260px;color:var(--ink)}
+.f{border-bottom:1px solid var(--rule)}
+.f summary{list-style:none;display:grid;grid-template-columns:92px 44px minmax(0,1.2fr) minmax(0,1fr) 70px;gap:14px;align-items:center;padding:12px 4px;cursor:pointer}
+.f summary::-webkit-details-marker{display:none}
+.f summary:hover{background:var(--paper2)}
+.s{font:700 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 6px;text-align:center}
+.s.critical{background:var(--signal);color:#fff}.s.high{border:1.5px solid var(--signal);color:var(--signal)}
+.s.medium{border:1.5px solid var(--amber);color:var(--amber)}.s.low{border:1.5px solid var(--sky);color:var(--sky)}.s.info{border:1px dashed var(--ink3);color:var(--ink3)}
+.prio{font:600 12px var(--mono)}
+.t{font-weight:600}.loc{font:12px var(--mono);color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catid{font:11px var(--mono);color:var(--ink3);text-align:right}
+.body{padding:4px 4px 18px 150px;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;font-size:14px}
+.body pre{grid-column:1/-1;margin:0;background:var(--ink);color:#efe9dc;font:12.5px/1.5 var(--mono);padding:12px 14px;overflow:auto}
+.body p{margin:4px 0 0}.fix{border-left:3px solid var(--lattice);padding-left:12px}
+.tags span{font:11px var(--mono);border:1px solid var(--rule);padding:2px 6px;margin:0 6px 6px 0;display:inline-block}
+footer{margin-top:48px;border-top:2px solid var(--ink);padding-top:16px;display:flex;justify-content:space-between;gap:20px;font:12px/1.6 var(--mono);color:var(--ink2)}
+footer a{color:var(--ink)}
+.empty{padding:40px;text-align:center;font:400 22px var(--serif);color:var(--lattice)}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.f summary{grid-template-columns:80px 1fr}.loc,.catid,.prio{display:none}.body{padding-left:4px;grid-template-columns:1fr}}
+@media print{body{background:none}.tools .chip,.tools input{display:none}details{open:true}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="brand"><i></i>PQSHIFT <span class="label">/ cryptographic inventory report</span></div>
+    <h1>{{.Res.Target}}</h1>
+    <div class="meta">Generated <b>{{.Generated}}</b> · profile <b>{{.Res.Profile}}</b> · <b>{{.Res.Summary.FilesScanned}}</b> files · <b>{{.Res.DurationMs}}</b> ms · pqshift {{.Res.Version}}</div>
+  </div>
+  <div class="stamp"><span class="label">Assets inventoried</span><strong>{{.Res.Summary.Assets}}</strong></div>
+</header>
+
+<div class="grid">
+  <section class="panel">
+    <span class="label">Quantum readiness</span>
+    <div class="readiness">{{.Res.Summary.Readiness}}<small>%</small></div>
+    <div class="meta">{{.Res.Summary.QuantumSafe}} of {{.Res.Summary.PublicKeyAssets}} public-key assets use post-quantum or hybrid cryptography.</div>
+    <div class="dots" aria-label="One dot per public-key asset">{{range .Dots}}<span class="{{.Class}}" title="{{.Title}}"></span>{{end}}</div>
+    <div class="legend"><span><em style="background:var(--lattice)"></em>quantum-safe</span><span><em style="background:var(--signal)"></em>vulnerable</span><span><em style="background:var(--ink)"></em>broken</span></div>
+    {{if .ByCategory}}<span class="label" style="margin-top:30px;display:block">By category</span>
+    <ul class="cats">{{range .ByCategory}}<li><code>{{.ID}}</code><span>{{.Title}}</span><b>{{.Count}}</b></li>{{end}}</ul>{{end}}
+  </section>
+  <section>
+    <div class="sev">{{range .Sev}}<div class="{{.Name}}"><span class="label">{{.Name}}</span><strong>{{.Count}}</strong></div>{{end}}</div>
+    <div class="facts">
+      <div><span class="label">At risk today</span><strong>{{.Res.Summary.AtRiskNow}}</strong><span class="meta">Mosca: shelf life + migration &gt; time to CRQC</span></div>
+      <div><span class="label">Baselined</span><strong>{{.Res.Summary.Baselined}}</strong><span class="meta">accepted, not failing CI</span></div>
+      <div><span class="label">Suppressed</span><strong>{{.Res.Summary.Suppressed}}</strong><span class="meta">pqshift:ignore comments</span></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <span class="label">Inventory by algorithm</span>
+      <table class="inv">
+      {{range .Inventory}}<tr><td style="width:34%">{{.Name}}</td><td style="width:16%"><span class="pill {{dot .Status}}">{{status .Status}}</span></td><td><div class="bar"><i class="{{dot .Status}}" style="width:{{pct .Count $.MaxCount}}%"></i></div></td><td class="n">{{.Count}}</td></tr>
+      {{end}}</table>
+    </div>
+  </section>
+</div>
+
+<div class="tools">
+  <h2>Findings</h2>
+  <input type="search" id="q" placeholder="filter: rsa, nginx, P1…" aria-label="Filter findings">
+  <button class="chip" data-sev="critical" aria-pressed="true">Critical</button>
+  <button class="chip" data-sev="high" aria-pressed="true">High</button>
+  <button class="chip" data-sev="medium" aria-pressed="true">Medium</button>
+  <button class="chip" data-sev="low" aria-pressed="true">Low</button>
+  <button class="chip" data-sev="info" aria-pressed="false">Info</button>
+</div>
+<div id="list">
+{{range .Findings}}
+<details class="f" data-sev="{{.Severity}}" data-text="{{lower .Title}} {{lower .Location.String}} {{lower .Algorithm}} {{lower .Category}}{{if .Risk}} {{lower .Risk.Priority}}{{end}}">
+  <summary>
+    <span class="s {{.Severity}}">{{.Severity}}</span>
+    <span class="prio">{{if .Risk}}{{.Risk.Priority}}{{end}}</span>
+    <span class="t">{{.Title}}</span>
+    <span class="loc" title="{{.Location.String}}">{{.Location.String}}</span>
+    <span class="catid">{{.Category}}</span>
+  </summary>
+  <div class="body">
+    {{if .Location.Snippet}}<pre>{{.Location.Snippet}}</pre>{{end}}
+    <div><span class="label">What</span><p>{{.Message}}</p>{{if .Deadline}}<p class="meta">Deadline · {{.Deadline}}</p>{{end}}</div>
+    <div>{{if .Remediation}}<span class="label">Fix</span><p class="fix">{{.Remediation}}</p>{{end}}
+      {{if .Risk}}<p class="meta">Risk {{.Risk.Score}}/100 · effort {{.Risk.Effort}}{{if .Risk.Factors}} · {{join .Risk.Factors " · "}}{{end}}</p>{{end}}</div>
+    <div class="tags"><span>{{(cat .Category).Title}}</span><span>{{.Engine}}</span><span>{{.RuleID}}</span><span>confidence {{.Confidence}}</span>{{range .Tags}}<span>{{.}}</span>{{end}}</div>
+  </div>
+</details>
+{{else}}<div class="empty">No cryptographic assets found.</div>
+{{end}}
+</div>
+
+<footer>
+  <span>PQShift is open source (Apache 2.0). Severity follows the <b>{{.Res.Profile}}</b> profile. Risk uses Mosca's inequality with the context in pqshift.yaml.</span>
+  <span><a href="https://alissonpelizaro.github.io/pqshift/">alissonpelizaro.github.io/pqshift</a></span>
+</footer>
+</div>
+<script>
+(function(){
+  var q=document.getElementById('q'),chips=[].slice.call(document.querySelectorAll('.chip')),rows=[].slice.call(document.querySelectorAll('#list .f'));
+  function apply(){
+    var on={};chips.forEach(function(c){on[c.dataset.sev]=c.getAttribute('aria-pressed')==='true'});
+    var t=q.value.trim().toLowerCase();
+    rows.forEach(function(r){r.hidden=!(on[r.dataset.sev]&&(!t||r.dataset.text.indexOf(t)>=0))});
+  }
+  chips.forEach(function(c){c.addEventListener('click',function(){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');apply()})});
+  q.addEventListener('input',apply);apply();
+})();
+</script>
+</body>
+</html>

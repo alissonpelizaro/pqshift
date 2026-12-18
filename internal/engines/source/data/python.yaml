@@ -1,0 +1,254 @@
+# Python detection rules: pyca/cryptography, PyCryptodome, python-rsa,
+# python-ecdsa, PyNaCl, paramiko, ssl, hashlib and liboqs-python.
+rules:
+  # ---------------------------------------------------- pyca/cryptography
+  - id: python.cryptography.rsa-generate
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\brsa\.generate_private_key\s*\('
+    algorithm: RSA
+    function: keygen
+    keySizeNear: 'key_size\s*=\s*(\d+)'
+    description: RSA key pair generated with pyca/cryptography.
+  - id: python.cryptography.ec-generate
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bec\.generate_private_key\s*\(\s*(?:curve\s*=\s*)?(?:ec\.)?(\w+)'
+    algorithm: EC
+    function: keygen
+    curveGroup: 1
+    description: Elliptic-curve key pair generated with pyca/cryptography.
+  - id: python.cryptography.ecdh
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bec\.ECDH\s*\(\s*\)'
+    algorithm: ECDH
+    function: key-agree
+    description: ECDH key agreement with pyca/cryptography.
+  - id: python.cryptography.ecdsa
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bec\.ECDSA\s*\('
+    algorithm: ECDSA
+    function: sign
+    description: ECDSA signature with pyca/cryptography.
+  - id: python.cryptography.x25519
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bX25519PrivateKey\.(?:generate|from_private_bytes)\s*\('
+    algorithm: X25519
+    function: key-agree
+    description: X25519 key agreement with pyca/cryptography.
+  - id: python.cryptography.x448
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bX448PrivateKey\.(?:generate|from_private_bytes)\s*\('
+    algorithm: X448
+    function: key-agree
+    description: X448 key agreement with pyca/cryptography.
+  - id: python.cryptography.ed25519
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bEd25519PrivateKey\.(?:generate|from_private_bytes)\s*\('
+    algorithm: Ed25519
+    function: sign
+    description: Ed25519 signing key with pyca/cryptography.
+  - id: python.cryptography.ed448
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bEd448PrivateKey\.(?:generate|from_private_bytes)\s*\('
+    algorithm: Ed448
+    function: sign
+    description: Ed448 signing key with pyca/cryptography.
+  - id: python.cryptography.dh
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bdh\.generate_parameters\s*\('
+    algorithm: DH
+    function: key-agree
+    keySizeNear: 'key_size\s*=\s*(\d+)'
+    description: Finite-field Diffie-Hellman parameters with pyca/cryptography.
+  - id: python.cryptography.dsa
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bdsa\.generate_private_key\s*\('
+    algorithm: DSA
+    function: sign
+    keySizeNear: 'key_size\s*=\s*(\d+)'
+    description: DSA key pair with pyca/cryptography.
+  - id: python.cryptography.rsa-oaep
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bpadding\.OAEP\s*\('
+    algorithm: RSA
+    function: encrypt
+    confidence: medium
+    description: RSA-OAEP encryption with pyca/cryptography.
+  - id: python.cryptography.rsa-pss
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bpadding\.PSS\s*\('
+    algorithm: RSA
+    function: sign
+    confidence: medium
+    description: RSA-PSS signature with pyca/cryptography.
+  - id: python.cryptography.mlkem
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bMLKEM(512|768|1024)PrivateKey\.(?:generate|from_seed_bytes)\s*\('
+    algorithm: 'ML-KEM-${1}'
+    function: keygen
+    description: ML-KEM key with pyca/cryptography (quantum-safe).
+  - id: python.cryptography.mldsa
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\bMLDSA(44|65|87)PrivateKey\.(?:generate|from_seed_bytes)\s*\('
+    algorithm: 'ML-DSA-${1}'
+    function: sign
+    description: ML-DSA key with pyca/cryptography (quantum-safe).
+  - id: python.cryptography.weak-cipher
+    languages: [python]
+    imports: [cryptography]
+    pattern: '\balgorithms\.(TripleDES|ARC4|Blowfish|CAST5|IDEA|SEED)\s*\('
+    algorithmGroup: 1
+    function: encrypt
+    description: Legacy symmetric cipher with pyca/cryptography.
+
+  # ------------------------------------------------------- PyCryptodome
+  - id: python.pycryptodome.rsa-generate
+    languages: [python]
+    imports: [Crypto, Cryptodome]
+    pattern: '\bRSA\.generate\s*\(\s*(?:bits\s*=\s*)?(\d+)?'
+    algorithm: RSA
+    function: keygen
+    keySizeGroup: 1
+    description: RSA key pair generated with PyCryptodome.
+  - id: python.pycryptodome.rsa-import
+    languages: [python]
+    imports: [Crypto, Cryptodome]
+    pattern: '\bRSA\.(?:import_key|importKey|construct)\s*\('
+    algorithm: RSA
+    function: key
+    confidence: medium
+    description: RSA key loaded with PyCryptodome.
+  - id: python.pycryptodome.ecc-generate
+    languages: [python]
+    imports: [Crypto, Cryptodome]
+    pattern: '\bECC\.generate\s*\(\s*curve\s*=\s*["'']([\w-]+)'
+    algorithm: EC
+    function: keygen
+    curveGroup: 1
+    description: Elliptic-curve key generated with PyCryptodome.
+  - id: python.pycryptodome.dsa-generate
+    languages: [python]
+    imports: [Crypto, Cryptodome]
+    pattern: '\bDSA\.generate\s*\(\s*(\d+)?'
+    algorithm: DSA
+    function: keygen
+    keySizeGroup: 1
+    description: DSA key pair generated with PyCryptodome.
+  - id: python.pycryptodome.oaep
+    languages: [python]
+    imports: [Crypto, Cryptodome]
+    pattern: '\bPKCS1_OAEP\.new\s*\('
+    algorithm: RSA
+    function: encrypt
+    description: RSA-OAEP cipher with PyCryptodome.
+  - id: python.pycryptodome.pkcs1v15
+    languages: [python]
+    imports: [Crypto, Cryptodome]
+    pattern: '\bPKCS1_v1_5\.new\s*\('
+    algorithm: RSA
+    function: use
+    description: RSA PKCS#1 v1.5 (encryption or signature) with PyCryptodome.
+  - id: python.pycryptodome.pss
+    languages: [python]
+    imports: [Crypto, Cryptodome]
+    pattern: '\bpss\.new\s*\('
+    algorithm: RSA
+    function: sign
+    description: RSA-PSS signature with PyCryptodome.
+  - id: python.pycryptodome.weak-cipher
+    languages: [python]
+    imports: [Crypto, Cryptodome]
+    pattern: '\b(DES3|DES|ARC4|ARC2|Blowfish)\.new\s*\('
+    algorithmGroup: 1
+    function: encrypt
+    description: Legacy symmetric cipher with PyCryptodome.
+
+  # ---------------------------------------------------- other libraries
+  - id: python.rsa.newkeys
+    languages: [python]
+    imports: [import rsa]
+    pattern: '\brsa\.newkeys\s*\(\s*(\d+)?'
+    algorithm: RSA
+    function: keygen
+    keySizeGroup: 1
+    description: RSA key pair generated with python-rsa.
+  - id: python.ecdsa.generate
+    languages: [python]
+    imports: [ecdsa]
+    pattern: '\bSigningKey\.generate\s*\(\s*(?:curve\s*=\s*)?(?:ecdsa\.)?(\w+)'
+    algorithm: ECDSA
+    function: sign
+    curveGroup: 1
+    description: ECDSA key generated with python-ecdsa.
+  - id: python.nacl.box
+    languages: [python]
+    imports: [nacl]
+    pattern: '\b(?:public\.)?PrivateKey\.generate\s*\(\s*\)'
+    algorithm: X25519
+    function: key-agree
+    confidence: medium
+    description: X25519 key pair with PyNaCl.
+  - id: python.nacl.signing
+    languages: [python]
+    imports: [nacl.signing]
+    pattern: '\bSigningKey\.generate\s*\(\s*\)'
+    algorithm: Ed25519
+    function: sign
+    description: Ed25519 signing key with PyNaCl.
+  - id: python.paramiko.keygen
+    languages: [python]
+    imports: [paramiko]
+    pattern: '\b(RSAKey|DSSKey|ECDSAKey|Ed25519Key)\.generate\s*\('
+    algorithmGroup: 1
+    algorithmMap: {RSAKey: RSA, DSSKey: DSA, ECDSAKey: ECDSA, Ed25519Key: Ed25519}
+    function: keygen
+    keySizeNear: 'bits\s*=\s*(\d+)'
+    description: SSH key generated with paramiko.
+  - id: python.ssl.ecdh-curve
+    languages: [python]
+    pattern: '\.set_ecdh_curve\s*\(\s*["'']([\w-]+)'
+    algorithm: ECDH
+    function: key-agree
+    curveGroup: 1
+    description: TLS ECDH curve pinned with the ssl module.
+  - id: python.hashlib.weak
+    languages: [python]
+    pattern: '\bhashlib\.(md5|sha1)\s*\('
+    algorithmGroup: 1
+    function: digest
+    confidence: medium
+    description: Weak hash function with hashlib (may be non-security use).
+  - id: python.hashlib.new-weak
+    languages: [python]
+    pattern: '\bhashlib\.new\s*\(\s*["''](md5|sha1|md4)["'']'
+    algorithmGroup: 1
+    function: digest
+    confidence: medium
+    description: Weak hash function with hashlib.new.
+  - id: python.oqs.kem
+    languages: [python]
+    imports: [oqs]
+    pattern: '\boqs\.KeyEncapsulation\s*\(\s*["'']([\w-]+)'
+    algorithmGroup: 1
+    function: encapsulate
+    description: Post-quantum KEM with liboqs-python.
+  - id: python.oqs.sig
+    languages: [python]
+    imports: [oqs]
+    pattern: '\boqs\.Signature\s*\(\s*["'']([\w-]+)'
+    algorithmGroup: 1
+    function: sign
+    description: Post-quantum signature with liboqs-python.

@@ -1,0 +1,37 @@
+# .NET detection rules (System.Security.Cryptography).
+rules:
+  - id: csharp.create
+    languages: [csharp]
+    pattern: '\b(RSA|ECDsa|ECDiffieHellman|DSA)\.Create\s*\(\s*(\d+)?'
+    algorithmGroup: 1
+    algorithmMap: {ECDsa: ECDSA, ECDiffieHellman: ECDH}
+    keySizeGroup: 2
+    description: .NET asymmetric algorithm factory.
+  - id: csharp.provider
+    languages: [csharp]
+    pattern: '\bnew\s+(RSACryptoServiceProvider|RSACng|DSACryptoServiceProvider|ECDsaCng|ECDiffieHellmanCng|TripleDESCryptoServiceProvider|DESCryptoServiceProvider|MD5CryptoServiceProvider|SHA1Managed)\s*\(\s*(\d+)?'
+    algorithmGroup: 1
+    algorithmMap:
+      RSACryptoServiceProvider: RSA
+      RSACng: RSA
+      DSACryptoServiceProvider: DSA
+      ECDsaCng: ECDSA
+      ECDiffieHellmanCng: ECDH
+      TripleDESCryptoServiceProvider: 3DES
+      DESCryptoServiceProvider: DES
+      MD5CryptoServiceProvider: MD5
+      SHA1Managed: SHA-1
+    keySizeGroup: 2
+    description: .NET cryptographic provider.
+  - id: csharp.mlkem
+    languages: [csharp]
+    pattern: '\bMLKemAlgorithm\.(MLKem512|MLKem768|MLKem1024)\b'
+    algorithmGroup: 1
+    function: keygen
+    description: ML-KEM in .NET (quantum-safe).
+  - id: csharp.mldsa
+    languages: [csharp]
+    pattern: '\bMLDsaAlgorithm\.(MLDsa44|MLDsa65|MLDsa87)\b'
+    algorithmGroup: 1
+    function: sign
+    description: ML-DSA in .NET (quantum-safe).
