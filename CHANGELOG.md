@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
 ### Changed
 
 - **The project is now called Shorbreak.** It was released as PQShift in 0.1.0; other projects already used that name. There are no compatibility aliases. When you upgrade, rename:
@@ -35,5 +37,6 @@ First public release.
 - Public benchmark corpus with precision and recall gates in CI.
 - Website and manual with full-text search, published to GitHub Pages.
 
-[Unreleased]: https://github.com/alissonpelizaro/shorbreak/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/alissonpelizaro/shorbreak/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/alissonpelizaro/shorbreak/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/alissonpelizaro/shorbreak/releases/tag/v0.1.0
