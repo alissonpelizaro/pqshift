@@ -19,19 +19,23 @@
 </figure>
 
 <style>
-  .specimen { margin: 0; border: 1.5px solid var(--ink); background: var(--paper); position: relative; }
-  .spec-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--ink); }
+  .specimen { margin: 0; border: 1.5px solid #fff; background: var(--blue-2); position: relative; color: var(--on-blue); }
+  .specimen .label { color: var(--on-blue-2); }
+  .spec-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-bottom: 1px solid rgb(234 241 255 / 0.5); }
   .spec-id { display: grid; gap: 6px; min-width: 0; }
-  .spec-name { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .spec-canvas { aspect-ratio: 5 / 4; position: relative; background: var(--dots); background-color: var(--paper); }
+  .spec-name { color: #fff !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spec-canvas { aspect-ratio: 4 / 3; position: relative; background: var(--grid-blue); background-color: var(--blue-2); }
   .spec-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .spec-foot { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--ink); }
+  .spec-foot { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-top: 1px solid rgb(234 241 255 / 0.5); }
   .spec-foot input { appearance: none; height: 22px; background: transparent; cursor: ew-resize; width: 100%; }
-  .spec-foot input::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
-  .spec-foot input::-moz-range-track { height: 2px; background: var(--ink); }
-  .spec-foot input::-webkit-slider-thumb { appearance: none; width: 14px; height: 22px; margin-top: -10px; background: var(--signal); border: 1.5px solid var(--ink); }
-  .spec-foot input::-moz-range-thumb { width: 12px; height: 20px; background: var(--signal); border: 1.5px solid var(--ink); border-radius: 0; }
-  .specimen figcaption { padding: 12px 14px; border-top: 1px solid var(--rule); font-size: 14.5px; color: var(--ink-2); min-height: 4.4em; }
+  .spec-foot input::-webkit-slider-runnable-track { height: 2px; background: #fff; }
+  .spec-foot input::-moz-range-track { height: 2px; background: #fff; }
+  .spec-foot input::-webkit-slider-thumb { appearance: none; width: 14px; height: 22px; margin-top: -10px; background: var(--signal); border: 1.5px solid #fff; }
+  .spec-foot input::-moz-range-thumb { width: 12px; height: 20px; background: var(--signal); border: 1.5px solid #fff; border-radius: 0; }
+  .specimen figcaption { padding: 12px 14px; border-top: 1px solid rgb(234 241 255 / 0.3); font-size: 14.5px; color: var(--on-blue); min-height: 4.4em; }
+  .specimen .stamp { background: var(--blue-2); }
+  .specimen .stamp.vulnerable { color: #ff8a98; }
+  .specimen .stamp.quantum-safe { color: var(--mint); }
 </style>
 
 <script>
@@ -83,7 +87,7 @@
   const toScreen = (p: [number, number]): [number, number] => [W / 2 + (p[0] - 0.25) * scale(), H / 2 - p[1] * scale()];
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-  const RED = [229, 70, 44], GREEN = [15, 110, 90];
+  const RED = [255, 92, 110], GREEN = [127, 227, 198];
 
   function draw(t: number) {
     const e = ease(t);
@@ -91,7 +95,7 @@
     const s = scale();
 
     // Axes, faint.
-    ctx.strokeStyle = "rgba(22,21,15,.18)";
+    ctx.strokeStyle = "rgba(234,241,255,.28)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(14, H / 2); ctx.lineTo(W - 14, H / 2);
@@ -100,7 +104,7 @@
 
     // The curve itself fades out as points leave it.
     if (e < 0.98) {
-      ctx.strokeStyle = `rgba(22,21,15,${0.75 * (1 - e)})`;
+      ctx.strokeStyle = `rgba(255,255,255,${0.85 * (1 - e)})`;
       ctx.lineWidth = 1.5;
       for (const sign of [1, -1]) {
         ctx.beginPath();
@@ -114,7 +118,7 @@
 
     // Lattice lines fade in.
     if (e > 0.02) {
-      ctx.strokeStyle = `rgba(15,110,90,${0.22 * e})`;
+      ctx.strokeStyle = `rgba(127,227,198,${0.3 * e})`;
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let k = -14; k <= 14; k++) {
@@ -128,7 +132,7 @@
       ctx.stroke();
       // Basis vectors.
       const o = toScreen([0.25, 0]);
-      ctx.strokeStyle = `rgba(22,21,15,${e})`;
+      ctx.strokeStyle = `rgba(255,255,255,${e})`;
       ctx.lineWidth = 2;
       for (const v of [b1, b2]) {
         const p = toScreen([0.25 + v[0] * 2, v[1] * 2]);

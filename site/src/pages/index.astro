@@ -54,9 +54,13 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
 ---
 <Base title="PQShift" description="Open-source scanner that inventories quantum-vulnerable cryptography in code, dependencies, certificates, configuration and live endpoints, ranks it by risk, and helps migrate to ML-KEM and ML-DSA." active="home" searchSection="Overview">
   <!-- ======================================================== hero -->
-  <section class="hero">
+  <section class="hero on-blue">
+    <div class="sheet" aria-hidden="true">
+      <div class="zones top">{[1, 2, 3, 4, 5, 6].map((n) => <span>{n}</span>)}</div>
+      <div class="zones side">{["A", "B", "C", "D"].map((n) => <span>{n}</span>)}</div>
+    </div>
     <div class="wrap">
-      <p class="eyebrow"><span class="sq"></span>Open-source post-quantum migration scanner</p>
+      <p class="eyebrow"><span class="dwg">DWG PQS-001</span><span>Open-source post-quantum migration scanner</span></p>
       <h1>Find the cryptography a quantum computer will break. <em>Before someone records it.</em></h1>
       <div class="hero-grid">
       <div class="hero-copy">
@@ -65,8 +69,8 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
           configuration and live endpoints, ranks every finding by the data it protects, and maps it to NIST's 2030 and 2035 deadlines.
         </p>
         <div class="actions">
-          <a class="btn primary" href={`${base}docs/quickstart/`}><span class="k">→</span><span class="t">Five-minute quickstart</span></a>
-          <a class="btn" href="https://github.com/alissonpelizaro/pqshift"><span class="k">★</span><span class="t">Source on GitHub</span></a>
+          <a class="btn primary" href={`${base}docs/quickstart/`}><span class="t">Five-minute quickstart</span><span class="k">→</span></a>
+          <a class="btn" href="https://github.com/alissonpelizaro/pqshift"><span class="t">Source on GitHub</span><span class="k">↗</span></a>
         </div>
         <div class="receipt" data-copy={install}>
           <span class="label">Install</span>
@@ -74,17 +78,18 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
           <button type="button" class="copy" aria-label="Copy install command">copy</button>
         </div>
         <p class="fine">Single static binary · Apache-2.0 · runs offline · no telemetry</p>
-        <div class="facts-grid" role="list" aria-label="At a glance">
-          <div role="listitem"><strong>{rules.length}</strong><span>detection rules across 9 languages, plus a Go syntax-tree engine</span></div>
-          <div role="listitem"><strong>{algorithms.length}</strong><span>algorithms catalogued, from RSA to ML-KEM, SLH-DSA and HQC</span></div>
-          <div role="listitem"><strong>{libraries.libraries.length}</strong><span>libraries tracked for post-quantum support, by version</span></div>
-          <div role="listitem"><strong>{pct(bench.overall.recall)}<small>%</small></strong><span>recall at {pct(bench.overall.precision)}% precision on the <a href={`${base}docs/project/benchmark/`}>public benchmark</a></span></div>
-        </div>
       </div>
       <div class="hero-spec">
         <CurveLattice />
       </div>
     </div>
+      <div class="facts-grid" role="list" aria-label="At a glance">
+          <div role="listitem"><strong>{rules.length}</strong><span>detection rules across 9 languages, plus a Go syntax-tree engine</span></div>
+          <div role="listitem"><strong>{algorithms.length}</strong><span>algorithms catalogued, from RSA to ML-KEM, SLH-DSA and HQC</span></div>
+          <div role="listitem"><strong>{libraries.libraries.length}</strong><span>libraries tracked for post-quantum support, by version</span></div>
+          <div role="listitem"><strong>{pct(bench.overall.recall)}<small>%</small></strong><span>recall at {pct(bench.overall.precision)}% precision on the <a href={`${base}docs/project/benchmark/`}>public benchmark</a></span></div>
+        <div role="listitem" class="sheet-no"><span class="label">Sheet</span><strong>01<small>/06</small></strong><span>Scale 1:1 · real output</span></div>
+      </div>
     </div>
   </section>
 
@@ -92,7 +97,7 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
   <section class="block" id="threat">
     <div class="wrap">
       <header class="sec-head">
-        <span class="num">§ 01</span><span class="rule"></span>
+        <span class="num"><b>01</b><small>06</small></span><span class="rule" data-title="Threat model"></span>
         <h2>The deadline is not the day the computer arrives. <em>It is today, minus your data's shelf life.</em></h2>
         <p>Encrypted traffic is cheap to record and patient to keep. Whatever is protected by classical key exchange now will be readable once a cryptographically relevant quantum computer exists. Signatures have their own clock: a root certificate valid until 2040 must be trustworthy until 2040.</p>
       </header>
@@ -117,7 +122,7 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
   <section class="block alt" id="inventory">
     <div class="wrap">
       <header class="sec-head">
-        <span class="num">§ 02</span><span class="rule"></span>
+        <span class="num"><b>02</b><small>06</small></span><span class="rule" data-title="Inventory"></span>
         <h2>Five places cryptography hides. <em>One inventory.</em></h2>
         <p>Algorithms rarely sit where a grep would find them. They are pinned in a manifest, implied by a toolchain version, embedded in a Helm values file, or negotiated by a load balancer nobody has looked at since 2019.</p>
       </header>
@@ -143,8 +148,8 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
   <section class="block" id="output">
     <div class="wrap">
       <header class="sec-head">
-        <span class="num">§ 03</span><span class="rule"></span>
-        <h2>Real output, <em>not mock-ups.</em></h2>
+        <span class="num"><b>03</b><small>06</small></span><span class="rule" data-title="Output"></span>
+        <h2>Real output, <em>not mockups.</em></h2>
         <p>Every image on this site is the tool's own output, captured by a script in the repository against the example service and demo endpoints you can run yourself.</p>
       </header>
       <div class="shots">
@@ -178,14 +183,14 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
   <section class="block alt" id="workflow">
     <div class="wrap">
       <header class="sec-head">
-        <span class="num">§ 04</span><span class="rule"></span>
+        <span class="num"><b>04</b><small>06</small></span><span class="rule" data-title="Workflow"></span>
         <h2>From inventory to evidence, <em>in four commands.</em></h2>
       </header>
       <ol class="ledger">
-        <li><span class="step">I</span><div><h3>Inventory</h3><p>Everything, once. Then on every pull request.</p></div><code>pqshift scan . --format cyclonedx -o app.cdx.json</code></li>
-        <li><span class="step">II</span><div><h3>Prioritize</h3><p>Describe retention and exposure; P1 is what is harvestable today.</p></div><code>pqshift init &amp;&amp; pqshift scan . -v</code></li>
-        <li><span class="step">III</span><div><h3>Fix</h3><p>Hybrid key exchange in TLS and SSH configuration, as a reviewable diff.</p></div><code>pqshift fix . --write</code></li>
-        <li><span class="step">IV</span><div><h3>Prove</h3><p>Baseline the debt, gate new risk, compare CBOMs release over release.</p></div><code>pqshift diff q3.cdx.json q4.cdx.json</code></li>
+        <li><span class="step">01</span><div><h3>Inventory</h3><p>Everything, once. Then on every pull request.</p></div><code>pqshift scan . --format cyclonedx -o app.cdx.json</code></li>
+        <li><span class="step">02</span><div><h3>Prioritize</h3><p>Describe retention and exposure; P1 is what is harvestable today.</p></div><code>pqshift init &amp;&amp; pqshift scan . -v</code></li>
+        <li><span class="step">03</span><div><h3>Fix</h3><p>Hybrid key exchange in TLS and SSH configuration, as a reviewable diff.</p></div><code>pqshift fix . --write</code></li>
+        <li><span class="step">04</span><div><h3>Prove</h3><p>Baseline the debt, gate new risk, compare CBOMs release over release.</p></div><code>pqshift diff q3.cdx.json q4.cdx.json</code></li>
       </ol>
     </div>
   </section>
@@ -194,7 +199,7 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
   <section class="block" id="deadlines">
     <div class="wrap">
       <header class="sec-head">
-        <span class="num">§ 05</span><span class="rule"></span>
+        <span class="num"><b>05</b><small>06</small></span><span class="rule" data-title="Deadlines"></span>
         <h2>The dates are already <em>written down.</em></h2>
         <p>PQShift's two profiles encode them: <code>nist-ir-8547</code> by default and <code>cnsa-2.0</code> for National Security Systems. Every finding carries its deadline.</p>
       </header>
@@ -221,12 +226,12 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
   <section class="block alt" id="ci">
     <div class="wrap ci-grid">
       <header class="sec-head">
-        <span class="num">§ 06</span><span class="rule"></span>
+        <span class="num"><b>06</b><small>06</small></span><span class="rule" data-title="Continuous integration"></span>
         <h2>Gate it in CI. <em>Keep the build green while you migrate.</em></h2>
         <p>The repository is a GitHub Action. Findings land in code scanning grouped by category; a baseline makes the build fail only on new quantum-vulnerable code; the CBOM is kept as an artifact on every run.</p>
         <div class="actions">
-          <a class="btn primary" href={`${base}docs/guides/github-actions/`}><span class="k">→</span><span class="t">GitHub Actions guide</span></a>
-          <a class="btn" href={`${base}docs/guides/other-ci/`}><span class="k">→</span><span class="t">GitLab, Jenkins, Azure</span></a>
+          <a class="btn primary" href={`${base}docs/guides/github-actions/`}><span class="t">GitHub Actions guide</span><span class="k">→</span></a>
+          <a class="btn" href={`${base}docs/guides/other-ci/`}><span class="t">GitLab, Jenkins, Azure</span><span class="k">→</span></a>
         </div>
       </header>
       <pre class="codeblock" data-language="yaml"><code><span class="c"># .github/workflows/pqshift.yml</span>
@@ -247,7 +252,7 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
   </section>
 
   <!-- ======================================================== close -->
-  <section class="closing">
+  <section class="closing on-blue">
     <div class="wrap">
       <p class="label">Start with one command</p>
       <h2>What does your estate negotiate <em>today?</em></h2>
@@ -257,9 +262,9 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
         <button type="button" class="copy" aria-label="Copy command">copy</button>
       </div>
       <div class="actions center">
-        <a class="btn primary" href={`${base}docs/installation/`}><span class="k">01</span><span class="t">Install</span></a>
-        <a class="btn" href={`${base}docs/`}><span class="k">02</span><span class="t">Read the manual</span></a>
-        <button class="btn" type="button" data-search-open><span class="k">/</span><span class="t">Search</span></button>
+        <a class="btn primary" href={`${base}docs/installation/`}><span class="t">Install</span><span class="k">→</span></a>
+        <a class="btn" href={`${base}docs/`}><span class="t">Read the manual</span><span class="k">→</span></a>
+        <button class="btn" type="button" data-search-open><span class="t">Search</span><span class="k">/</span></button>
       </div>
     </div>
   </section>
