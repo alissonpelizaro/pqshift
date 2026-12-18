@@ -3,7 +3,7 @@ description: Inventory quantum-vulnerable cryptography (CBOM), fail on new risk 
 author: PQShift contributors
 branding:
   icon: shield
-  color: orange
+  color: blue
 
 inputs:
   path:
@@ -19,10 +19,10 @@ inputs:
     description: Baseline file; findings listed there never fail the build.
     default: ""
   config:
-    description: Path to pqshift.yaml (default: searched in the scan root).
+    description: "Path to pqshift.yaml (default: searched in the scan root)."
     default: ""
   upload-sarif:
-    description: Upload SARIF to GitHub code scanning (needs `security-events: write`).
+    description: "Upload SARIF to GitHub code scanning (needs security-events: write permission)."
     default: "true"
   upload-cbom:
     description: Upload the CycloneDX 1.6 CBOM and HTML report as a workflow artifact.
