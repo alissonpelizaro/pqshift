@@ -21,10 +21,12 @@ const chrome = [
 if (!chrome) throw new Error("Chrome not found; set CHROME=/path/to/chrome");
 
 const bin = join(work, "pqshift");
-execFileSync("go", ["build", "-o", bin, "./cmd/pqshift"], { cwd: root, stdio: "inherit" });
+// Pin the version shown in the images; a local build would print a VCS pseudo-version.
+const version = process.env.PQSHIFT_VERSION ?? "0.1.0";
+execFileSync("go", ["build", "-ldflags", `-X github.com/alissonpelizaro/pqshift/internal/version.Version=${version}`, "-o", bin, "./cmd/pqshift"], { cwd: root, stdio: "inherit" });
 
-const fontDir = resolve(import.meta.dirname, "../node_modules/@fontsource-variable");
-const font = (pkg, file) => `file://${join(fontDir, pkg, "files", file)}`;
+const fontDir = resolve(import.meta.dirname, "../node_modules/@fontsource/ibm-plex-mono/files");
+const font = (weight) => `file://${join(fontDir, `ibm-plex-mono-latin-${weight}-normal.woff2`)}`;
 
 function run(args, opts = {}) {
   const r = spawnSync(bin, args, {
@@ -54,15 +56,18 @@ function terminal(name, title, command, output, width = 1240) {
   const lines = output.split("\n").length + 2;
   const height = Math.ceil(lines * 21 + 110);
   const html = `<!doctype html><meta charset="utf-8"><style>
-@font-face{font-family:Mono;src:url(${font("martian-mono", "martian-mono-latin-wght-normal.woff2")});font-weight:100 800;font-stretch:75% 112.5%}
+@font-face{font-family:Mono;src:url(${font(400)});font-weight:400}
+@font-face{font-family:Mono;src:url(${font(500)});font-weight:500}
+@font-face{font-family:Mono;src:url(${font(600)});font-weight:600}
+@font-face{font-family:Mono;src:url(${font(700)});font-weight:700}
 html,body{margin:0;background:transparent}
-.win{margin:18px;background:#16150f;color:#e9e3d6;border:1px solid #2c2a22;box-shadow:0 18px 40px -18px rgba(22,21,15,.55)}
-.bar{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid #2c2a22;font:500 11.5px/1 Mono,monospace;letter-spacing:.04em;color:#8d877a;text-transform:uppercase}
-.bar i{width:9px;height:9px;background:#e5462c;display:inline-block}
+.win{margin:18px;background:#08162f;color:#dbe5f7;border:1.5px solid #0b1f44;box-shadow:0 18px 40px -18px rgba(8,22,47,.55)}
+.bar{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid #1d3159;background:#0c1d3d;font:600 11px/1 Mono,monospace;letter-spacing:.08em;color:#8ea3c8;text-transform:uppercase}
+.bar i{width:14px;height:14px;border:1.5px solid #8ea3c8;border-radius:50%;display:inline-block;background:linear-gradient(#8ea3c8,#8ea3c8) center/100% 1.5px no-repeat}
 .bar span:last-child{margin-left:auto}
-pre{margin:0;padding:16px 20px 20px;font:400 12.6px/21px Mono,monospace;font-stretch:87.5%;white-space:pre}
-.cmd{color:#e9e3d6}.cmd b{color:#e5462c;font-weight:600}
-.b{font-weight:700}.dim{color:#8d877a}.green{color:#5cc9a4}.amber{color:#e8ad3f}.cyan{color:#86c7d8}.red{color:#ff6a4d}.white{color:#fff}.onred{background:#e5462c;color:#fff;padding:0 2px}
+pre{margin:0;padding:16px 20px 20px;font:400 12.4px/21px Mono,monospace;white-space:pre}
+.cmd{color:#fff}.cmd b{color:#7fe3c6;font-weight:600}
+.b{font-weight:700}.dim{color:#6f86ad}.green{color:#5fe0a0}.amber{color:#ffc861}.cyan{color:#7fb4ff}.red{color:#ff5c6c}.white{color:#fff}.onred{background:#e5112b;color:#fff;padding:0 2px}
 </style><div class="win"><div class="bar"><i></i><span>${title}</span><span>real output</span></div><pre><span class="cmd"><b>$</b> ${command}</span>
 ${ansiToHtml(output)}</pre></div>`;
   const file = join(work, `${name}.html`);
