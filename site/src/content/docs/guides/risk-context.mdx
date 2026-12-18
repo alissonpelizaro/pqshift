@@ -1,0 +1,87 @@
+---
+title: Describing your systems for risk
+navTitle: Risk context
+description: Tell PQShift how long your data must stay secret and how exposed each system is, so priorities reflect your reality.
+section: Guides
+order: 6
+---
+import Note from "../../../components/Note.astro";
+
+A scanner cannot know that `services/records` holds thirty years of health data and `tools/codegen` holds nothing. You can tell it, in `pqshift.yaml`, and every finding is then scored against Mosca's inequality.
+
+## Mosca's inequality
+
+If **X** is how many years the data must stay confidential, **Y** how many years your migration will take, and **Z** how many years until a cryptographically relevant quantum computer exists, then
+
+> X + Y > Z means data you encrypt today with classical key exchange will still matter when it can be decrypted.
+
+Z is unknown, so pick a planning assumption and write it down. Ten years is a common, deliberately cautious choice; NIST's 2035 target for disallowing quantum-vulnerable algorithms implies a similar horizon.
+
+## Writing the context
+
+Run `pqshift init` for a commented starter file, then describe your assets:
+
+```yaml
+version: 1
+context:
+  years-to-crqc: 10        # Z
+  migration-years: 5       # Y
+  default:
+    retention-years: 2     # X for everything not matched below
+    exposure: unknown
+  assets:
+    - name: records-api
+      paths: ["services/records/**", "deploy/nginx/records.conf"]
+      endpoints: ["records.example.gov:443"]
+      data: [pii, phi]
+      retention-years: 30
+      exposure: internet
+    - name: build-tooling
+      paths: ["tools/**"]
+      retention-years: 0
+      exposure: offline
+```
+
+The first asset whose `paths` glob or `endpoints` entry matches a finding provides its context; unmatched findings use `default`.
+
+### Keys
+
+| Key | Values | Effect on the score |
+|---|---|---|
+| `exposure` | `internet` +15, `partner` +8, `internal` 0, `offline` −5, `unknown` +3 | Who can record the traffic |
+| `data` | `phi`, `pii`, `financial`, `cui`, `classified`, `secrets`, `credentials`, `ip` | +6 each, at most +15 |
+| `retention-years` | years | X in Mosca's inequality |
+
+For certificates used for signatures, X is the longer of the retention and the time until the certificate expires: a CA valid until 2040 is a long-lived trust anchor even if it protects no stored data.
+
+## What changes
+
+With context, the example service's nginx key exchange scores 92 and becomes **P1**, with these factors in JSON, SARIF properties and the CBOM:
+
+```json
+"risk": {
+  "score": 92,
+  "priority": "P1",
+  "atRiskNow": true,
+  "exposure": "internet",
+  "data": ["pii", "phi"],
+  "retentionYears": 30,
+  "effort": "low",
+  "factors": [
+    "key establishment exposed to harvest-now-decrypt-later",
+    "internet-facing",
+    "personal data",
+    "protected health information",
+    "Mosca: 30 + 5 > 10 years, at risk today"
+  ],
+  "contextMatched": true
+}
+```
+
+The same ECDH key exchange in offline tooling with no retention scores 45 (P3): no exposure bonus, no data bonus, and 0 + 5 is not greater than 10. That gap is the point: fix the P1s first.
+
+<Note title="Effort">
+Each finding also gets an effort estimate: <code>low</code> for configuration and library defaults, <code>medium</code> for code and dependency upgrades, <code>high</code> for certificates, CAs, private keys and signature schemes, which need coordination beyond one repository.
+</Note>
+
+The scoring formula is documented in [Risk scoring](/pqshift/docs/concepts/risk-scoring/).

@@ -1,0 +1,53 @@
+---
+title: Contributing
+description: Add a detection rule, extend the catalogs, grow the benchmark corpus, or improve an engine.
+section: Project
+order: 5
+---
+import Note from "../../../components/Note.astro";
+
+```bash
+git clone https://github.com/alissonpelizaro/pqshift && cd pqshift
+go test ./...                       # unit tests, schemas, benchmark gates
+go test -run TestCorpus -v ./bench/ # precision and recall table
+```
+
+## Add a detection rule
+
+Rules live in `internal/engines/source/data/<language>.yaml`:
+
+```yaml
+- id: python.cryptography.ecdh
+  languages: [python]
+  imports: [cryptography]            # only in files that mention this
+  pattern: '\bec\.ECDH\s*\(\s*\)'
+  algorithm: ECDH
+  function: key-agree
+  confidence: high
+  description: ECDH key agreement with pyca/cryptography.
+```
+
+| Field | Purpose |
+|---|---|
+| `pattern` | Go regular expression, applied after comments are blanked out |
+| `algorithm` or `algorithmGroup` | Fixed name, or the capture group to normalize; `algorithmMap` maps raw captures to names |
+| `function`, `functionGroup`, `functionMap` | Usage: `keygen`, `sign`, `verify`, `encrypt`, `decrypt`, `key-agree`, `encapsulate`, `digest`… |
+| `keySize`, `keySizeGroup`, `keySizeNear` | Fixed size, capture group, or a regex searched within `window` lines |
+| `curveGroup`, `curveNear` | Same for curves |
+| `listGroup`, `listSeparator` | Report every item of a captured list (TLS groups); classical items next to a hybrid are tagged as fallback |
+| `imports` | Substrings that must appear in the file for the rule to run |
+| `confidence` | `high`, `medium` or `low`; lowers the risk score |
+
+Then add a labelled line to the benchmark corpus that the rule should catch, and run the benchmark.
+
+## Extend the catalogs
+
+`internal/kb/data/algorithms.yaml` (names, aliases, status, replacements) and `internal/kb/data/libraries.yaml` (post-quantum support per library and version). Library entries need a link to release notes in the pull request.
+
+## Grow the corpus
+
+Most valuable of all: real-world snippets PQShift gets wrong. Add them under `bench/testdata/corpus/<area>/` with `expect:` labels (or entries in `bench/expected.yaml`), and if the scanner misses them, leave the label in: the benchmark will show the gap until someone closes it.
+
+<Note title="Commits">
+Use Conventional Commits (<code>feat(source): detect Kotlin KeyAgreement</code>). Every pull request runs tests, the benchmark gates, CodeQL and a self-scan.
+</Note>

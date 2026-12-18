@@ -1,0 +1,206 @@
+---
+// Command-palette search over the Pagefind index. The index is built after
+// `astro build`, so in `astro dev` the palette explains how to get it.
+const base = import.meta.env.BASE_URL;
+const quick = [
+  { t: "Quickstart", u: "docs/quickstart/", s: "Start" },
+  { t: "GitHub Action", u: "docs/guides/github-actions/", s: "Guides" },
+  { t: "pqshift.yaml reference", u: "docs/reference/configuration/", s: "Reference" },
+  { t: "Finding categories PQS000–PQS011", u: "docs/reference/categories/", s: "Reference" },
+  { t: "Harvest now, decrypt later", u: "docs/concepts/quantum-threat/", s: "Concepts" },
+  { t: "Benchmark results", u: "docs/project/benchmark/", s: "Project" },
+];
+---
+<div class="palette" id="palette" hidden data-base={base}>
+  <div class="palette-backdrop" data-close></div>
+  <div class="palette-card" role="dialog" aria-modal="true" aria-label="Search the manual">
+    <div class="palette-input">
+      <span class="prompt" aria-hidden="true">find</span>
+      <input id="palette-q" type="search" autocomplete="off" spellcheck="false" placeholder="ML-KEM, baseline, nginx, SARIF…" aria-controls="palette-results" />
+      <button class="esc" data-close type="button">esc</button>
+    </div>
+    <div class="palette-filters" id="palette-filters" role="group" aria-label="Filter by section"></div>
+    <ol class="palette-results" id="palette-results" role="listbox">
+      {quick.map((q, i) => (
+        <li role="option" aria-selected={i === 0 ? "true" : "false"}>
+          <a href={base + q.u}><span class="sec">{q.s}</span><span class="ttl">{q.t}</span></a>
+        </li>
+      ))}
+    </ol>
+    <div class="palette-foot">
+      <span id="palette-status">Suggested pages</span>
+      <span><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .palette { position: fixed; inset: 0; z-index: 100; }
+  .palette-backdrop { position: absolute; inset: 0; background: rgb(22 21 15 / 0.42); background-image: var(--dots); }
+  .palette-card {
+    position: relative; width: min(780px, calc(100vw - 24px)); margin: 10vh auto 0; background: var(--paper);
+    border: 1.5px solid var(--ink); box-shadow: 10px 10px 0 rgb(22 21 15 / 0.85); max-height: 78vh; display: flex; flex-direction: column;
+  }
+  .palette-input { flex: none; display: flex; align-items: stretch; border-bottom: 1.5px solid var(--ink); }
+  .palette-input input::-webkit-search-cancel-button { appearance: none; display: none; }
+  .palette-input .prompt {
+    display: grid; place-items: center; padding: 0 14px; background: var(--ink); color: var(--paper);
+    font: 700 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .palette-input input {
+    flex: 1; border: 0; background: none; padding: 18px 16px; font: 400 26px/1.1 var(--serif); font-variation-settings: "opsz" 36;
+    color: var(--ink); outline: none; min-width: 0;
+  }
+  .palette-input input::placeholder { color: var(--ink-3); font-style: italic; }
+  .palette-input .esc { border: 0; border-left: 1px solid var(--rule); background: none; padding: 0 16px; font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); cursor: pointer; }
+  .palette-filters { flex: none; display: flex; gap: 0; border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
+  .palette-filters button {
+    border: 0; border-right: 1px solid var(--rule); background: none; padding: 9px 14px; cursor: pointer;
+    font: 600 10.5px/1 var(--mono); font-stretch: 87.5%; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap;
+  }
+  .palette-filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .palette-filters button span { opacity: 0.6; margin-left: 6px; }
+  .palette-results { list-style: none; margin: 0; padding: 0; overflow-y: auto; counter-reset: hit; }
+  .palette-results li { border-bottom: 1px solid var(--rule); counter-increment: hit; }
+  .palette-results li > a { display: grid; grid-template-columns: 34px 94px 1fr; gap: 4px 12px; padding: 13px 16px; text-decoration: none; color: var(--ink); }
+  .palette-results li > a::before { content: counter(hit, decimal-leading-zero); font: 500 11px/1.6 var(--mono); color: var(--ink-3); }
+  .palette-results li[aria-selected="true"] > a { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--signal); }
+  .palette-results .sec { font: 600 10px/1.9 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--signal-ink); }
+  .palette-results .ttl { font: 500 19px/1.3 var(--serif); font-variation-settings: "opsz" 24; }
+  .palette-results .ex { grid-column: 3; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+  .palette-results mark { background: none; color: var(--ink); font-weight: 700; box-shadow: inset 0 -0.45em 0 rgb(229 70 44 / 0.28); }
+  .palette-results .subs { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 16px 12px 172px; margin-top: -4px; }
+  .palette-results li[aria-selected="true"] .subs { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--signal); }
+  .palette-results .subs a { font: 500 12px/1.4 var(--mono); font-stretch: 87.5%; color: var(--ink-2); text-decoration: none; }
+  .palette-results .subs a::before { content: "§ "; color: var(--signal); }
+  .palette-results .subs a:hover { text-decoration: underline; }
+  .palette-results .empty { padding: 28px 16px; color: var(--ink-2); font-style: italic; font-family: var(--serif); font-size: 19px; }
+  .palette-foot { display: flex; justify-content: space-between; gap: 16px; padding: 9px 16px; border-top: 1.5px solid var(--ink); font: 500 10.5px/1.4 var(--mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; flex-wrap: wrap; }
+  .palette-foot kbd { font: inherit; border: 1px solid var(--rule); padding: 1px 5px; margin-right: 3px; background: var(--paper-2); color: var(--ink); }
+  @media (max-width: 600px) {
+    .palette-card { margin-top: 0; max-height: 100vh; height: 100vh; width: 100vw; box-shadow: none; }
+    .palette-results li > a { grid-template-columns: 1fr; }
+    .palette-results li > a::before { display: none; }
+    .palette-results .ex { grid-column: 1; }
+    .palette-results .subs { padding-left: 16px; }
+  }
+</style>
+
+<script>
+  type Hit = { url: string; excerpt: string; meta: { title?: string; section?: string }; sub_results?: { title: string; url: string }[] };
+
+  const root = document.getElementById("palette")!;
+  const base = root.dataset.base!;
+  const input = document.getElementById("palette-q") as HTMLInputElement;
+  const list = document.getElementById("palette-results")!;
+  const status = document.getElementById("palette-status")!;
+  const filterBar = document.getElementById("palette-filters")!;
+  const suggested = list.innerHTML;
+  let pagefind: any = null;
+  let section = "";
+  let active = 0;
+  let lastFocus: Element | null = null;
+
+  async function load() {
+    if (pagefind) return pagefind;
+    try {
+      pagefind = await import(/* @vite-ignore */ `${base}pagefind/pagefind.js`);
+      await pagefind.options({ excerptLength: 22 });
+      pagefind.init();
+      const filters = await pagefind.filters();
+      const sections = filters.section ?? {};
+      const order = ["Start", "Guides", "Concepts", "Reference", "Project", "Overview"];
+      filterBar.innerHTML =
+        `<button type="button" aria-pressed="true" data-s="">All</button>` +
+        order.filter((s) => sections[s]).map((s) => `<button type="button" aria-pressed="false" data-s="${s}">${s}<span>${sections[s]}</span></button>`).join("");
+    } catch {
+      status.textContent = "Search index is generated by `npm run build`";
+    }
+    return pagefind;
+  }
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+  function select(i: number) {
+    const items = [...list.querySelectorAll<HTMLLIElement>(":scope > li[role=option]")];
+    if (!items.length) return;
+    active = (i + items.length) % items.length;
+    items.forEach((li, n) => li.setAttribute("aria-selected", String(n === active)));
+    items[active].scrollIntoView({ block: "nearest" });
+  }
+
+  async function run() {
+    const q = input.value.trim();
+    if (!q) {
+      list.innerHTML = suggested;
+      status.textContent = "Suggested pages";
+      select(0);
+      return;
+    }
+    const pf = await load();
+    if (!pf) return;
+    const search = await pf.debouncedSearch(q, section ? { filters: { section } } : {}, 140);
+    if (search === null) return;
+    const hits: Hit[] = await Promise.all(search.results.slice(0, 14).map((r: any) => r.data()));
+    status.textContent = `${search.results.length} result${search.results.length === 1 ? "" : "s"} for “${q}”`;
+    if (!hits.length) {
+      list.innerHTML = `<li class="empty">Nothing in the manual matches “${esc(q)}”. Try an algorithm (RSA, ML-KEM), a file (nginx.conf) or a command (baseline).</li>`;
+      return;
+    }
+    list.innerHTML = hits
+      .map((h) => {
+        const subs = (h.sub_results ?? []).filter((s) => s.url !== h.url && s.title !== h.meta.title).slice(0, 4);
+        return `<li role="option" aria-selected="false"><a href="${h.url}">
+          <span class="sec">${esc(h.meta.section ?? "Page")}</span>
+          <span class="ttl">${esc(h.meta.title ?? h.url)}</span>
+          <span class="ex">${h.excerpt}</span>
+        </a>${subs.length ? `<div class="subs">${subs.map((s) => `<a href="${s.url}">${esc(s.title)}</a>`).join("")}</div>` : ""}</li>`;
+      })
+      .join("");
+    select(0);
+  }
+
+  function open() {
+    lastFocus = document.activeElement;
+    root.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    input.focus();
+    input.select();
+    load();
+  }
+  function close() {
+    root.hidden = true;
+    document.documentElement.style.overflow = "";
+    (lastFocus as HTMLElement | null)?.focus?.();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName);
+    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+      e.preventDefault();
+      root.hidden ? open() : close();
+    } else if (!root.hidden) {
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowDown") { e.preventDefault(); select(active + 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); select(active - 1); }
+      else if (e.key === "Enter" && e.target === input) {
+        const a = list.querySelector<HTMLAnchorElement>('li[aria-selected="true"] > a');
+        if (a) { e.preventDefault(); location.href = a.href; }
+      }
+    }
+  });
+  document.querySelectorAll("[data-search-open]").forEach((b) => b.addEventListener("click", open));
+  root.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", close));
+  input.addEventListener("input", run);
+  filterBar.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest("button");
+    if (!b) return;
+    section = b.dataset.s ?? "";
+    filterBar.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    run();
+    input.focus();
+  });
+  list.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("a")) close();
+  });
+</script>

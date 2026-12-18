@@ -1,0 +1,57 @@
+---
+title: Regulatory timelines
+navTitle: Timelines & profiles
+description: NIST IR 8547, CNSA 2.0 and the government mandates behind PQShift's deadlines and profiles.
+section: Concepts
+order: 3
+---
+import Note from "../../../components/Note.astro";
+import Profiles from "../../../components/ref/Profiles.astro";
+
+PQShift turns these documents into two **profiles** that set each finding's severity and deadline. Choose one with `--profile` or `profile:` in `pqshift.yaml`.
+
+<Profiles />
+
+## NIST IR 8547 (default profile)
+
+*Transition to Post-Quantum Cryptography Standards* sets the dates for US federal systems, and in practice for everyone who sells to them.
+
+| Algorithms | After 2030 | After 2035 |
+|---|---|---|
+| Quantum-vulnerable at 112-bit security (RSA-2048, DH-2048) | **Deprecated** | **Disallowed** |
+| Quantum-vulnerable at 128-bit or more (P-256, P-384, RSA-3072+, X25519) | Allowed | **Disallowed** |
+| Below 112 bits (RSA-1024) | Already disallowed (SP 800-131A) | |
+
+Deprecated means usable only with an accepted risk; disallowed means not usable at all. PQShift prints these as the finding's `deadline`.
+
+## CNSA 2.0 (`cnsa-2.0` profile)
+
+The NSA's Commercial National Security Algorithm Suite 2.0 governs US National Security Systems. It is stricter in two ways: it allows only the strongest parameter sets, and its dates come earlier for some system types.
+
+**Allowed algorithms:** ML-KEM-1024, ML-DSA-87, LMS and XMSS (firmware and software signing), AES-256, SHA-384 and SHA-512.
+
+**Selected milestones:**
+
+| System type | Support and prefer CNSA 2.0 | Use exclusively |
+|---|---|---|
+| Software and firmware signing | 2025 | 2030 |
+| Web browsers, servers and cloud services | 2025 | 2033 |
+| Traditional networking equipment (VPNs, routers) | 2026 | 2030 |
+| Operating systems | 2027 | 2033 |
+| New NSS acquisitions | CNSA 2.0 compliant from 1 January 2027 | |
+
+All National Security Systems are expected to be quantum-resistant by 2035. Under `cnsa-2.0`, PQShift reports ML-KEM-768, ML-DSA-65, AES-128 and SHA-256 as `PQS011 Below CNSA 2.0 parameters`.
+
+## Inventory mandates
+
+Several policies require exactly what PQShift produces, an inventory of quantum-vulnerable cryptography:
+
+- **NSM-10** (US, May 2022) directs federal agencies to inventory their cryptographic systems and plan the migration.
+- **OMB M-23-02** (US, November 2022) requires agencies to submit an annual inventory of systems using quantum-vulnerable cryptography.
+- **Quantum Computing Cybersecurity Preparedness Act** (US, December 2022) makes the migration a statutory obligation for federal agencies.
+- The **EU coordinated roadmap** (2025) asks member states to start the transition by the end of 2026 and to protect high-risk use cases by 2030.
+- The **UK NCSC** sets 2028 for discovery and planning, 2031 for high-priority migration and 2035 for completion.
+
+<Note title="Sources, not advice">
+Timelines change. PQShift's profiles encode the documents as published and are updated with each release; the knowledge base is plain YAML in <code>internal/kb/data</code>, so you can review every date the tool uses.
+</Note>

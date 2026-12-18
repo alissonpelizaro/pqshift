@@ -1,0 +1,1004 @@
+[
+  {
+    "id": "c.liboqs.kem",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "imports": [
+      "oqs"
+    ],
+    "pattern": "\\bOQS_KEM_new\\s*\\(\\s*\"?(OQS_KEM_alg_\\w+|[\\w-]+)",
+    "function": "encapsulate",
+    "confidence": "high",
+    "description": "Post-quantum KEM with liboqs."
+  },
+  {
+    "id": "c.liboqs.sig",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "imports": [
+      "oqs"
+    ],
+    "pattern": "\\bOQS_SIG_new\\s*\\(\\s*\"?(OQS_SIG_alg_\\w+|[\\w-]+)",
+    "function": "sign",
+    "confidence": "high",
+    "description": "Post-quantum signature with liboqs."
+  },
+  {
+    "id": "c.libsodium",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "imports": [
+      "sodium"
+    ],
+    "pattern": "\\bcrypto_(box|kx|scalarmult|sign)_(?:keypair|seed_keypair|easy|detached|client_session_keys|server_session_keys|curve25519)?\\w*\\s*\\(",
+    "confidence": "high",
+    "description": "Classical public-key API in libsodium."
+  },
+  {
+    "id": "c.mbedtls",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "imports": [
+      "mbedtls"
+    ],
+    "pattern": "\\bmbedtls_(rsa|ecdsa|ecdh|dhm|ecp)_(?:gen_key|genkey|setup|make_params|calc_secret|sign|write_signature|pkcs1_encrypt|group_load)\\w*\\s*\\(",
+    "confidence": "high",
+    "description": "Classical public-key API in mbedTLS."
+  },
+  {
+    "id": "c.openssl.dh",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bDH_(?:new|generate_key|generate_parameters_ex|compute_key)\\s*\\(",
+    "algorithm": "DH",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "Finite-field Diffie-Hellman with OpenSSL."
+  },
+  {
+    "id": "c.openssl.dsa",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bDSA_(?:generate_parameters_ex|sign|do_sign|new)\\s*\\(",
+    "algorithm": "DSA",
+    "function": "sign",
+    "confidence": "high",
+    "description": "DSA with OpenSSL."
+  },
+  {
+    "id": "c.openssl.ec-curve",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bEC_(?:KEY_new_by_curve_name|GROUP_new_by_curve_name)\\s*\\(\\s*(NID_\\w+)",
+    "algorithm": "EC",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "Elliptic-curve key or group with OpenSSL."
+  },
+  {
+    "id": "c.openssl.ecdh",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bECDH_compute_key\\s*\\(",
+    "algorithm": "ECDH",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "ECDH key agreement with OpenSSL."
+  },
+  {
+    "id": "c.openssl.ecdsa",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bECDSA_(?:sign|do_sign|verify|do_verify)\\s*\\(",
+    "algorithm": "ECDSA",
+    "function": "sign",
+    "confidence": "high",
+    "description": "ECDSA signature with OpenSSL."
+  },
+  {
+    "id": "c.openssl.evp-pkey-id",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bEVP_PKEY_(?:CTX_new_id|keygen_init|assign|new_raw_private_key)\\s*\\(\\s*EVP_PKEY_(RSA_PSS|RSA|EC|X25519|X448|ED25519|ED448|DHX|DH|DSA)\\b",
+    "confidence": "high",
+    "description": "OpenSSL EVP key context for a classical algorithm."
+  },
+  {
+    "id": "c.openssl.evp-pkey-name",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bEVP_PKEY_(?:Q_keygen|CTX_new_from_name)\\s*\\([^\";]*\"([\\w-]+)\"\\s*(?:,\\s*(?:\\(size_t\\)\\s*)?(\\d+)|,\\s*\"([\\w-]+)\")?",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "OpenSSL 3 key generation by algorithm name."
+  },
+  {
+    "id": "c.openssl.evp-rsa-gen",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bEVP_RSA_gen\\s*\\(\\s*(\\d+)?",
+    "algorithm": "RSA",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "RSA key generation with EVP_RSA_gen (OpenSSL 3)."
+  },
+  {
+    "id": "c.openssl.legacy-evp",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bEVP_(des_ede3\\w*|des_ede\\w*|des_\\w+|rc4\\w*|rc2_\\w+|bf_\\w+|md5|md4|sha1)\\s*\\(\\s*\\)",
+    "confidence": "high",
+    "description": "Legacy cipher or hash through the OpenSSL EVP API."
+  },
+  {
+    "id": "c.openssl.rsa-encrypt",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\b(?:RSA_public_encrypt|RSA_private_decrypt|RSA_private_encrypt|RSA_public_decrypt)\\s*\\(",
+    "algorithm": "RSA",
+    "function": "encrypt",
+    "confidence": "high",
+    "description": "Raw RSA encryption with OpenSSL."
+  },
+  {
+    "id": "c.openssl.rsa-generate",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bRSA_generate_key(?:_ex)?\\s*\\(\\s*(?:[^,()]+,\\s*)?(\\d+)?",
+    "algorithm": "RSA",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "RSA key generation with the OpenSSL 1.x API."
+  },
+  {
+    "id": "c.openssl.rsa-sign",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bRSA_(?:sign|verify)\\s*\\(",
+    "algorithm": "RSA",
+    "function": "sign",
+    "confidence": "high",
+    "description": "RSA signature with OpenSSL."
+  },
+  {
+    "id": "c.openssl.tls-groups",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bSSL_(?:CTX_)?set1_(?:groups|curves)_list\\s*\\([^\"]*\"([^\"]+)\"",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "TLS key-exchange groups configured in code."
+  },
+  {
+    "id": "c.openssl.tmp-ecdh",
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "pattern": "\\bSSL_CTX_set_tmp_ecdh\\s*\\(",
+    "algorithm": "ECDH",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "Fixed TLS ECDH parameters."
+  },
+  {
+    "id": "csharp.create",
+    "languages": [
+      "csharp"
+    ],
+    "pattern": "\\b(RSA|ECDsa|ECDiffieHellman|DSA)\\.Create\\s*\\(\\s*(\\d+)?",
+    "confidence": "high",
+    "description": ".NET asymmetric algorithm factory."
+  },
+  {
+    "id": "csharp.mldsa",
+    "languages": [
+      "csharp"
+    ],
+    "pattern": "\\bMLDsaAlgorithm\\.(MLDsa44|MLDsa65|MLDsa87)\\b",
+    "function": "sign",
+    "confidence": "high",
+    "description": "ML-DSA in .NET (quantum-safe)."
+  },
+  {
+    "id": "csharp.mlkem",
+    "languages": [
+      "csharp"
+    ],
+    "pattern": "\\bMLKemAlgorithm\\.(MLKem512|MLKem768|MLKem1024)\\b",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "ML-KEM in .NET (quantum-safe)."
+  },
+  {
+    "id": "csharp.provider",
+    "languages": [
+      "csharp"
+    ],
+    "pattern": "\\bnew\\s+(RSACryptoServiceProvider|RSACng|DSACryptoServiceProvider|ECDsaCng|ECDiffieHellmanCng|TripleDESCryptoServiceProvider|DESCryptoServiceProvider|MD5CryptoServiceProvider|SHA1Managed)\\s*\\(\\s*(\\d+)?",
+    "confidence": "high",
+    "description": ".NET cryptographic provider."
+  },
+  {
+    "id": "java.auth0.algorithm",
+    "languages": [
+      "java",
+      "kotlin",
+      "scala"
+    ],
+    "imports": [
+      "com.auth0"
+    ],
+    "pattern": "\\bAlgorithm\\.(RSA|ECDSA)(256|384|512)\\s*\\(",
+    "function": "sign",
+    "confidence": "high",
+    "description": "JWT signature algorithm with Auth0 java-jwt."
+  },
+  {
+    "id": "java.bouncycastle.lightweight",
+    "languages": [
+      "java",
+      "kotlin",
+      "scala"
+    ],
+    "imports": [
+      "org.bouncycastle"
+    ],
+    "pattern": "\\bnew\\s+(RSAKeyPairGenerator|ECKeyPairGenerator|DSAKeyPairGenerator|DHKeyPairGenerator|X25519KeyPairGenerator|Ed25519KeyPairGenerator|RSAEngine|OAEPEncoding|ECDSASigner|DSASigner|ECDHBasicAgreement|X25519Agreement|Ed25519Signer|MLKEMKeyPairGenerator|MLDSAKeyPairGenerator|SLHDSAKeyPairGenerator|KyberKeyPairGenerator|DilithiumKeyPairGenerator)\\s*\\(",
+    "confidence": "high",
+    "description": "Bouncy Castle lightweight API."
+  },
+  {
+    "id": "java.jca.get-instance",
+    "languages": [
+      "java",
+      "kotlin",
+      "scala"
+    ],
+    "pattern": "\\b(Cipher|Signature|KeyPairGenerator|KeyAgreement|KeyFactory|KeyGenerator|MessageDigest|Mac|KEM|SecretKeyFactory)\\.getInstance\\s*\\(\\s*\"([^\"]+)\"",
+    "confidence": "high",
+    "description": "JCA/JCE algorithm requested by name."
+  },
+  {
+    "id": "java.jca.named-parameter-spec",
+    "languages": [
+      "java",
+      "kotlin",
+      "scala"
+    ],
+    "pattern": "\\bNamedParameterSpec\\.(X25519|X448|ED25519|ED448|ML_KEM_512|ML_KEM_768|ML_KEM_1024|ML_DSA_44|ML_DSA_65|ML_DSA_87)\\b",
+    "confidence": "medium",
+    "description": "JCA named parameter set."
+  },
+  {
+    "id": "java.jjwt.algorithm",
+    "languages": [
+      "java",
+      "kotlin",
+      "scala"
+    ],
+    "imports": [
+      "io.jsonwebtoken"
+    ],
+    "pattern": "\\b(?:SignatureAlgorithm|Jwts\\.SIG)\\.((?:RS|PS|ES)(?:256|384|512)|EdDSA)\\b",
+    "function": "sign",
+    "confidence": "high",
+    "description": "JWT signature algorithm with JJWT."
+  },
+  {
+    "id": "java.nimbus.jwe",
+    "languages": [
+      "java",
+      "kotlin",
+      "scala"
+    ],
+    "imports": [
+      "com.nimbusds"
+    ],
+    "pattern": "\\bJWEAlgorithm\\.(RSA_OAEP\\w*|RSA1_5|ECDH_ES\\w*)\\b",
+    "function": "encrypt",
+    "confidence": "high",
+    "description": "JWE key management with Nimbus JOSE+JWT."
+  },
+  {
+    "id": "java.nimbus.jws",
+    "languages": [
+      "java",
+      "kotlin",
+      "scala"
+    ],
+    "imports": [
+      "com.nimbusds"
+    ],
+    "pattern": "\\bJWSAlgorithm\\.((?:RS|PS|ES)(?:256|384|512)K?|EdDSA|Ed25519)\\b",
+    "function": "sign",
+    "confidence": "high",
+    "description": "JWS algorithm with Nimbus JOSE+JWT."
+  },
+  {
+    "id": "java.ssl.named-groups",
+    "languages": [
+      "java",
+      "kotlin",
+      "scala"
+    ],
+    "pattern": "\"jdk\\.tls\\.namedGroups\"\\s*,\\s*\"([^\"]+)\"",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "TLS named groups configured through a system property."
+  },
+  {
+    "id": "js.elliptic.curve",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "imports": [
+      "elliptic"
+    ],
+    "pattern": "\\bnew\\s+(?:EC|elliptic\\.ec|ec)\\s*\\(\\s*[\"'`]([\\w-]+)[\"'`]",
+    "algorithm": "EC",
+    "confidence": "high",
+    "description": "Elliptic curve with the elliptic package."
+  },
+  {
+    "id": "js.forge.rsa",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "imports": [
+      "forge"
+    ],
+    "pattern": "\\bpki\\.rsa\\.generateKeyPair\\s*\\(\\s*(?:\\{\\s*bits\\s*:\\s*)?(\\d+)?",
+    "algorithm": "RSA",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "RSA key pair with node-forge."
+  },
+  {
+    "id": "js.noble.curves",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "imports": [
+      "@noble/curves"
+    ],
+    "pattern": "\\b(secp256k1|p256|p384|p521|ed25519|x25519)\\.(getSharedSecret|sign|keygen|utils\\.randomPrivateKey)\\s*\\(",
+    "confidence": "high",
+    "description": "Classical curve with @noble/curves."
+  },
+  {
+    "id": "js.noble.post-quantum",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "imports": [
+      "@noble/post-quantum"
+    ],
+    "pattern": "\\b(ml_kem(?:512|768|1024)|ml_dsa(?:44|65|87)|slh_dsa\\w*)\\.(?:keygen|encapsulate|sign)\\s*\\(",
+    "confidence": "high",
+    "description": "Post-quantum algorithm with @noble/post-quantum."
+  },
+  {
+    "id": "js.node.dh",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "pattern": "\\b(?:createDiffieHellman|getDiffieHellman|createDiffieHellmanGroup)\\s*\\(\\s*[\"'`]?(modp\\d+|\\d+)?",
+    "algorithm": "DH",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "Finite-field Diffie-Hellman with node:crypto."
+  },
+  {
+    "id": "js.node.ecdh",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "pattern": "\\bcreateECDH\\s*\\(\\s*[\"'`]([\\w-]+)",
+    "algorithm": "ECDH",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "ECDH key agreement with node:crypto."
+  },
+  {
+    "id": "js.node.generate-key-pair",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "pattern": "\\bgenerateKeyPair(?:Sync)?\\s*\\(\\s*[\"'`](rsa-pss|rsa|dsa|ec|ed25519|ed448|x25519|x448|dh|ml-kem-\\d+|ml-dsa-\\d+|slh-dsa[\\w-]*)[\"'`]",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "Key pair generated with node:crypto."
+  },
+  {
+    "id": "js.node.public-encrypt",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "pattern": "\\b(?:crypto\\.)?(?:publicEncrypt|privateDecrypt)\\s*\\(",
+    "algorithm": "RSA",
+    "function": "encrypt",
+    "confidence": "medium",
+    "description": "RSA encryption with node:crypto."
+  },
+  {
+    "id": "js.node.sign",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "pattern": "\\b(?:createSign|createVerify)\\s*\\(\\s*[\"'`]((?:RSA|ECDSA|DSA)[\\w-]*)[\"'`]",
+    "function": "sign",
+    "confidence": "high",
+    "description": "Signature with node:crypto."
+  },
+  {
+    "id": "js.node.weak-cipher",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "pattern": "\\bcreate(?:Cipheriv|Decipheriv)\\s*\\(\\s*[\"'`]((?:des|rc4|bf|rc2)[\\w-]*)[\"'`]",
+    "function": "encrypt",
+    "confidence": "high",
+    "description": "Legacy cipher with node:crypto."
+  },
+  {
+    "id": "js.node.weak-hash",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "pattern": "\\bcreateHash\\s*\\(\\s*[\"'`](md5|sha1|md4)[\"'`]",
+    "function": "digest",
+    "confidence": "medium",
+    "description": "Weak hash function with node:crypto."
+  },
+  {
+    "id": "js.tweetnacl",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "imports": [
+      "tweetnacl",
+      "nacl"
+    ],
+    "pattern": "\\bnacl\\.(box|sign)\\.keyPair\\s*\\(",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "Classical key pair with tweetnacl."
+  },
+  {
+    "id": "js.webcrypto.algorithm",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "pattern": "\\bsubtle\\.(?:generateKey|importKey|deriveKey|deriveBits|encrypt|sign)\\s*\\([\\s\\S]{0,240}?name\\s*:\\s*[\"'`](RSA-OAEP|RSA-PSS|RSASSA-PKCS1-v1_5|ECDSA|ECDH|Ed25519|X25519|ML-KEM-\\d+|ML-DSA-\\d+)[\"'`]",
+    "confidence": "high",
+    "description": "Web Crypto algorithm."
+  },
+  {
+    "id": "jwt.algorithm-literal",
+    "languages": [
+      "python",
+      "javascript",
+      "typescript"
+    ],
+    "pattern": "\\balgorithms?[\"']?\\s*[:=]\\s*\\[?\\s*[\"'`]((?:RS|PS|ES)(?:256|384|512)K?|EdDSA|RSA-OAEP(?:-256)?|ECDH-ES(?:\\+A\\d+KW)?)[\"'`]",
+    "confidence": "high",
+    "description": "JWT/JOSE algorithm configured in code."
+  },
+  {
+    "id": "jwt.header-alg",
+    "languages": [
+      "python",
+      "javascript",
+      "typescript",
+      "java",
+      "kotlin",
+      "csharp"
+    ],
+    "pattern": "[\"']alg[\"']\\s*[:=,]\\s*[\"']((?:RS|PS|ES)(?:256|384|512)K?|EdDSA)[\"']",
+    "function": "sign",
+    "confidence": "medium",
+    "description": "JWT header with a classical signature algorithm."
+  },
+  {
+    "id": "python.cryptography.dh",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bdh\\.generate_parameters\\s*\\(",
+    "algorithm": "DH",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "Finite-field Diffie-Hellman parameters with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.dsa",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bdsa\\.generate_private_key\\s*\\(",
+    "algorithm": "DSA",
+    "function": "sign",
+    "confidence": "high",
+    "description": "DSA key pair with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.ec-generate",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bec\\.generate_private_key\\s*\\(\\s*(?:curve\\s*=\\s*)?(?:ec\\.)?(\\w+)",
+    "algorithm": "EC",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "Elliptic-curve key pair generated with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.ecdh",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bec\\.ECDH\\s*\\(\\s*\\)",
+    "algorithm": "ECDH",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "ECDH key agreement with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.ecdsa",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bec\\.ECDSA\\s*\\(",
+    "algorithm": "ECDSA",
+    "function": "sign",
+    "confidence": "high",
+    "description": "ECDSA signature with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.ed25519",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bEd25519PrivateKey\\.(?:generate|from_private_bytes)\\s*\\(",
+    "algorithm": "Ed25519",
+    "function": "sign",
+    "confidence": "high",
+    "description": "Ed25519 signing key with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.ed448",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bEd448PrivateKey\\.(?:generate|from_private_bytes)\\s*\\(",
+    "algorithm": "Ed448",
+    "function": "sign",
+    "confidence": "high",
+    "description": "Ed448 signing key with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.mldsa",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bMLDSA(44|65|87)PrivateKey\\.(?:generate|from_seed_bytes)\\s*\\(",
+    "algorithm": "ML-DSA-${1}",
+    "function": "sign",
+    "confidence": "high",
+    "description": "ML-DSA key with pyca/cryptography (quantum-safe)."
+  },
+  {
+    "id": "python.cryptography.mlkem",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bMLKEM(512|768|1024)PrivateKey\\.(?:generate|from_seed_bytes)\\s*\\(",
+    "algorithm": "ML-KEM-${1}",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "ML-KEM key with pyca/cryptography (quantum-safe)."
+  },
+  {
+    "id": "python.cryptography.rsa-generate",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\brsa\\.generate_private_key\\s*\\(",
+    "algorithm": "RSA",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "RSA key pair generated with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.rsa-oaep",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bpadding\\.OAEP\\s*\\(",
+    "algorithm": "RSA",
+    "function": "encrypt",
+    "confidence": "medium",
+    "description": "RSA-OAEP encryption with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.rsa-pss",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bpadding\\.PSS\\s*\\(",
+    "algorithm": "RSA",
+    "function": "sign",
+    "confidence": "medium",
+    "description": "RSA-PSS signature with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.weak-cipher",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\balgorithms\\.(TripleDES|ARC4|Blowfish|CAST5|IDEA|SEED)\\s*\\(",
+    "function": "encrypt",
+    "confidence": "high",
+    "description": "Legacy symmetric cipher with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.x25519",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bX25519PrivateKey\\.(?:generate|from_private_bytes)\\s*\\(",
+    "algorithm": "X25519",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "X25519 key agreement with pyca/cryptography."
+  },
+  {
+    "id": "python.cryptography.x448",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "cryptography"
+    ],
+    "pattern": "\\bX448PrivateKey\\.(?:generate|from_private_bytes)\\s*\\(",
+    "algorithm": "X448",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "X448 key agreement with pyca/cryptography."
+  },
+  {
+    "id": "python.ecdsa.generate",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "ecdsa"
+    ],
+    "pattern": "\\bSigningKey\\.generate\\s*\\(\\s*(?:curve\\s*=\\s*)?(?:ecdsa\\.)?(\\w+)",
+    "algorithm": "ECDSA",
+    "function": "sign",
+    "confidence": "high",
+    "description": "ECDSA key generated with python-ecdsa."
+  },
+  {
+    "id": "python.hashlib.new-weak",
+    "languages": [
+      "python"
+    ],
+    "pattern": "\\bhashlib\\.new\\s*\\(\\s*[\"'](md5|sha1|md4)[\"']",
+    "function": "digest",
+    "confidence": "medium",
+    "description": "Weak hash function with hashlib.new."
+  },
+  {
+    "id": "python.hashlib.weak",
+    "languages": [
+      "python"
+    ],
+    "pattern": "\\bhashlib\\.(md5|sha1)\\s*\\(",
+    "function": "digest",
+    "confidence": "medium",
+    "description": "Weak hash function with hashlib (may be non-security use)."
+  },
+  {
+    "id": "python.nacl.box",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "nacl"
+    ],
+    "pattern": "\\b(?:public\\.)?PrivateKey\\.generate\\s*\\(\\s*\\)",
+    "algorithm": "X25519",
+    "function": "key-agree",
+    "confidence": "medium",
+    "description": "X25519 key pair with PyNaCl."
+  },
+  {
+    "id": "python.nacl.signing",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "nacl.signing"
+    ],
+    "pattern": "\\bSigningKey\\.generate\\s*\\(\\s*\\)",
+    "algorithm": "Ed25519",
+    "function": "sign",
+    "confidence": "high",
+    "description": "Ed25519 signing key with PyNaCl."
+  },
+  {
+    "id": "python.oqs.kem",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "oqs"
+    ],
+    "pattern": "\\boqs\\.KeyEncapsulation\\s*\\(\\s*[\"']([\\w-]+)",
+    "function": "encapsulate",
+    "confidence": "high",
+    "description": "Post-quantum KEM with liboqs-python."
+  },
+  {
+    "id": "python.oqs.sig",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "oqs"
+    ],
+    "pattern": "\\boqs\\.Signature\\s*\\(\\s*[\"']([\\w-]+)",
+    "function": "sign",
+    "confidence": "high",
+    "description": "Post-quantum signature with liboqs-python."
+  },
+  {
+    "id": "python.paramiko.keygen",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "paramiko"
+    ],
+    "pattern": "\\b(RSAKey|DSSKey|ECDSAKey|Ed25519Key)\\.generate\\s*\\(",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "SSH key generated with paramiko."
+  },
+  {
+    "id": "python.pycryptodome.dsa-generate",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "Crypto",
+      "Cryptodome"
+    ],
+    "pattern": "\\bDSA\\.generate\\s*\\(\\s*(\\d+)?",
+    "algorithm": "DSA",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "DSA key pair generated with PyCryptodome."
+  },
+  {
+    "id": "python.pycryptodome.ecc-generate",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "Crypto",
+      "Cryptodome"
+    ],
+    "pattern": "\\bECC\\.generate\\s*\\(\\s*curve\\s*=\\s*[\"']([\\w-]+)",
+    "algorithm": "EC",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "Elliptic-curve key generated with PyCryptodome."
+  },
+  {
+    "id": "python.pycryptodome.oaep",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "Crypto",
+      "Cryptodome"
+    ],
+    "pattern": "\\bPKCS1_OAEP\\.new\\s*\\(",
+    "algorithm": "RSA",
+    "function": "encrypt",
+    "confidence": "high",
+    "description": "RSA-OAEP cipher with PyCryptodome."
+  },
+  {
+    "id": "python.pycryptodome.pkcs1v15",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "Crypto",
+      "Cryptodome"
+    ],
+    "pattern": "\\bPKCS1_v1_5\\.new\\s*\\(",
+    "algorithm": "RSA",
+    "function": "use",
+    "confidence": "high",
+    "description": "RSA PKCS#1 v1.5 (encryption or signature) with PyCryptodome."
+  },
+  {
+    "id": "python.pycryptodome.pss",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "Crypto",
+      "Cryptodome"
+    ],
+    "pattern": "\\bpss\\.new\\s*\\(",
+    "algorithm": "RSA",
+    "function": "sign",
+    "confidence": "high",
+    "description": "RSA-PSS signature with PyCryptodome."
+  },
+  {
+    "id": "python.pycryptodome.rsa-generate",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "Crypto",
+      "Cryptodome"
+    ],
+    "pattern": "\\bRSA\\.generate\\s*\\(\\s*(?:bits\\s*=\\s*)?(\\d+)?",
+    "algorithm": "RSA",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "RSA key pair generated with PyCryptodome."
+  },
+  {
+    "id": "python.pycryptodome.rsa-import",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "Crypto",
+      "Cryptodome"
+    ],
+    "pattern": "\\bRSA\\.(?:import_key|importKey|construct)\\s*\\(",
+    "algorithm": "RSA",
+    "function": "key",
+    "confidence": "medium",
+    "description": "RSA key loaded with PyCryptodome."
+  },
+  {
+    "id": "python.pycryptodome.weak-cipher",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "Crypto",
+      "Cryptodome"
+    ],
+    "pattern": "\\b(DES3|DES|ARC4|ARC2|Blowfish)\\.new\\s*\\(",
+    "function": "encrypt",
+    "confidence": "high",
+    "description": "Legacy symmetric cipher with PyCryptodome."
+  },
+  {
+    "id": "python.rsa.newkeys",
+    "languages": [
+      "python"
+    ],
+    "imports": [
+      "import rsa"
+    ],
+    "pattern": "\\brsa\\.newkeys\\s*\\(\\s*(\\d+)?",
+    "algorithm": "RSA",
+    "function": "keygen",
+    "confidence": "high",
+    "description": "RSA key pair generated with python-rsa."
+  },
+  {
+    "id": "python.ssl.ecdh-curve",
+    "languages": [
+      "python"
+    ],
+    "pattern": "\\.set_ecdh_curve\\s*\\(\\s*[\"']([\\w-]+)",
+    "algorithm": "ECDH",
+    "function": "key-agree",
+    "confidence": "high",
+    "description": "TLS ECDH curve pinned with the ssl module."
+  }
+]

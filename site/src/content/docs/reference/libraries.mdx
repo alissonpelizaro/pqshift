@@ -1,0 +1,11 @@
+---
+title: Library support
+description: Which cryptographic libraries and runtimes offer post-quantum algorithms, and since which version.
+section: Reference
+order: 6
+---
+import Libraries from "../../../components/ref/Libraries.astro";
+
+The dependency engine compares each dependency's version with this catalog. `yes` means the library offers standardized post-quantum algorithms; `partial` means some APIs or backends do; `no` means only classical algorithms. Generated from `pqshift kb libraries --json`; the source is [`internal/kb/data/libraries.yaml`](https://github.com/alissonpelizaro/pqshift/blob/main/internal/kb/data/libraries.yaml), and corrections with a link to release notes are welcome.
+
+<Libraries />

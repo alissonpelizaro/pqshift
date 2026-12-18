@@ -1,0 +1,132 @@
+---
+// Mosca's inequality, interactive: X (shelf life) + Y (migration) > Z (time to CRQC).
+const presets = [
+  { label: "Session tokens", x: 0 },
+  { label: "Payment data", x: 7 },
+  { label: "Firmware root key", x: 15 },
+  { label: "Health records", x: 30 },
+  { label: "Diplomatic cables", x: 50 },
+];
+---
+<div class="mosca" data-mosca>
+  <div class="mosca-controls">
+    <div class="presets" role="group" aria-label="Examples">
+      <span class="label">Try</span>
+      {presets.map((p) => <button type="button" data-x={p.x}>{p.label}</button>)}
+    </div>
+    <label class="ctl">
+      <span class="sym">X</span>
+      <span class="what">Years the data must stay secret</span>
+      <input type="range" min="0" max="50" value="10" data-k="x" />
+      <output data-o="x">10</output>
+    </label>
+    <label class="ctl">
+      <span class="sym">Y</span>
+      <span class="what">Years your migration will take</span>
+      <input type="range" min="0" max="15" value="5" data-k="y" />
+      <output data-o="y">5</output>
+    </label>
+    <label class="ctl">
+      <span class="sym z">Z</span>
+      <span class="what">Years until a quantum computer can break it</span>
+      <input type="range" min="3" max="30" value="10" data-k="z" />
+      <output data-o="z">10</output>
+    </label>
+  </div>
+
+  <div class="mosca-chart" aria-live="polite">
+    <div class="plot">
+      <div class="axis" data-axis></div>
+      <div class="track"><span class="cap label">Data must stay secret (X), starting today</span><div class="bar x" data-bar="x"></div></div>
+      <div class="track"><span class="cap label">Migration (Y), then the data's shelf life (X)</span><div class="bar y" data-bar="y"></div><div class="bar xy" data-bar="xy"></div></div>
+      <div class="crqc" data-crqc><span class="label" data-crqc-label>CRQC</span></div>
+    </div>
+    <div class="verdict">
+      <span class="stamp" data-stamp>exposed</span>
+      <p><span class="eq mono" data-eq>10 + 5 &gt; 10</span> <span data-text></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .mosca { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); border: 1.5px solid var(--ink); background: var(--paper); }
+  .mosca-controls { padding: 22px; border-right: 1px solid var(--ink); display: grid; gap: 18px; align-content: start; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .presets button { border: 1px solid var(--ink); background: none; padding: 5px 8px; font: 600 10.5px/1 var(--mono); letter-spacing: 0.04em; cursor: pointer; }
+  .presets button:hover, .presets button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .ctl { display: grid; grid-template-columns: 34px 1fr 40px; grid-template-rows: auto auto; gap: 4px 12px; align-items: center; }
+  .ctl .sym { grid-row: span 2; font: italic 500 36px/1 var(--serif); text-align: center; }
+  .ctl .sym.z { color: var(--signal); }
+  .ctl .what { font-size: 14px; color: var(--ink-2); grid-column: 2 / 4; }
+  .ctl input { width: 100%; accent-color: var(--ink); }
+  .ctl output { font: 600 18px/1 var(--mono); text-align: right; }
+  .mosca-chart { position: relative; padding: 18px 22px 22px; display: grid; gap: 18px; align-content: start; background: var(--dots); background-color: var(--paper); }
+  .plot { position: relative; display: grid; gap: 14px; padding-top: 26px; }
+  .axis { position: relative; height: 20px; border-bottom: 1px solid var(--ink); }
+  .axis :global(span) { position: absolute; bottom: 4px; transform: translateX(-50%); font: 500 10px/1 var(--mono); color: var(--ink-3); }
+  .axis :global(span)::after { content: ""; position: absolute; left: 50%; top: 14px; height: 6px; width: 1px; background: var(--ink); }
+  .track { position: relative; padding-bottom: 28px; }
+  .track .cap { position: relative; display: inline-block; z-index: 2; padding-right: 8px; line-height: 1.35; background: var(--paper); }
+  .bar { position: absolute; bottom: 0; height: 22px; left: 0; transition: width 0.35s cubic-bezier(0.3, 0.7, 0.2, 1), left 0.35s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .bar.x { background: repeating-linear-gradient(-45deg, var(--amber) 0 4px, #d9a54a 4px 8px); }
+  .bar.y { background: var(--ink); }
+  .bar.xy { background: repeating-linear-gradient(-45deg, var(--amber) 0 4px, #d9a54a 4px 8px); opacity: 0.9; }
+  .crqc { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--signal); transition: left 0.35s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .crqc .label { position: absolute; top: 0; left: 6px; color: var(--signal-ink); white-space: nowrap; background: var(--paper); padding: 0 4px; }
+  .verdict { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--ink); }
+  .verdict p { margin: 0; font-size: 15.5px; }
+  .verdict .eq { display: inline-block; margin-right: 6px; font-weight: 600; }
+  @media (max-width: 860px) { .verdict { grid-template-columns: 1fr; justify-items: start; } .mosca { grid-template-columns: 1fr; } .mosca-controls { border-right: 0; border-bottom: 1px solid var(--ink); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-mosca]").forEach((root) => {
+    const input = (k: string) => root.querySelector<HTMLInputElement>(`[data-k="${k}"]`)!;
+    const out = (k: string) => root.querySelector<HTMLOutputElement>(`[data-o="${k}"]`)!;
+    const bar = (k: string) => root.querySelector<HTMLElement>(`[data-bar="${k}"]`)!;
+    const crqc = root.querySelector<HTMLElement>("[data-crqc]")!;
+    const crqcLabel = root.querySelector<HTMLElement>("[data-crqc-label]")!;
+    const stamp = root.querySelector<HTMLElement>("[data-stamp]")!;
+    const eq = root.querySelector<HTMLElement>("[data-eq]")!;
+    const text = root.querySelector<HTMLElement>("[data-text]")!;
+    const axis = root.querySelector<HTMLElement>("[data-axis]")!;
+    const year = new Date().getFullYear();
+    const SPAN = 60;
+    const pct = (y: number) => `${Math.min(100, (y / SPAN) * 100)}%`;
+    axis.innerHTML = [0, 10, 20, 30, 40, 50, 60].map((d) => `<span style="left:${pct(d)}">${year + d}</span>`).join("");
+    let lastExposed: boolean | null = null;
+
+    function update() {
+      const x = +input("x").value, y = +input("y").value, z = +input("z").value;
+      out("x").value = String(x); out("y").value = String(y); out("z").value = String(z);
+      bar("x").style.width = pct(x);
+      bar("y").style.width = pct(y);
+      bar("xy").style.left = pct(y);
+      bar("xy").style.width = pct(x);
+      crqc.style.left = pct(z);
+      crqcLabel.textContent = `CRQC · ${year + z}`;
+      const exposed = x + y > z;
+      eq.innerHTML = `${x} + ${y} ${exposed ? "&gt;" : "≤"} ${z}`;
+      text.textContent = exposed
+        ? `Data you protect with classical key exchange today must stay secret ${x + y - z} year${x + y - z === 1 ? "" : "s"} past the day it can be decrypted. It is already being harvested.`
+        : `You have ${z - x - y} year${z - x - y === 1 ? "" : "s"} of margin. Start before the estimate moves.`;
+      if (exposed !== lastExposed) {
+        stamp.className = `stamp ${exposed ? "vulnerable" : "quantum-safe"} thunk`;
+        stamp.textContent = exposed ? "exposed today" : "within margin";
+        lastExposed = exposed;
+      }
+    }
+    root.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => {
+      root.querySelectorAll(".presets button").forEach((b) => b.removeAttribute("aria-pressed"));
+      update();
+    }));
+    root.querySelectorAll<HTMLButtonElement>(".presets button").forEach((b) =>
+      b.addEventListener("click", () => {
+        input("x").value = b.dataset.x!;
+        root.querySelectorAll(".presets button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        update();
+      }),
+    );
+    update();
+  });
+</script>

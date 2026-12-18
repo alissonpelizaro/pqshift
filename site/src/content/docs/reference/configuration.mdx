@@ -1,0 +1,79 @@
+---
+title: pqshift.yaml
+navTitle: Configuration file
+description: Every key of the configuration file, with defaults.
+section: Reference
+order: 2
+---
+import Note from "../../../components/Note.astro";
+
+PQShift looks for the first of these files in the scan root: `pqshift.yaml`, `pqshift.yml`, `.pqshift.yaml`, `.pqshift.yml`, `.pqshift/config.yaml`. Pass `--config` to use another path. `pqshift init` writes a commented starter.
+
+```yaml
+version: 1
+profile: nist-ir-8547
+fail-on: high
+min-severity: low
+baseline: .pqshift/baseline.json
+exclude-tests: false
+exclude:
+  - "**/testdata/**"
+  - "third_party/**"
+context:
+  years-to-crqc: 10
+  migration-years: 5
+  default:
+    retention-years: 2
+    exposure: unknown
+  assets:
+    - name: records-api
+      paths: ["services/records/**"]
+      endpoints: ["records.example.gov:443"]
+      data: [pii, phi]
+      retention-years: 30
+      exposure: internet
+```
+
+## Top level
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `version` | int | `1` | Schema version |
+| `profile` | string | `nist-ir-8547` | `nist-ir-8547` or `cnsa-2.0` |
+| `fail-on` | string | `none` | `low`, `medium`, `high`, `critical`, `none` |
+| `min-severity` | string | `low` | Hide findings below this severity in the table and Markdown |
+| `baseline` | path | | Relative to the scan root |
+| `exclude` | list of globs | | Added to the built-in excludes |
+| `exclude-tests` | bool | `false` | Skip test files entirely instead of capping them at low |
+| `context` | object | | Risk context, below |
+
+Command-line flags override these keys.
+
+## context
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `years-to-crqc` | int | `10` | Z in Mosca's inequality |
+| `migration-years` | int | `5` | Y |
+| `default.retention-years` | int | `2` | X for findings no asset matches |
+| `default.exposure` | string | `unknown` | Exposure for unmatched findings |
+| `assets` | list | | Named groups of paths or endpoints, checked in order; the first match wins |
+
+### assets[]
+
+| Key | Type | Description |
+|---|---|---|
+| `name` | string | Shown in reports |
+| `paths` | list of globs | Matched against paths relative to the scan root |
+| `endpoints` | list of `host:port` | Matched against probe targets (`:443` may be omitted) |
+| `data` | list | `phi`, `pii`, `financial`, `cui`, `classified`, `secrets`, `credentials`, `ip` |
+| `retention-years` | int | How long this data must stay confidential (X) |
+| `exposure` | string | `internet`, `partner`, `internal`, `offline`, `unknown` |
+
+## Glob syntax
+
+Gitignore-style: `*` matches within a path segment, `**` across segments, a pattern without `/` matches a name at any depth (`node_modules`), and a trailing `/**` matches everything below a directory.
+
+<Note title="Validation">
+An unknown <code>exposure</code>, <code>data</code> label, <code>profile</code> or severity, or a negative number of years, stops the run with exit code 2 and a message naming the file and the key, for example <code>context.assets[0] (records-api): data label "health" must be one of phi, pii, …</code>. Explicit zeros such as <code>retention-years: 0</code> are kept.
+</Note>

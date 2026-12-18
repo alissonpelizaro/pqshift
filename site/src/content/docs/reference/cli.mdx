@@ -1,0 +1,127 @@
+---
+title: Command-line reference
+navTitle: CLI
+description: Every pqshift command and flag.
+section: Reference
+order: 1
+---
+import Note from "../../../components/Note.astro";
+
+```text
+pqshift <command> [arguments] [flags]
+```
+
+| Command | Purpose |
+|---|---|
+| [`scan`](#scan) | Inventory cryptography in a directory or file |
+| [`probe tls`](#probe-tls-and-probe-ssh), [`probe ssh`](#probe-tls-and-probe-ssh) | Check what live endpoints negotiate |
+| [`fix`](#fix) | Propose (or apply) configuration fixes that enable hybrid key exchange |
+| [`baseline`](#baseline) | Accept current findings so CI fails only on new ones |
+| [`diff`](#diff) | Compare two CBOMs |
+| [`init`](#init) | Write a starter `pqshift.yaml` |
+| [`rules`](#rules-kb-categories) | List source-code detection rules |
+| [`kb`](#rules-kb-categories) | Show the algorithm catalog, library support and profiles |
+| [`categories`](#rules-kb-categories) | List finding categories (SARIF rule IDs) |
+| `version` | Print version, commit and build date |
+| `completion` | Generate shell completion for bash, zsh, fish or PowerShell |
+
+## scan
+
+```text
+pqshift scan [path] [flags]
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-f`, `--format` | `table` | Comma-separated: `table`, `json`, `cyclonedx` (alias `cbom`, `cdx`), `sarif`, `markdown` (`md`), `html` |
+| `-o`, `--output` | stdout | Write the single non-table format to this file |
+| `--output-dir` | | Write every non-table format to this directory with default names |
+| `--fail-on` | `none` | Exit 1 when a visible finding is at or above `low`, `medium`, `high` or `critical` |
+| `--min-severity` | `low` | Hide findings below this severity in the table and Markdown (SARIF always includes low and above) |
+| `--profile` | `nist-ir-8547` | Or `cnsa-2.0` |
+| `-c`, `--config` | search the root | Path to `pqshift.yaml` |
+| `--baseline` | | Baseline file; listed findings do not fail the build |
+| `-e`, `--exclude` | | Gitignore-style glob to skip; repeatable |
+| `--exclude-tests` | `false` | Skip test files and fixtures entirely |
+| `--engines` | all | Any of `source`, `certs`, `deps`, `configs` |
+| `-v`, `--verbose` | `false` | Show snippet, explanation and deadline in the table |
+| `--limit` | `40` | Maximum findings in the table; `0` for all |
+| `--no-color` | `false` | Disable ANSI colors; `NO_COLOR` is honored and `FORCE_COLOR` forces them |
+
+Flags override the same keys in `pqshift.yaml`.
+
+## probe tls and probe ssh
+
+```text
+pqshift probe tls <host[:port]>... [flags]
+pqshift probe ssh <host[:port]>... [flags]
+```
+
+Default ports are 443 and 22. Accepts the output flags of `scan` (`--format`, `-o`, `--output-dir`, `--fail-on`, `--min-severity`, `--profile`, `--limit`, `--no-color`, `-v`) plus:
+
+| Flag | Default | Description |
+|---|---|---|
+| `--targets-file` | | One `host[:port]` per line; `#` starts a comment |
+| `--concurrency` | `4` | Endpoints probed in parallel |
+| `--timeout` | `8s` | Per-handshake timeout |
+| `--sni` | host | TLS server name override (`probe tls` only) |
+| `-c`, `--config` | | `pqshift.yaml` whose assets match endpoints for risk scoring |
+
+## fix
+
+```text
+pqshift fix [path] [flags]
+```
+
+Prints a unified diff of configuration changes; see [Applying fixes](/pqshift/docs/guides/fixing/).
+
+| Flag | Description |
+|---|---|
+| `--write` | Apply the changes |
+| `--add-missing` | Also pin hybrid groups where the configuration relies on library defaults |
+| `-c`, `--config` | Path to `pqshift.yaml` |
+| `-e`, `--exclude` | Globs to skip |
+
+## baseline
+
+```text
+pqshift baseline [path] [flags]
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-o`, `--output` | `.pqshift/baseline.json` | Baseline file to write |
+| `--profile`, `-c`, `-e`, `--exclude-tests` | | As in `scan` |
+
+## diff
+
+```text
+pqshift diff <before.cdx.json> <after.cdx.json> [flags]
+```
+
+| Flag | Description |
+|---|---|
+| `--fail-on-new` | Exit 1 if the second CBOM adds quantum-vulnerable or broken assets (or more occurrences of them) |
+| `--json` | Machine-readable output |
+
+## init
+
+```text
+pqshift init [--force]
+```
+
+Writes a commented `pqshift.yaml` to the current directory. `--force` overwrites an existing file.
+
+## rules, kb, categories
+
+```text
+pqshift rules [--json]
+pqshift kb [algorithms|libraries|profiles] [--json]
+pqshift categories [--json]
+```
+
+These print the catalogs compiled into the binary. This manual's [rules](/pqshift/docs/reference/rules/), [algorithms](/pqshift/docs/reference/algorithms/), [libraries](/pqshift/docs/reference/libraries/) and [categories](/pqshift/docs/reference/categories/) pages are generated from their `--json` output.
+
+<Note title="Environment">
+<code>NO_COLOR</code> disables colors; <code>FORCE_COLOR</code> enables them when output is not a terminal. Nothing else is read from the environment.
+</Note>

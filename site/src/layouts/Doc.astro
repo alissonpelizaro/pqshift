@@ -1,0 +1,103 @@
+---
+import Base from "./Base.astro";
+import { docNav, type Doc } from "../lib/docs";
+import "../styles/doc.css";
+
+interface Props {
+  entry: Doc;
+  headings: { depth: number; slug: string; text: string }[];
+}
+const { entry, headings } = Astro.props;
+const nav = await docNav();
+const flat = nav.flatMap((s) => s.items.map((i) => ({ ...i, section: s.name })));
+const at = flat.findIndex((i) => i.doc.id === entry.id);
+const me = flat[at];
+const prev = flat[at - 1];
+const next = flat[at + 1];
+const toc = headings.filter((h) => h.depth === 2);
+const repo = "https://github.com/alissonpelizaro/pqshift";
+const source = `${repo}/blob/main/site/src/content/docs/${entry.filePath?.split("src/content/docs/")[1] ?? ""}`;
+---
+<Base title={entry.data.title} description={entry.data.description} active="docs" searchSection={entry.data.section}>
+  <div class="doc wrap" style={`--chap: "${me.num}"`}>
+    <aside class="doc-nav" data-pagefind-ignore>
+      <details open>
+        <summary class="label">Contents</summary>
+        {nav.map((s) => (
+          <div class="nav-sec">
+            <p class="nav-sec-title"><span>{s.num}</span>{s.name}</p>
+            <ol>
+              {s.items.map((i) => (
+                <li>
+                  <a href={i.href} aria-current={i.doc.id === entry.id ? "page" : undefined}>
+                    <span class="n">{i.num}</span>{i.doc.data.navTitle ?? i.doc.data.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </details>
+    </aside>
+
+    <article class="doc-body">
+      <header class="doc-head">
+        <p class="kicker"><span class="chap">§ {me.num}</span><span>{entry.data.section}</span></p>
+        <h1>{entry.data.title}</h1>
+        <p class="lede">{entry.data.description}</p>
+      </header>
+      <div class="prose">
+        <slot />
+      </div>
+      <nav class="pager" data-pagefind-ignore aria-label="Previous and next">
+        {prev ? <a class="prev" href={prev.href}><span class="label">← {prev.num} · {prev.section}</span><span>{prev.doc.data.navTitle ?? prev.doc.data.title}</span></a> : <span />}
+        {next ? <a class="next" href={next.href}><span class="label">{next.num} · {next.section} →</span><span>{next.doc.data.navTitle ?? next.doc.data.title}</span></a> : <span />}
+      </nav>
+    </article>
+
+    <aside class="doc-toc" data-pagefind-ignore>
+      {toc.length > 1 && (
+        <div class="toc-block">
+          <p class="label">On this page</p>
+          <ol>
+            {toc.map((h, i) => <li><a href={`#${h.slug}`} data-toc={h.slug}><span class="n">{me.num}.{i + 1}</span>{h.text}</a></li>)}
+          </ol>
+        </div>
+      )}
+      <div class="toc-block">
+        <p class="label">This page</p>
+        <ul class="plain">
+          <li><a href={source}>Edit on GitHub ↗</a></li>
+          <li><a href={`${repo}/issues/new?title=${encodeURIComponent(`docs: ${entry.data.title}`)}`}>Report a problem ↗</a></li>
+        </ul>
+      </div>
+      <button class="toc-search" type="button" data-search-open><span class="label">Search</span><span class="k">/</span></button>
+    </aside>
+  </div>
+
+  <script>
+    if (matchMedia("(max-width: 820px)").matches) document.querySelector(".doc-nav details")?.removeAttribute("open");
+  </script>
+  <script>
+    // Highlight the section being read in the "On this page" list.
+    const links = new Map<string, HTMLElement>();
+    document.querySelectorAll<HTMLElement>("[data-toc]").forEach((a) => links.set(a.dataset.toc!, a));
+    if (links.size) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute("aria-current"));
+          links.get(e.target.id)?.setAttribute("aria-current", "true");
+        }
+      }, { rootMargin: "-20% 0px -70% 0px" });
+      document.querySelectorAll(".prose h2[id]").forEach((h) => io.observe(h));
+    }
+    // Wrap wide tables so they scroll instead of breaking the measure.
+    document.querySelectorAll(".prose > table").forEach((t) => {
+      const w = document.createElement("div");
+      w.className = "table-wrap";
+      t.replaceWith(w);
+      w.appendChild(t);
+    });
+  </script>
+</Base>

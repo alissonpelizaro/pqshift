@@ -1,0 +1,37 @@
+---
+import b from "../../data/bench.json";
+const areas = Object.entries(b.byArea).sort(([a], [c]) => a.localeCompare(c));
+const pct = (x: number) => (x * 100).toFixed(1);
+---
+<div class="bench wide">
+  <div class="bench-big">
+    <div><span class="label">Precision</span><strong>{pct(b.overall.precision)}<small>%</small></strong><p>of reported assets are real</p></div>
+    <div><span class="label">Recall</span><strong>{pct(b.overall.recall)}<small>%</small></strong><p>of labelled assets are found</p></div>
+    <div><span class="label">Labels</span><strong>{b.labels}</strong><p>in {b.files} corpus files</p></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Area</th><th>True pos.</th><th>False pos.</th><th>False neg.</th><th>Precision</th><th>Recall</th></tr></thead>
+      <tbody>
+        {areas.map(([name, s]: [string, any]) => (
+          <tr><td><code>{name}/</code></td><td>{s.truePositives}</td><td>{s.falsePositives}</td><td>{s.falseNegatives}</td><td>{pct(s.precision)}%</td><td>{pct(s.recall)}%</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  {b.falseNegatives?.length > 0 && (
+    <p class="misses"><span class="label">Known misses</span> {b.falseNegatives.map((m: any) => <code>{m.path}:{m.line} {m.label}</code>)}</p>
+  )}
+  <p class="label">Generated {b.generated} by <code>BENCH_UPDATE=1 go test ./bench/</code></p>
+</div>
+<style>
+  .bench { margin: 30px 0; }
+  .bench-big { display: grid; grid-template-columns: repeat(3, 1fr); border: 1.5px solid var(--ink); }
+  .bench-big > div { padding: 18px 20px; border-right: 1px solid var(--rule); }
+  .bench-big > div:last-child { border-right: 0; }
+  .bench-big strong { display: block; font: 400 58px/1 var(--serif); font-variation-settings: "opsz" 72; letter-spacing: -0.03em; margin-top: 8px; }
+  .bench-big small { font-size: 0.45em; }
+  .bench-big p { margin: 6px 0 0; font-size: 14px !important; color: var(--ink-2); }
+  .misses { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  @media (max-width: 640px) { .bench-big { grid-template-columns: 1fr; } .bench-big > div { border-right: 0; border-bottom: 1px solid var(--rule); } }
+</style>

@@ -1,0 +1,43 @@
+---
+title: Frequently asked questions
+navTitle: FAQ
+description: Short answers to the questions people ask before adopting PQShift.
+section: Project
+order: 4
+---
+
+### Is it too early? Quantum computers cannot break RSA yet.
+
+For signatures, perhaps. For key exchange, no: traffic recorded today is decrypted later (harvest now, decrypt later). If your data must stay confidential for ten years, the deadline is already here. NIST will disallow quantum-vulnerable algorithms after 2035, and migrations of large estates take years.
+
+### Is X25519 not modern and safe?
+
+It is modern and safe against classical computers, and broken by Shor's algorithm like every elliptic-curve scheme. Used together with ML-KEM in `X25519MLKEM768` it is exactly what you want during the transition: PQShift reports X25519 as *vulnerable* when it stands alone and as a *low-severity fallback* when it is listed after a hybrid group.
+
+### Should I replace AES and SHA-256?
+
+Generally no. Grover's algorithm weakens symmetric cryptography much less than Shor breaks public-key cryptography. PQShift reports them as quantum-safe under the default profile; under `cnsa-2.0` it asks for AES-256 and SHA-384 or SHA-512, as that suite requires.
+
+### Why does a Go service with no crypto code get a finding?
+
+Because `go.mod` decides the TLS default. Go 1.24 and later negotiate `X25519MLKEM768` automatically; older toolchains do not. Raising the `go` directive is often the cheapest migration you will ever do.
+
+### How is this different from a SAST tool or an SBOM generator?
+
+SAST tools look for vulnerabilities in code; SBOM generators list packages. PQShift builds the **cryptographic** inventory across code, dependencies, certificates, configuration and live endpoints, decides which items a quantum computer breaks, ranks them by the data at stake and maps them to regulatory deadlines. Its outputs plug into the same places: SARIF into code scanning, CycloneDX next to your SBOM.
+
+### Does it send my code anywhere?
+
+No. It has no network access except `pqshift probe`, which connects only to the endpoints you name. See [Security](/pqshift/docs/project/security/).
+
+### How accurate is it?
+
+See the [benchmark](/pqshift/docs/project/benchmark/): precision and recall per language, measured on every commit, with the known misses listed.
+
+### Can I add rules for my in-house crypto wrapper?
+
+Yes. Rules are YAML; see [Contributing](/pqshift/docs/project/contributing/). For private wrappers, keep a fork or open an issue about loading external rule files.
+
+### Which license?
+
+Apache License 2.0.

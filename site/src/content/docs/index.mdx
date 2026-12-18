@@ -1,0 +1,36 @@
+---
+title: The PQShift manual
+navTitle: Overview
+description: What PQShift is, what it inventories, and how this manual is organized.
+section: Start
+order: 0
+---
+import Note from "../../components/Note.astro";
+import Figure from "../../components/Figure.astro";
+
+PQShift is a command-line scanner that finds the cryptography a quantum computer will break. It reads source code, dependency manifests, certificates, keys and server configuration, and it can probe live TLS and SSH endpoints. Every finding is mapped to a NIST deadline, ranked by the real risk of the data it protects, and paired with the post-quantum replacement.
+
+It runs locally, needs no account, sends nothing anywhere, and writes its inventory as a **CycloneDX 1.6 CBOM**, **SARIF 2.1.0** for code scanning, JSON, Markdown or a self-contained HTML report.
+
+<Figure src="scan.png" n="1" alt="Terminal output of pqshift scan listing quantum-vulnerable findings with severity, risk priority and remediation" caption="pqshift scan on the example service shipped in the repository. Real output, unedited." width={2552} height={1858} />
+
+## What PQShift answers
+
+1. **Where is our public-key cryptography?** RSA, finite-field and elliptic-curve Diffie-Hellman, ECDSA, EdDSA and DSA, whether in code, in libraries, in certificates, in TLS and SSH configuration or on the wire.
+2. **What breaks first, and does it matter?** Key exchange protecting long-lived data is exposed *today* to harvest-now-decrypt-later. PQShift applies Mosca's inequality to your own retention and migration estimates and marks what is already at risk.
+3. **What do we change it to?** Each finding names the replacement (ML-KEM, ML-DSA, a hybrid group) and, for TLS and SSH configuration, `pqshift fix` proposes the exact edit.
+4. **Are we getting better?** Baselines keep CI green while you migrate, and `pqshift diff` compares two CBOMs to show progress.
+
+## How the manual is organized
+
+<dl>
+  <dt>1 · Start</dt><dd>Install, run a first scan and learn to read the results.</dd>
+  <dt>2 · Guides</dt><dd>Task-oriented: scanning repositories, probing endpoints, CI, baselines, risk context, fixes and CBOMs.</dd>
+  <dt>3 · Concepts</dt><dd>The quantum threat, the NIST standards, the regulatory timelines, and how detection and scoring work.</dd>
+  <dt>4 · Reference</dt><dd>Every command, flag and configuration key; the finding categories; the full rule, algorithm and library catalogs, exported from the binary itself.</dd>
+  <dt>5 · Project</dt><dd>The public benchmark, security model, roadmap and FAQ.</dd>
+</dl>
+
+<Note title="Search">
+Press <code>/</code> or <code>Ctrl K</code> anywhere to search the whole manual, including every detection rule and algorithm.
+</Note>

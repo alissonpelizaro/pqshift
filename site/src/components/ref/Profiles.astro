@@ -1,0 +1,13 @@
+---
+import profiles from "../../data/profiles.json";
+---
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Profile</th><th>Scope</th></tr></thead>
+    <tbody>
+      {Object.entries(profiles).sort(([a], [b]) => (a === "nist-ir-8547" ? -1 : b === "nist-ir-8547" ? 1 : a.localeCompare(b))).map(([id, text]) => (
+        <tr><td><code>{id}</code>{id === "nist-ir-8547" && <> <span class="label">default</span></>}</td><td>{text as string}</td></tr>
+      ))}
+    </tbody>
+  </table>
+</div>

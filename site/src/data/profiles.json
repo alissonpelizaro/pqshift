@@ -1,0 +1,4 @@
+{
+  "cnsa-2.0": "NSA CNSA 2.0 for National Security Systems: ML-KEM-1024, ML-DSA-87, LMS/XMSS, AES-256 and SHA-384/512 only.",
+  "nist-ir-8547": "NIST IR 8547 transition: quantum-vulnerable public-key algorithms deprecated after 2030 (112-bit) and disallowed after 2035."
+}

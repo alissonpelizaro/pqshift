@@ -1,0 +1,68 @@
+---
+title: GitLab and other CI
+description: Run PQShift in GitLab CI, Jenkins, Azure Pipelines or any system that can run a binary.
+section: Guides
+order: 4
+---
+
+PQShift is one binary and an exit code, so any CI system works. The pattern is always the same: install, scan with `--fail-on`, keep the reports.
+
+## GitLab CI
+
+Include the template from the repository:
+
+```yaml
+include:
+  - remote: https://raw.githubusercontent.com/alissonpelizaro/pqshift/main/ci/gitlab/pqshift.gitlab-ci.yml
+
+variables:
+  PQSHIFT_FAIL_ON: "high"
+  PQSHIFT_PROFILE: "nist-ir-8547"
+  PQSHIFT_ARGS: "--baseline .pqshift/baseline.json"
+```
+
+The job installs PQShift with `go install`, writes CycloneDX, SARIF and HTML into `pqshift-reports/` and keeps them as artifacts for 30 days.
+
+## Jenkins
+
+```groovy
+stage('Quantum readiness') {
+  steps {
+    sh 'go install github.com/alissonpelizaro/pqshift/cmd/pqshift@latest'
+    sh '$(go env GOPATH)/bin/pqshift scan . --format table,cyclonedx,html --output-dir pqshift-reports --fail-on high'
+  }
+  post {
+    always { archiveArtifacts artifacts: 'pqshift-reports/**' }
+  }
+}
+```
+
+## Azure Pipelines
+
+```yaml
+- script: |
+    go install github.com/alissonpelizaro/pqshift/cmd/pqshift@latest
+    $(go env GOPATH)/bin/pqshift scan . --format table,sarif,cyclonedx --output-dir $(Build.ArtifactStagingDirectory)/pqshift --fail-on high
+  displayName: PQShift
+- publish: $(Build.ArtifactStagingDirectory)/pqshift
+  artifact: pqshift
+  condition: always()
+```
+
+## Pre-commit
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: local
+    hooks:
+      - id: pqshift
+        name: pqshift
+        entry: pqshift scan --fail-on high --min-severity high
+        language: system
+        pass_filenames: false
+```
+
+## Exit codes
+
+`0` clean, `1` findings at or above `--fail-on` (or new vulnerable assets with `diff --fail-on-new`), `2` usage or runtime error. Reports are written before the exit code is decided, so artifacts are available on failure.

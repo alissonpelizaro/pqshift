@@ -1,0 +1,13 @@
+---
+title: Detection rules
+description: Every source-code rule compiled into this release, with its languages, import gate and pattern.
+section: Reference
+order: 4
+---
+import Rules from "../../../components/ref/Rules.astro";
+
+Rules drive detection in every language except Go, which is analyzed through its syntax tree in addition to these rules. A rule matches after comments are blanked out, optionally only in files that import a given module, and maps what it captures to an algorithm, key size, curve and usage through the [algorithm catalog](/pqshift/docs/reference/algorithms/).
+
+This table is generated from `pqshift rules --json`. Rules live as YAML in [`internal/engines/source/data`](https://github.com/alissonpelizaro/pqshift/tree/main/internal/engines/source/data); adding one is described in [Contributing](/pqshift/docs/project/contributing/).
+
+<Rules />
