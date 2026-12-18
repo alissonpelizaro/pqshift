@@ -19,6 +19,30 @@ jobs:
       contents: write
       pull-requests: read
     steps:
-      - uses: release-drafter/release-drafter@v7
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Until the first release is published there is nothing to compare with,
+      # so the first draft starts at 0.1.0 and lists everything since the root commit.
+      - id: first
+        name: Detect the first release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          published=$(gh release list --exclude-drafts --limit 1 --json tagName --jq 'length')
+          if [ "$published" = "0" ]; then
+            echo "root=$(git rev-list --max-parents=0 HEAD | tail -n 1)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.first.outputs.root == ''
+        uses: release-drafter/release-drafter@v7
         with:
           config-name: release-drafter.yml
+
+      - if: steps.first.outputs.root != ''
+        uses: release-drafter/release-drafter@v7
+        with:
+          config-name: release-drafter.yml
+          version: 0.1.0
+          from: ${{ steps.first.outputs.root }}
