@@ -1,0 +1,17 @@
+# Helm values with an inline certificate
+replicaCount: 2
+ingress:
+  enabled: true
+  tls:
+    crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIBnjCCAUSgAwIBAgIIGPIkZlMkkjgwCgYIKoZIzj0EAwIwPjEiMCAGA1UEChMZ
+      UFFTaGlmdCBCZW5jaCAoc3ludGhldGljKTEYMBYGA1UEAxMPYXBpLmV4YW1wbGUu
+      Z292MB4XDTI2MDEwMTAwMDAwMFoXDTMyMDEwMTAwMDAwMFowPjEiMCAGA1UEChMZ
+      UFFTaGlmdCBCZW5jaCAoc3ludGhldGljKTEYMBYGA1UEAxMPYXBpLmV4YW1wbGUu
+      Z292MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5Cm0xMetkaCQyi8tLlEXlGWy
+      Ri7Fx313o9kYmSPBJp9JpLJaxC4Grg+XKh/eLloxWsFEY2O9zn3oGGWPH9qwOqMs
+      MCowDAYDVR0TAQH/BAIwADAaBgNVHREEEzARgg9hcGkuZXhhbXBsZS5nb3YwCgYI
+      KoZIzj0EAwIDSAAwRQIgQeXrgczgUpuYtYrsaKdmQKLmQoHkNHCrB6qRf6f8Z/cC
+      IQDaSfco2loQ5KCNkxEV7paUm1nb/HiFNxMUkOWloxtAGQ==
+      -----END CERTIFICATE-----

@@ -1,0 +1,6 @@
+Port 22
+HostKey /etc/ssh/ssh_host_rsa_key        # expect: RSA
+HostKey /etc/ssh/ssh_host_ed25519_key    # expect: Ed25519
+KexAlgorithms curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha256   # expect: X25519, ECDH, DH
+HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ssh-rsa   # expect: Ed25519, RSA
+PasswordAuthentication no

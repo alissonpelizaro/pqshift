@@ -1,0 +1,108 @@
+{
+  "generated": "2026-12-17",
+  "files": 30,
+  "labels": 107,
+  "overall": {
+    "truePositives": 105,
+    "falsePositives": 0,
+    "falseNegatives": 2,
+    "precision": 1,
+    "recall": 0.981,
+    "f1": 0.99
+  },
+  "byArea": {
+    "c": {
+      "truePositives": 9,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "certs": {
+      "truePositives": 6,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "configs": {
+      "truePositives": 28,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "csharp": {
+      "truePositives": 5,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "deps": {
+      "truePositives": 10,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "go": {
+      "truePositives": 10,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "java": {
+      "truePositives": 12,
+      "falsePositives": 0,
+      "falseNegatives": 1,
+      "precision": 1,
+      "recall": 0.923,
+      "f1": 0.96
+    },
+    "js": {
+      "truePositives": 7,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "negatives": {
+      "truePositives": 4,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "python": {
+      "truePositives": 14,
+      "falsePositives": 0,
+      "falseNegatives": 1,
+      "precision": 1,
+      "recall": 0.933,
+      "f1": 0.965
+    }
+  },
+  "falseNegatives": [
+    {
+      "path": "java/CryptoService.java",
+      "line": 72,
+      "label": "RSA"
+    },
+    {
+      "path": "python/records_crypto.py",
+      "line": 78,
+      "label": "RSA"
+    }
+  ],
+  "falsePositives": null
+}

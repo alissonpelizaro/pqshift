@@ -1,0 +1,20 @@
+# Ground truth for corpus files that cannot carry inline `expect:` comments
+# (binary DER, PEM, JSON). Paths are relative to testdata/corpus; line 0 means
+# the whole file (DER has no lines). Every other expectation lives next to the
+# code it describes as a trailing `expect: Alg[, Alg]` comment.
+files:
+  certs/ec-root-ca.crt:
+    0: [ECDSA]
+  certs/helm-values.yaml:
+    7: [ECDSA]
+  certs/id_ed25519.pub:
+    1: [Ed25519]
+  certs/legacy-rsa1024.key:
+    1: [RSA]
+  certs/mldsa65-cert.pem:
+    1: [ML-DSA-65]
+  certs/server-rsa.pem:
+    1: [RSA]
+  deps/package.json:
+    4: [jsonwebtoken]
+    5: ["@noble/post-quantum"]

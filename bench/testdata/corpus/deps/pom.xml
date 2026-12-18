@@ -1,0 +1,21 @@
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>gov.example</groupId>
+  <artifactId>records</artifactId>
+  <version>1.0.0</version>
+  <properties>
+    <bc.version>1.78.1</bc.version>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId> <!-- expect: org.bouncycastle:bcprov-jdk18on -->
+      <version>${bc.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-api</artifactId> <!-- expect: io.jsonwebtoken:jjwt-api -->
+      <version>0.12.6</version>
+    </dependency>
+  </dependencies>
+</project>
