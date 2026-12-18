@@ -249,7 +249,7 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
   <span class="k">scan</span>:
     <span class="k">runs-on</span>: ubuntu-latest
     <span class="k">steps</span>:
-      - <span class="k">uses</span>: actions/checkout@v4
+      - <span class="k">uses</span>: actions/checkout@v7
       - <span class="k">uses</span>: <span class="s">alissonpelizaro/pqshift@v0</span>
         <span class="k">with</span>:
           <span class="k">fail-on</span>: <span class="s">high</span>
