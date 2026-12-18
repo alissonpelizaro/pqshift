@@ -7,13 +7,13 @@ order: 1
 import Bench from "../../../components/ref/Bench.astro";
 import Note from "../../../components/Note.astro";
 
-Claims about detection quality are cheap. PQShift measures precision and recall on every commit against a labelled corpus that lives in the repository, and fails CI if either drops below its gate (precision 95%, recall 90%).
+Claims about detection quality are cheap. Shorbreak measures precision and recall on every commit against a labelled corpus that lives in the repository, and fails CI if either drops below its gate (precision 95%, recall 90%).
 
 <Bench />
 
 ## How it is measured
 
-The corpus in [`bench/testdata/corpus`](https://github.com/alissonpelizaro/pqshift/tree/main/bench/testdata/corpus) contains realistic code and configuration in every supported language and format: Python, Java, Go, C, JavaScript/TypeScript, C#, nginx, OpenSSH, HAProxy, strongSwan, WireGuard, OpenVPN, Terraform, cert-manager, dependency manifests, and real certificates and keys generated for the purpose, including an ML-DSA-65 certificate.
+The corpus in [`bench/testdata/corpus`](https://github.com/alissonpelizaro/shorbreak/tree/main/bench/testdata/corpus) contains realistic code and configuration in every supported language and format: Python, Java, Go, C, JavaScript/TypeScript, C#, nginx, OpenSSH, HAProxy, strongSwan, WireGuard, OpenVPN, Terraform, cert-manager, dependency manifests, and real certificates and keys generated for the purpose, including an ML-DSA-65 certificate.
 
 Ground truth is written next to the code it describes, as a trailing comment:
 
@@ -21,7 +21,7 @@ Ground truth is written next to the code it describes, as a trailing comment:
 private_key.exchange(ec.ECDH(), peer_public)  # expect: ECDH
 ```
 
-Files that cannot carry comments (DER, PEM, JSON) are labelled in [`bench/expected.yaml`](https://github.com/alissonpelizaro/pqshift/blob/main/bench/expected.yaml).
+Files that cannot carry comments (DER, PEM, JSON) are labelled in [`bench/expected.yaml`](https://github.com/alissonpelizaro/shorbreak/blob/main/bench/expected.yaml).
 
 A finding is a **true positive** when it sits on a labelled line and its algorithm or library name equals a label. Unmatched labels are **false negatives**; unmatched findings are **false positives**. The `negatives/` directory exists to produce false positives if the scanner gets careless: it mentions RSA, ECDSA and MD5 in comments, log messages, user-interface copy, metric names and `switch` statements, none of which are cryptography.
 
@@ -40,5 +40,5 @@ The two false negatives are kept deliberately, as regression markers for known l
 When an engine improvement catches them, the labels stay and recall goes up.
 
 <Note title="Corpus bias">
-A corpus written by the same people who write the rules flatters the rules. Contributions of real-world snippets that PQShift gets wrong, as new corpus files with labels, are the most valuable contribution to this project.
+A corpus written by the same people who write the rules flatters the rules. Contributions of real-world snippets that Shorbreak gets wrong, as new corpus files with labels, are the most valuable contribution to this project.
 </Note>

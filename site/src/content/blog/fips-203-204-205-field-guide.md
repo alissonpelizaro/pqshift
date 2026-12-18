@@ -26,7 +26,7 @@ Public-key cryptography does two different jobs in almost every system, and the 
 | **Key establishment**: agree on a secret over an open channel | RSA key transport, Diffie-Hellman, ECDH, X25519 | **ML-KEM** (FIPS 203) |
 | **Digital signatures**: prove who produced or approved something | RSA (PKCS#1, PSS), ECDSA, EdDSA, DSA | **ML-DSA** (FIPS 204), **SLH-DSA** (FIPS 205), LMS and XMSS (SP 800-208) |
 
-Symmetric cryptography (AES, ChaCha20, SHA-2, SHA-3, HMAC) is not replaced. It is affected far less by quantum computers, as explained in [Shor, Grover and why AES-256 survives](/pqshift/blog/shor-grover-symmetric-cryptography/).
+Symmetric cryptography (AES, ChaCha20, SHA-2, SHA-3, HMAC) is not replaced. It is affected far less by quantum computers, as explained in [Shor, Grover and why AES-256 survives](/shorbreak/blog/shor-grover-symmetric-cryptography/).
 
 ## ML-KEM (FIPS 203): the new key exchange
 
@@ -95,7 +95,7 @@ That makes them suitable where signing is rare and tightly controlled, above all
 - **HQC** was selected in March 2025 as a second KEM. It is based on error-correcting codes rather than lattices, so it provides a fallback if a weakness in lattice problems is ever found. NIST expects to finalize it around 2027.
 - A separate NIST process is evaluating **additional signature schemes** with different trade-offs.
 
-None of these change what you should deploy today. They are hedges, and code that is [crypto-agile](/pqshift/blog/gate-quantum-vulnerable-code-in-ci/) will be able to adopt them without another inventory.
+None of these change what you should deploy today. They are hedges, and code that is [crypto-agile](/shorbreak/blog/gate-quantum-vulnerable-code-in-ci/) will be able to adopt them without another inventory.
 
 ## Choosing a parameter set
 
@@ -119,16 +119,16 @@ During the competition the algorithms had other names, and older libraries still
 - `SPHINCS+` corresponds to SLH-DSA.
 - `X25519Kyber768Draft00` is the pre-standard TLS hybrid. It should be updated to `X25519MLKEM768`.
 
-PQShift's catalog maps all of these names, plus the standard OIDs, to the final algorithms. It reports pre-standard hybrids as something to update, not as vulnerabilities. You can list the catalog with:
+Shorbreak's catalog maps all of these names, plus the standard OIDs, to the final algorithms. It reports pre-standard hybrids as something to update, not as vulnerabilities. You can list the catalog with:
 
 ```bash
-pqshift kb algorithms
+shorbreak kb algorithms
 ```
 
 ## The short version
 
 ML-KEM replaces how you agree on keys. ML-DSA replaces how you sign, with SLH-DSA, LMS and XMSS for the cases where a conservative hash-based scheme is worth the size. The parameter sets with "768" and "65" in their names are the sensible default. Everything else is a deliberate exception you should be able to justify.
 
-The standards are final. What remains is the engineering: finding every place your systems use RSA and elliptic curves today, which is the subject of [Why grep can't find your cryptography](/pqshift/blog/why-grep-cannot-find-your-cryptography/).
+The standards are final. What remains is the engineering: finding every place your systems use RSA and elliptic curves today, which is the subject of [Why grep can't find your cryptography](/shorbreak/blog/why-grep-cannot-find-your-cryptography/).
 
-*Further reading in the manual: [The post-quantum standards](/pqshift/docs/concepts/standards/), [Algorithm catalog](/pqshift/docs/reference/algorithms/).*
+*Further reading in the manual: [The post-quantum standards](/shorbreak/docs/concepts/standards/), [Algorithm catalog](/shorbreak/docs/reference/algorithms/).*

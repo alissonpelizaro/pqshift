@@ -24,10 +24,10 @@ ${p.data.tags.map((t) => `      <category>${esc(t)}</category>`).join("\n")}
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>PQShift field notes</title>
+    <title>Shorbreak field notes</title>
     <link>${home}</link>
     <atom:link href="${new URL(`${base}blog/rss.xml`, site).href}" rel="self" type="application/rss+xml" />
-    <description>Notes on the post-quantum cryptography migration from the PQShift project.</description>
+    <description>Notes on the post-quantum cryptography migration from the Shorbreak project.</description>
     <language>en</language>
     <lastBuildDate>${(posts[0]?.data.date ?? new Date()).toUTCString()}</lastBuildDate>
 ${items.join("\n")}

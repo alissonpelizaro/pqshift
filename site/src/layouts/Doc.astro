@@ -15,7 +15,7 @@ const me = flat[at];
 const prev = flat[at - 1];
 const next = flat[at + 1];
 const toc = headings.filter((h) => h.depth === 2);
-const repo = "https://github.com/alissonpelizaro/pqshift";
+const repo = "https://github.com/alissonpelizaro/shorbreak";
 const source = `${repo}/blob/main/site/src/content/docs/${entry.filePath?.split("src/content/docs/")[1] ?? ""}`;
 ---
 <Base title={entry.data.title} description={entry.data.description} active="docs" searchSection={entry.data.section}>
@@ -43,7 +43,7 @@ const source = `${repo}/blob/main/site/src/content/docs/${entry.filePath?.split(
     <article class="doc-body">
       <header class="doc-head">
         <div class="title">
-          <p class="kicker"><span>PQShift manual</span><span>{entry.data.section}</span></p>
+          <p class="kicker"><span>Shorbreak manual</span><span>{entry.data.section}</span></p>
           <h1>{entry.data.title}</h1>
           <p class="lede">{entry.data.description}</p>
         </div>

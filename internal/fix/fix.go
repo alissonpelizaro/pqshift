@@ -16,8 +16,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/scan"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/scan"
 )
 
 type editKind int

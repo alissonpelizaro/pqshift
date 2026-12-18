@@ -69,12 +69,12 @@ You cannot shrink Z, and you rarely get to shrink X. What you can do is stop new
 
 The fastest lever is **hybrid key exchange**: combining a classical algorithm with ML-KEM, the post-quantum key encapsulation mechanism standardized in FIPS 203, so that the session stays secure if either one holds. In TLS 1.3 that is the `X25519MLKEM768` group; in OpenSSH it is `mlkem768x25519-sha256`. Major browsers, OpenSSL 3.5, BoringSSL and Go 1.24 or later already offer the TLS hybrid by default, and OpenSSH 10.0 made the SSH hybrid its default.
 
-That means a large part of the fix is not a rewrite. It is a version upgrade or a configuration line, on the endpoints that carry long-lived data. We cover the details in [Hybrid key exchange, explained](/pqshift/blog/hybrid-key-exchange-x25519mlkem768/).
+That means a large part of the fix is not a rewrite. It is a version upgrade or a configuration line, on the endpoints that carry long-lived data. We cover the details in [Hybrid key exchange, explained](/shorbreak/blog/hybrid-key-exchange-x25519mlkem768/).
 
 Two caveats keep this honest:
 
 1. **Hybrid key exchange protects new sessions only.** Anything already recorded stays recorded. Every month before the switch is another month in the archive.
-2. **It does nothing for signatures.** Certificates, code signing and firmware verification migrate on a different, slower clock, with a different threat: forgery, not decryption. See [Trust now, forge later](/pqshift/blog/certificates-and-signatures-trust-now-forge-later/).
+2. **It does nothing for signatures.** Certificates, code signing and firmware verification migrate on a different, slower clock, with a different threat: forgery, not decryption. See [Trust now, forge later](/shorbreak/blog/certificates-and-signatures-trust-now-forge-later/).
 
 ## Where to start, concretely
 
@@ -83,14 +83,14 @@ The work is not "migrate everything". It is "migrate what is exposed, in the ord
 **1. Find out what your endpoints negotiate.** Configuration files describe intent; handshakes describe reality. Load balancers, CDNs and old appliances often negotiate something else entirely.
 
 ```bash
-pqshift probe tls api.example.com records.example.com:8443
-pqshift probe ssh bastion.example.com
+shorbreak probe tls api.example.com records.example.com:8443
+shorbreak probe ssh bastion.example.com
 ```
 
 **2. Give the scanner the numbers from Mosca's inequality.** A finding in a service that stores thirty-year health records and faces the internet is not the same finding in a batch job that moves short-lived tokens between two internal services. Describe that once:
 
 ```yaml
-# pqshift.yaml
+# shorbreak.yaml
 context:
   years-to-crqc: 10
   migration-years: 5
@@ -103,16 +103,16 @@ context:
       exposure: internet
 ```
 
-With that context PQShift scores every finding from 0 to 100 and adds weight when X + Y > Z for that asset. Findings scoring 75 or more land in **P1**: exposed today, fix in the current planning cycle. The [risk scoring](/pqshift/docs/concepts/risk-scoring/) page lists every factor.
+With that context Shorbreak scores every finding from 0 to 100 and adds weight when X + Y > Z for that asset. Findings scoring 75 or more land in **P1**: exposed today, fix in the current planning cycle. The [risk scoring](/shorbreak/docs/concepts/risk-scoring/) page lists every factor.
 
 **3. Inventory the rest of the estate.** Key exchange on the network is the urgent part, but the long part is everything else: libraries pinned to versions without ML-KEM, certificates valid past 2030, hard-coded curve lists, keys in Terraform state.
 
 ```bash
-pqshift init
-pqshift scan . -v
+shorbreak init
+shorbreak scan . -v
 ```
 
-**4. Turn on hybrids where the stack already supports them.** For nginx, Apache, HAProxy and OpenSSH, `pqshift fix .` prints the configuration diff, with its preconditions stated, and `--write` applies it.
+**4. Turn on hybrids where the stack already supports them.** For nginx, Apache, HAProxy and OpenSSH, `shorbreak fix .` prints the configuration diff, with its preconditions stated, and `--write` applies it.
 
 ## The uncomfortable summary
 
@@ -120,4 +120,4 @@ Harvest now, decrypt later is unusual because the attack and the damage are sepa
 
 Nobody knows the exact year a quantum computer will read today's captures. Everyone can calculate whether their own data will still matter in that year. For a large share of the data organizations hold, it will. The practical response is to stop feeding the archive, starting with the connections that carry the longest-lived secrets, and to keep a dated, measurable inventory of everything else.
 
-*Further reading in the manual: [The quantum threat to cryptography](/pqshift/docs/concepts/quantum-threat/), [Probing live endpoints](/pqshift/docs/guides/probing/), [Describing your systems for risk](/pqshift/docs/guides/risk-context/).*
+*Further reading in the manual: [The quantum threat to cryptography](/shorbreak/docs/concepts/quantum-threat/), [Probing live endpoints](/shorbreak/docs/guides/probing/), [Describing your systems for risk](/shorbreak/docs/guides/risk-context/).*

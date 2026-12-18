@@ -15,17 +15,17 @@ import (
 	"sync"
 	"time"
 
-	"github.com/alissonpelizaro/pqshift/internal/config"
-	"github.com/alissonpelizaro/pqshift/internal/engines/certs"
-	"github.com/alissonpelizaro/pqshift/internal/engines/configs"
-	"github.com/alissonpelizaro/pqshift/internal/engines/deps"
-	"github.com/alissonpelizaro/pqshift/internal/engines/golang"
-	"github.com/alissonpelizaro/pqshift/internal/engines/source"
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/policy"
-	"github.com/alissonpelizaro/pqshift/internal/risk"
-	"github.com/alissonpelizaro/pqshift/internal/scanner"
-	"github.com/alissonpelizaro/pqshift/internal/version"
+	"github.com/alissonpelizaro/shorbreak/internal/config"
+	"github.com/alissonpelizaro/shorbreak/internal/engines/certs"
+	"github.com/alissonpelizaro/shorbreak/internal/engines/configs"
+	"github.com/alissonpelizaro/shorbreak/internal/engines/deps"
+	"github.com/alissonpelizaro/shorbreak/internal/engines/golang"
+	"github.com/alissonpelizaro/shorbreak/internal/engines/source"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/policy"
+	"github.com/alissonpelizaro/shorbreak/internal/risk"
+	"github.com/alissonpelizaro/shorbreak/internal/scanner"
+	"github.com/alissonpelizaro/shorbreak/internal/version"
 )
 
 // DefaultExcludes skips dependency caches, VCS metadata and build output.
@@ -175,7 +175,7 @@ func Run(opts Options) (*Result, error) {
 		}
 	}
 
-	res := &Result{Tool: "pqshift", Version: version.Version, Target: opts.Root, Profile: opts.Profile, StartedAt: start}
+	res := &Result{Tool: "shorbreak", Version: version.Version, Target: opts.Root, Profile: opts.Profile, StartedAt: start}
 	var mu sync.Mutex
 	workers := opts.Workers
 	if workers <= 0 {
@@ -302,9 +302,9 @@ func Finalize(res *Result, profile policy.Profile, ctx *config.Context, baseline
 	}
 }
 
-var reIgnore = regexp.MustCompile(`pqshift[:-]ignore`)
+var reIgnore = regexp.MustCompile(`shorbreak[:-]ignore`)
 
-// markSuppressed honors "pqshift:ignore" on the finding line or the line above.
+// markSuppressed honors "shorbreak:ignore" on the finding line or the line above.
 func markSuppressed(f *scanner.File, fs []model.Finding) {
 	lines := f.Lines()
 	for i := range fs {
@@ -347,7 +347,7 @@ func LoadBaseline(p string) (map[string]bool, error) {
 
 // WriteBaseline saves the fingerprints of all current findings.
 func WriteBaseline(p string, res *Result) (int, error) {
-	bl := Baseline{Version: 1, Tool: "pqshift " + version.Version, CreatedAt: time.Now().UTC()}
+	bl := Baseline{Version: 1, Tool: "shorbreak " + version.Version, CreatedAt: time.Now().UTC()}
 	for _, f := range res.Findings {
 		if f.Severity > model.SeverityInfo && !f.Suppressed {
 			bl.Fingerprints = append(bl.Fingerprints, f.ID)

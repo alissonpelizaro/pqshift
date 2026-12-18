@@ -9,17 +9,17 @@ import Note from "../../../components/Note.astro";
 | Format | Flag value | Default file | Best for |
 |---|---|---|---|
 | Table | `table` | terminal | People |
-| JSON | `json` | `pqshift.json` | Scripts and dashboards |
-| CycloneDX 1.6 | `cyclonedx`, `cbom`, `cdx` | `pqshift.cdx.json` | Inventory, procurement, `pqshift diff` |
-| SARIF 2.1.0 | `sarif` | `pqshift.sarif` | GitHub code scanning and other SAST viewers |
-| Markdown | `markdown`, `md` | `pqshift.md` | Pull-request comments, job summaries |
-| HTML | `html` | `pqshift-report.html` | Sharing and archiving; one file, no external assets |
+| JSON | `json` | `shorbreak.json` | Scripts and dashboards |
+| CycloneDX 1.6 | `cyclonedx`, `cbom`, `cdx` | `shorbreak.cdx.json` | Inventory, procurement, `shorbreak diff` |
+| SARIF 2.1.0 | `sarif` | `shorbreak.sarif` | GitHub code scanning and other SAST viewers |
+| Markdown | `markdown`, `md` | `shorbreak.md` | Pull-request comments, job summaries |
+| HTML | `html` | `shorbreak-report.html` | Sharing and archiving; one file, no external assets |
 
 ## JSON
 
 ```json
 {
-  "tool": "pqshift",
+  "tool": "shorbreak",
   "version": "0.1.0",
   "target": "examples/records-service",
   "profile": "nist-ir-8547",
@@ -55,9 +55,9 @@ Each finding:
 
 ## CycloneDX
 
-See [CBOM and progress tracking](/pqshift/docs/guides/cbom/) for the structure. Mapping highlights:
+See [CBOM and progress tracking](/shorbreak/docs/guides/cbom/) for the structure. Mapping highlights:
 
-| PQShift | CycloneDX 1.6 |
+| Shorbreak | CycloneDX 1.6 |
 |---|---|
 | Algorithm finding | `components[type=cryptographic-asset].cryptoProperties.algorithmProperties` |
 | Primitive | `algorithmProperties.primitive` (`pke`, `signature`, `kem`, `key-agree`, `hash`, `ae`, …) |
@@ -67,12 +67,12 @@ See [CBOM and progress tracking](/pqshift/docs/guides/cbom/) for the structure. 
 | Certificate | `cryptoProperties.certificateProperties` |
 | Each location | `evidence.occurrences[]` with `location`, `line`, `additionalContext` |
 | Library | `components[type=library]` with `purl` |
-| Everything else | `properties[]` named `pqshift:*` |
+| Everything else | `properties[]` named `shorbreak:*` |
 
 ## SARIF
 
-One rule per [category](/pqshift/docs/reference/categories/), with `help`, `helpUri` and a `security-severity` so GitHub ranks alerts as critical, high, medium or low. Results carry the algorithm, quantum status, detection rule, risk score and priority as properties, and the fingerprint as `partialFingerprints["pqshift/v1"]` so alerts survive line changes. Suppressed and baselined findings, and endpoint findings without a file, are not included.
+One rule per [category](/shorbreak/docs/reference/categories/), with `help`, `helpUri` and a `security-severity` so GitHub ranks alerts as critical, high, medium or low. Results carry the algorithm, quantum status, detection rule, risk score and priority as properties, and the fingerprint as `partialFingerprints["shorbreak/v1"]` so alerts survive line changes. Suppressed and baselined findings, and endpoint findings without a file, are not included.
 
 <Note title="Schemas are tested">
-PQShift's test suite validates its CycloneDX output against the official <code>bom-1.6.schema.json</code> and its SARIF output against <code>sarif-schema-2.1.0.json</code> on every commit.
+Shorbreak's test suite validates its CycloneDX output against the official <code>bom-1.6.schema.json</code> and its SARIF output against <code>sarif-schema-2.1.0.json</code> on every commit.
 </Note>

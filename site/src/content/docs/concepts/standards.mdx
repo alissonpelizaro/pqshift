@@ -16,15 +16,15 @@ NIST ran an open competition from 2016 to 2024 and published the first three Fed
 | FIPS 205 | **SLH-DSA** | SPHINCS+ | Conservative hash-based signatures | 12 sets (SHA-2 or SHAKE, small or fast) |
 | SP 800-208 | **LMS**, **XMSS** | | Stateful hash-based signatures for firmware and code signing | |
 
-Further algorithms are on the way: **FN-DSA** (based on Falcon, FIPS 206) for compact signatures, and **HQC**, selected in March 2025 as a second key encapsulation mechanism built on different mathematics from ML-KEM. PQShift's catalog already recognizes both names.
+Further algorithms are on the way: **FN-DSA** (based on Falcon, FIPS 206) for compact signatures, and **HQC**, selected in March 2025 as a second key encapsulation mechanism built on different mathematics from ML-KEM. Shorbreak's catalog already recognizes both names.
 
 ML-KEM and ML-DSA are lattice-based: their security rests on the hardness of finding short vectors in high-dimensional module lattices, a problem with no known efficient quantum algorithm. That is the dot lattice you see throughout this site.
 
 ## Which parameter set
 
 - **ML-KEM-768** and **ML-DSA-65** are the general-purpose choice (NIST security category 3).
-- **ML-KEM-1024** and **ML-DSA-87** are required by [CNSA 2.0](/pqshift/docs/concepts/timelines/) for US National Security Systems.
-- The smaller sets exist for constrained devices; PQShift reports them but `cnsa-2.0` flags them as below parameters.
+- **ML-KEM-1024** and **ML-DSA-87** are required by [CNSA 2.0](/shorbreak/docs/concepts/timelines/) for US National Security Systems.
+- The smaller sets exist for constrained devices; Shorbreak reports them but `cnsa-2.0` flags them as below parameters.
 
 ## Hybrids: how the migration actually happens
 
@@ -39,12 +39,12 @@ Deployments combine a classical and a post-quantum algorithm so that the result 
 | SSH | `sntrup761x25519-sha512` | X25519 + Streamlined NTRU Prime | OpenSSH default from 9.0 to 9.9 |
 | IKEv2 | `ke1_mlkem768` etc. (RFC 9370) | Additional key exchanges | strongSwan 6+ |
 
-PQShift classifies all of these as `hybrid`, and treats the classical groups listed after them as **fallback** (low severity), not as vulnerabilities.
+Shorbreak classifies all of these as `hybrid`, and treats the classical groups listed after them as **fallback** (low severity), not as vulnerabilities.
 
 <Note title="Signatures lag behind">
-Hybrid key exchange is a configuration change. Post-quantum certificates are not, yet: they need CA support, client support and larger handshakes. That is why PQShift ranks key exchange first and gives signatures a later, but still dated, deadline.
+Hybrid key exchange is a configuration change. Post-quantum certificates are not, yet: they need CA support, client support and larger handshakes. That is why Shorbreak ranks key exchange first and gives signatures a later, but still dated, deadline.
 </Note>
 
-## Old names PQShift still recognizes
+## Old names Shorbreak still recognizes
 
 `Kyber512/768/1024` map to ML-KEM, `Dilithium2/3/5` to ML-DSA-44/65/87, `SPHINCS+` to SLH-DSA, and the pre-standard `X25519Kyber768Draft00` TLS group is reported as a hybrid that should be updated to the standardized `X25519MLKEM768`.

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/alissonpelizaro/pqshift/internal/policy"
-	"github.com/alissonpelizaro/pqshift/internal/scan"
+	"github.com/alissonpelizaro/shorbreak/internal/policy"
+	"github.com/alissonpelizaro/shorbreak/internal/scan"
 )
 
 var files = map[string]string{
@@ -104,7 +104,7 @@ func TestPlanApplyRescan(t *testing.T) {
 
 func TestPlanSkipsSuppressedAndSafe(t *testing.T) {
 	dir := t.TempDir()
-	body := "server {\n    ssl_ecdh_curve X25519MLKEM768:X25519;\n    ssl_ecdh_curve prime256v1; # pqshift:ignore\n}\n"
+	body := "server {\n    ssl_ecdh_curve X25519MLKEM768:X25519;\n    ssl_ecdh_curve prime256v1; # shorbreak:ignore\n}\n"
 	if err := os.WriteFile(filepath.Join(dir, "nginx.conf"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}

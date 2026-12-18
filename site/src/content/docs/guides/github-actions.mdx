@@ -1,6 +1,6 @@
 ---
 title: GitHub Actions
-description: Run PQShift on every push and pull request, upload findings to code scanning and keep the CBOM as an artifact.
+description: Run Shorbreak on every push and pull request, upload findings to code scanning and keep the CBOM as an artifact.
 section: Guides
 order: 3
 ---
@@ -11,7 +11,7 @@ The repository root is a composite action. It builds the scanner from the revisi
 ## Minimal workflow
 
 ```yaml
-name: pqshift
+name: shorbreak
 on:
   push:
     branches: [main]
@@ -26,12 +26,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: alissonpelizaro/pqshift@v0
+      - uses: alissonpelizaro/shorbreak@v0
         with:
           fail-on: high
 ```
 
-Findings appear under **Security → Code scanning**, grouped by [category](/pqshift/docs/reference/categories/), with severity mapped to GitHub's `security-severity`, so they can be filtered and required by rulesets.
+Findings appear under **Security → Code scanning**, grouped by [category](/shorbreak/docs/reference/categories/), with severity mapped to GitHub's `security-severity`, so they can be filtered and required by rulesets.
 
 ## Inputs
 
@@ -41,10 +41,10 @@ Findings appear under **Security → Code scanning**, grouped by [category](/pqs
 | `fail-on` | `high` | `low`, `medium`, `high`, `critical` or `none` |
 | `profile` | `nist-ir-8547` | Or `cnsa-2.0` |
 | `baseline` | | Baseline file; listed findings never fail the job |
-| `config` | | Path to `pqshift.yaml` (default: searched in the scan root) |
+| `config` | | Path to `shorbreak.yaml` (default: searched in the scan root) |
 | `upload-sarif` | `true` | Upload to code scanning |
-| `upload-cbom` | `true` | Upload `pqshift.cdx.json` and the HTML report as the `pqshift-cbom` artifact |
-| `args` | | Extra arguments for `pqshift scan` |
+| `upload-cbom` | `true` | Upload `shorbreak.cdx.json` and the HTML report as the `shorbreak-cbom` artifact |
+| `args` | | Extra arguments for `shorbreak scan` |
 
 ## Outputs
 
@@ -56,7 +56,7 @@ Findings appear under **Security → Code scanning**, grouped by [category](/pqs
 
 ```yaml
       - id: pq
-        uses: alissonpelizaro/pqshift@v0
+        uses: alissonpelizaro/shorbreak@v0
         with:
           fail-on: none
       - run: echo "Quantum readiness is ${{ steps.pq.outputs.readiness }}%"
@@ -67,21 +67,21 @@ Findings appear under **Security → Code scanning**, grouped by [category](/pqs
 Commit a baseline once, then fail only on new findings:
 
 ```bash
-pqshift baseline . -o .pqshift/baseline.json
-git add .pqshift/baseline.json
+shorbreak baseline . -o .shorbreak/baseline.json
+git add .shorbreak/baseline.json
 ```
 
 ```yaml
-      - uses: alissonpelizaro/pqshift@v0
+      - uses: alissonpelizaro/shorbreak@v0
         with:
-          baseline: .pqshift/baseline.json
+          baseline: .shorbreak/baseline.json
           fail-on: medium
 ```
 
 ## Tracking the CBOM over time
 
-Keep the CBOM from `main` and compare a pull request against it with `pqshift diff --fail-on-new`. See [CBOM and progress tracking](/pqshift/docs/guides/cbom/).
+Keep the CBOM from `main` and compare a pull request against it with `shorbreak diff --fail-on-new`. See [CBOM and progress tracking](/shorbreak/docs/guides/cbom/).
 
 <Note title="Forks">
-Pull requests from forks get a read-only token, so SARIF upload is skipped by GitHub. Set <code>upload-sarif: false</code> on <code>pull_request</code> events if you want a clean log, as PQShift's own workflow does.
+Pull requests from forks get a read-only token, so SARIF upload is skipped by GitHub. Set <code>upload-sarif: false</code> on <code>pull_request</code> events if you want a clean log, as Shorbreak's own workflow does.
 </Note>

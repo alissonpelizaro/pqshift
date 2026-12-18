@@ -77,7 +77,7 @@ The common pattern is clear: **inventory now, high-risk systems by about 2030, e
 
 **Product lifetimes.** A device shipped in 2027 with a ten-year support commitment will still be in the field in 2037. A certificate authority root created today may be trusted until 2045. The relevant date is not when you ship. It is when the last unit, key or signature you are responsible for stops being used.
 
-**Long-lived data.** If the data you protect must stay confidential past the 2030s, the [harvest-now, decrypt-later](/pqshift/blog/harvest-now-decrypt-later/) argument already puts you behind, whatever the regulation says.
+**Long-lived data.** If the data you protect must stay confidential past the 2030s, the [harvest-now, decrypt-later](/shorbreak/blog/harvest-now-decrypt-later/) argument already puts you behind, whatever the regulation says.
 
 ## Turning dates into a plan
 
@@ -86,19 +86,19 @@ Work backwards from the deadlines, and give each phase an owner:
 1. **Now: inventory.** You cannot schedule what you have not found. Build a cryptographic inventory that covers code, dependencies, certificates, configuration and live endpoints, and keep it current in CI rather than as a one-off spreadsheet.
 2. **Now to 2027: key exchange on exposed systems.** Hybrid key exchange (X25519MLKEM768 in TLS, mlkem768x25519-sha256 in SSH) is often a version upgrade or a configuration change. Start where data is long-lived and endpoints face the internet.
 3. **2027: procurement language.** Require post-quantum support, or a dated roadmap to it, in new purchases. If you sell into National Security Systems, ship CNSA 2.0 parameter sets.
-4. **Before 2030: signatures and PKI.** Certificate hierarchies, code signing and firmware verification take the longest because they involve partners, hardware and clients you do not control. See [Trust now, forge later](/pqshift/blog/certificates-and-signatures-trust-now-forge-later/).
+4. **Before 2030: signatures and PKI.** Certificate hierarchies, code signing and firmware verification take the longest because they involve partners, hardware and clients you do not control. See [Trust now, forge later](/shorbreak/blog/certificates-and-signatures-trust-now-forge-later/).
 5. **By 2035: nothing quantum-vulnerable left.** What remains in 2035 is a finding with no exception available.
 
-## How PQShift encodes the dates
+## How Shorbreak encodes the dates
 
-PQShift turns both documents into **profiles**, which decide each finding's severity and the deadline it prints:
+Shorbreak turns both documents into **profiles**, which decide each finding's severity and the deadline it prints:
 
 ```bash
 # NIST IR 8547, the default
-pqshift scan .
+shorbreak scan .
 
 # CNSA 2.0: stricter parameters, earlier dates
-pqshift scan . --profile cnsa-2.0
+shorbreak scan . --profile cnsa-2.0
 ```
 
 Every finding carries its deadline, for example `Disallowed after 2035 (NIST IR 8547)`, in the terminal, the HTML report, the JSON output and the CBOM. Under the `cnsa-2.0` profile, post-quantum algorithms below CNSA strength, such as ML-KEM-768 or ML-DSA-65, are reported as `PQS011 Below CNSA 2.0 parameters`, so a team selling into national security systems sees the gap before its customers do.
@@ -109,4 +109,4 @@ The profiles are plain YAML in the repository, in `internal/kb/data`, so you can
 
 The deadlines are no longer speculative: 2027 for new national security acquisitions, 2030 for deprecation of 112-bit algorithms and for the first CNSA "exclusive" milestones, 2033 for most remaining CNSA categories, and 2035 for the end of quantum-vulnerable public-key cryptography across the board. Uncertainty about quantum hardware is a reason to keep checking the forecasts. It is no longer a reason to wait.
 
-*Further reading in the manual: [Regulatory timelines](/pqshift/docs/concepts/timelines/), [pqshift.yaml reference](/pqshift/docs/reference/configuration/).*
+*Further reading in the manual: [Regulatory timelines](/shorbreak/docs/concepts/timelines/), [shorbreak.yaml reference](/shorbreak/docs/reference/configuration/).*

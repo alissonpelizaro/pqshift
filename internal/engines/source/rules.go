@@ -14,9 +14,9 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/alissonpelizaro/pqshift/internal/kb"
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/scanner"
+	"github.com/alissonpelizaro/shorbreak/internal/kb"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/scanner"
 )
 
 //go:embed data/*.yaml
@@ -162,7 +162,7 @@ func New() (*Engine, error) {
 	return &Engine{rules: rules}, nil
 }
 
-// Rules exposes the loaded rule set (for `pqshift rules`).
+// Rules exposes the loaded rule set (for `shorbreak rules`).
 func (e *Engine) Rules() []*Rule { return e.rules }
 
 func (e *Engine) Name() string { return "source" }

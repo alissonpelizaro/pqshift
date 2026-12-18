@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- **The project is now called Shorbreak.** It was released as PQShift in 0.1.0; other projects already used that name. There are no compatibility aliases. When you upgrade, rename:
+  - the binary and Go module: `go install github.com/alissonpelizaro/shorbreak/cmd/shorbreak`;
+  - the GitHub Action: `alissonpelizaro/shorbreak`;
+  - `pqshift.yaml` to `shorbreak.yaml`, and `.pqshift/` to `.shorbreak/`;
+  - inline `pqshift:ignore` comments to `shorbreak:ignore`;
+  - the `pqshift:` property prefix in CBOMs, the report file names and the `PQSHIFT_*` GitLab variables. `diff` does not read the readiness or status properties of CBOMs written by 0.1.0.
+
 ## [0.1.0] - 2026-12-17
 
 First public release.
@@ -26,5 +35,5 @@ First public release.
 - Public benchmark corpus with precision and recall gates in CI.
 - Website and manual with full-text search, published to GitHub Pages.
 
-[Unreleased]: https://github.com/alissonpelizaro/pqshift/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/alissonpelizaro/pqshift/releases/tag/v0.1.0
+[Unreleased]: https://github.com/alissonpelizaro/shorbreak/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/alissonpelizaro/shorbreak/releases/tag/v0.1.0

@@ -1,21 +1,21 @@
 version: 2
-project_name: pqshift
+project_name: shorbreak
 
 before:
   hooks:
     - go mod tidy
 
 builds:
-  - main: ./cmd/pqshift
+  - main: ./cmd/shorbreak
     env: [CGO_ENABLED=0]
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
     flags: [-trimpath]
     ldflags:
       - -s -w
-      - -X github.com/alissonpelizaro/pqshift/internal/version.Version={{ .Version }}
-      - -X github.com/alissonpelizaro/pqshift/internal/version.Commit={{ .ShortCommit }}
-      - -X github.com/alissonpelizaro/pqshift/internal/version.Date={{ .CommitDate }}
+      - -X github.com/alissonpelizaro/shorbreak/internal/version.Version={{ .Version }}
+      - -X github.com/alissonpelizaro/shorbreak/internal/version.Commit={{ .ShortCommit }}
+      - -X github.com/alissonpelizaro/shorbreak/internal/version.Date={{ .CommitDate }}
     mod_timestamp: "{{ .CommitTimestamp }}"
 
 archives:

@@ -1,5 +1,5 @@
 ---
-title: pqshift.yaml
+title: shorbreak.yaml
 navTitle: Configuration file
 description: Every key of the configuration file, with defaults.
 section: Reference
@@ -7,14 +7,14 @@ order: 2
 ---
 import Note from "../../../components/Note.astro";
 
-PQShift looks for the first of these files in the scan root: `pqshift.yaml`, `pqshift.yml`, `.pqshift.yaml`, `.pqshift.yml`, `.pqshift/config.yaml`. Pass `--config` to use another path. `pqshift init` writes a commented starter.
+Shorbreak looks for the first of these files in the scan root: `shorbreak.yaml`, `shorbreak.yml`, `.shorbreak.yaml`, `.shorbreak.yml`, `.shorbreak/config.yaml`. Pass `--config` to use another path. `shorbreak init` writes a commented starter.
 
 ```yaml
 version: 1
 profile: nist-ir-8547
 fail-on: high
 min-severity: low
-baseline: .pqshift/baseline.json
+baseline: .shorbreak/baseline.json
 exclude-tests: false
 exclude:
   - "**/testdata/**"

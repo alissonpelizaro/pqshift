@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 const root = resolve(import.meta.dirname, "../..");
 const data = resolve(import.meta.dirname, "../src/data");
 const cli = (...args) =>
-  JSON.parse(execFileSync("go", ["run", "./cmd/pqshift", ...args], { cwd: root, encoding: "utf8" }));
+  JSON.parse(execFileSync("go", ["run", "./cmd/shorbreak", ...args], { cwd: root, encoding: "utf8" }));
 
 const out = {
   "rules.json": cli("rules", "--json"),

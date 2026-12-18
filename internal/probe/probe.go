@@ -19,9 +19,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/alissonpelizaro/pqshift/internal/kb"
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/scanner"
+	"github.com/alissonpelizaro/shorbreak/internal/kb"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/scanner"
 )
 
 // Options for a probe.
@@ -33,7 +33,7 @@ type Options struct {
 // pqGroups are offered one at a time to learn which hybrids the server accepts.
 var pqGroups = []tls.CurveID{tls.X25519MLKEM768, tls.SecP256r1MLKEM768, tls.SecP384r1MLKEM1024, tls.MLKEM1024}
 
-// pqshift:ignore the probe offers classical groups on purpose, to detect fallback.
+// shorbreak:ignore the probe offers classical groups on purpose, to detect fallback.
 var classicalGroups = []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521}
 
 func groupName(id tls.CurveID) string {
@@ -91,7 +91,7 @@ func TLS(ctx context.Context, target string, o Options) ([]model.Finding, error)
 	}
 	base := func() *tls.Config {
 		// Inventory, not trust validation: certificates are recorded, not verified.
-		return &tls.Config{ServerName: sni, InsecureSkipVerify: true, MinVersion: tls.VersionTLS10} // #nosec G402 pqshift:ignore legacy versions are probed, not used
+		return &tls.Config{ServerName: sni, InsecureSkipVerify: true, MinVersion: tls.VersionTLS10} // #nosec G402 shorbreak:ignore legacy versions are probed, not used
 	}
 	st, err := handshake(ctx, addr, base(), o.Timeout)
 	if err != nil {
@@ -115,7 +115,7 @@ func TLS(ctx context.Context, target string, o Options) ([]model.Finding, error)
 		}
 	}
 	legacy := ""
-	// pqshift:ignore offering TLS 1.0/1.1 is how the probe detects servers that still accept them.
+	// shorbreak:ignore offering TLS 1.0/1.1 is how the probe detects servers that still accept them.
 	for _, v := range []uint16{tls.VersionTLS10, tls.VersionTLS11} {
 		cfg := base()
 		cfg.MaxVersion = v
@@ -245,7 +245,7 @@ func SSH(ctx context.Context, target string, o Options) ([]model.Finding, error)
 	if banner == "" {
 		return nil, errors.New("no SSH banner received")
 	}
-	if _, err := io.WriteString(conn, "SSH-2.0-PQShift_probe\r\n"); err != nil {
+	if _, err := io.WriteString(conn, "SSH-2.0-Shorbreak_probe\r\n"); err != nil {
 		return nil, err
 	}
 	kex, hostKeys, err := readKexInit(r)

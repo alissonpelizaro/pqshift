@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/alissonpelizaro/pqshift/internal/kb"
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/scanner"
+	"github.com/alissonpelizaro/shorbreak/internal/kb"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/scanner"
 )
 
 type sym struct {

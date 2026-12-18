@@ -1,4 +1,4 @@
-# PQShift algorithm catalog.
+# Shorbreak algorithm catalog.
 #
 # Each entry maps the many spellings of an algorithm (API strings, OpenSSL
 # names, SSH/TLS identifiers, JOSE names, cloud KMS key specs) to one

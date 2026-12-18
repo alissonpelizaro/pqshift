@@ -34,7 +34,7 @@ func TestGlobRegexp(t *testing.T) {
 func load(t *testing.T, body string) (*Config, error) {
 	t.Helper()
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "pqshift.yaml"), []byte(body), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "shorbreak.yaml"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	return Load(dir, "")
@@ -73,7 +73,7 @@ func TestValidation(t *testing.T) {
 	} {
 		if _, err := load(t, body); err == nil {
 			t.Errorf("%s: accepted invalid config", name)
-		} else if !strings.Contains(err.Error(), "pqshift.yaml") {
+		} else if !strings.Contains(err.Error(), "shorbreak.yaml") {
 			t.Errorf("%s: error does not name the file: %v", name, err)
 		}
 	}

@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/alissonpelizaro/pqshift/internal/policy"
-	"github.com/alissonpelizaro/pqshift/internal/report"
-	"github.com/alissonpelizaro/pqshift/internal/scan"
+	"github.com/alissonpelizaro/shorbreak/internal/policy"
+	"github.com/alissonpelizaro/shorbreak/internal/report"
+	"github.com/alissonpelizaro/shorbreak/internal/scan"
 )
 
 func writeBOM(t *testing.T, nginx string) string {

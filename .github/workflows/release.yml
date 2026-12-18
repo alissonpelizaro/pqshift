@@ -69,7 +69,7 @@ jobs:
             dist/checksums.txt
 
   major-tag:
-    # `uses: alissonpelizaro/pqshift@v0` follows the latest 0.x release.
+    # `uses: alissonpelizaro/shorbreak@v0` follows the latest 0.x release.
     needs: goreleaser
     if: ${{ !contains(needs.goreleaser.outputs.tag, '-') }}
     runs-on: ubuntu-latest

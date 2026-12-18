@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability
-    url: https://github.com/alissonpelizaro/pqshift/security/advisories/new
+    url: https://github.com/alissonpelizaro/shorbreak/security/advisories/new
     about: Please report vulnerabilities privately, not as issues.
   - name: Read the manual
-    url: https://alissonpelizaro.github.io/pqshift/docs/
+    url: https://alissonpelizaro.github.io/shorbreak/docs/
     about: Installation, guides, concepts and the full reference, with search.

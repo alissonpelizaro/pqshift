@@ -1,4 +1,4 @@
-// Renders real pqshift output to PNG for the site and README.
+// Renders real shorbreak output to PNG for the site and README.
 // Requires Go and Google Chrome. Usage: npm run shots
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync, existsSync, rmSync } from "node:fs";
@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 
 const root = resolve(import.meta.dirname, "../..");
 const out = resolve(import.meta.dirname, "../public/shots");
-const work = join(tmpdir(), "pqshift-shots");
+const work = join(tmpdir(), "shorbreak-shots");
 rmSync(work, { recursive: true, force: true });
 mkdirSync(work, { recursive: true });
 mkdirSync(out, { recursive: true });
@@ -20,10 +20,10 @@ const chrome = [
 ].find((p) => p && existsSync(p));
 if (!chrome) throw new Error("Chrome not found; set CHROME=/path/to/chrome");
 
-const bin = join(work, "pqshift");
+const bin = join(work, "shorbreak");
 // Pin the version shown in the images; a local build would print a VCS pseudo-version.
-const version = process.env.PQSHIFT_VERSION ?? "0.1.0";
-execFileSync("go", ["build", "-ldflags", `-X github.com/alissonpelizaro/pqshift/internal/version.Version=${version}`, "-o", bin, "./cmd/pqshift"], { cwd: root, stdio: "inherit" });
+const version = process.env.SHORBREAK_VERSION ?? "0.2.0";
+execFileSync("go", ["build", "-ldflags", `-X github.com/alissonpelizaro/shorbreak/internal/version.Version=${version}`, "-o", bin, "./cmd/shorbreak"], { cwd: root, stdio: "inherit" });
 
 const fontDir = resolve(import.meta.dirname, "../node_modules/@fontsource/ibm-plex-mono/files");
 const font = (weight) => `file://${join(fontDir, `ibm-plex-mono-latin-${weight}-normal.woff2`)}`;
@@ -85,9 +85,9 @@ function shoot(file, png, w, h) {
 
 const ex = "examples/records-service";
 
-terminal("scan", "records-service — scan", `pqshift scan ${ex} --limit 12`, run(["scan", ex, "--limit", "12"]));
-terminal("scan-verbose", "records-service — scan -v", `pqshift scan ${ex} -v --limit 4`, run(["scan", ex, "-v", "--limit", "4"]));
-terminal("fix", "records-service — fix (dry run)", `pqshift fix ${ex}`, run(["fix", ex]));
+terminal("scan", "records-service — scan", `shorbreak scan ${ex} --limit 12`, run(["scan", ex, "--limit", "12"]));
+terminal("scan-verbose", "records-service — scan -v", `shorbreak scan ${ex} -v --limit 4`, run(["scan", ex, "-v", "--limit", "4"]));
+terminal("fix", "records-service — fix (dry run)", `shorbreak fix ${ex}`, run(["fix", ex]));
 
 // Probe local demo endpoints (examples/demo-endpoints), never third parties.
 const demo = join(work, "demo-endpoints");
@@ -95,13 +95,13 @@ execFileSync("go", ["build", "-o", demo, "./examples/demo-endpoints"], { cwd: ro
 const server = spawn(demo, [], { stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 800));
 try {
-  terminal("probe", "probe — demo endpoints", "pqshift probe tls localhost:8443 localhost:8444",
+  terminal("probe", "probe — demo endpoints", "shorbreak probe tls localhost:8443 localhost:8444",
     run(["probe", "tls", "localhost:8443", "localhost:8444"], { cwd: work }));
 } finally {
   server.kill();
 }
 
 // HTML report, rendered by the real report template.
-const report = join(work, "pqshift-report.html");
+const report = join(work, "shorbreak-report.html");
 run(["scan", ex, "--format", "html", "-o", report]);
 shoot(report, join(out, "report.png"), 1360, 1640);

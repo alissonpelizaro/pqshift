@@ -7,7 +7,7 @@ order: 5
 import Note from "../../../components/Note.astro";
 
 ```bash
-git clone https://github.com/alissonpelizaro/pqshift && cd pqshift
+git clone https://github.com/alissonpelizaro/shorbreak && cd shorbreak
 go test ./...                       # unit tests, schemas, benchmark gates
 go test -run TestCorpus -v ./bench/ # precision and recall table
 ```
@@ -46,7 +46,7 @@ Then add a labelled line to the benchmark corpus that the rule should catch, and
 
 ## Grow the corpus
 
-Most valuable of all: real-world snippets PQShift gets wrong. Add them under `bench/testdata/corpus/<area>/` with `expect:` labels (or entries in `bench/expected.yaml`), and if the scanner misses them, leave the label in: the benchmark will show the gap until someone closes it.
+Most valuable of all: real-world snippets Shorbreak gets wrong. Add them under `bench/testdata/corpus/<area>/` with `expect:` labels (or entries in `bench/expected.yaml`), and if the scanner misses them, leave the label in: the benchmark will show the gap until someone closes it.
 
 <Note title="Commits">
 Use Conventional Commits (<code>feat(source): detect Kotlin KeyAgreement</code>). Every pull request runs tests, the benchmark gates, CodeQL and a self-scan.

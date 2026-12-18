@@ -22,7 +22,7 @@ What the algorithm is, independent of where it is used.
 
 ## Severity
 
-How urgent the finding is under the active [profile](/pqshift/docs/concepts/timelines/), on a fixed scale: `critical`, `high`, `medium`, `low`, `info`.
+How urgent the finding is under the active [profile](/shorbreak/docs/concepts/timelines/), on a fixed scale: `critical`, `high`, `medium`, `low`, `info`.
 
 - **critical**: classically broken algorithms and protocol versions, and public-key parameters below 112 bits (RSA-1024). These are disallowed already.
 - **high**: quantum-vulnerable **key establishment** (exposed to harvest-now-decrypt-later), and configuration that switches off a post-quantum default.
@@ -36,11 +36,11 @@ How urgent the finding is under the active [profile](/pqshift/docs/concepts/time
 
 Severity describes the algorithm; **risk** describes your exposure. The score (0–100) combines the kind of asset, how exposed the system is, what data it protects and, above all, whether Mosca's inequality says it is already at risk. Priorities bucket the score: **P1** (75+), **P2** (55+), **P3** (35+), **P4**.
 
-Two identical `ECDH P-256` findings can be P1 in the internet-facing records API and P4 in an offline build tool. That difference only appears once you describe your systems in [pqshift.yaml](/pqshift/docs/guides/risk-context/); without context PQShift uses conservative defaults. The full formula is in [Risk scoring](/pqshift/docs/concepts/risk-scoring/).
+Two identical `ECDH P-256` findings can be P1 in the internet-facing records API and P4 in an offline build tool. That difference only appears once you describe your systems in [shorbreak.yaml](/shorbreak/docs/guides/risk-context/); without context Shorbreak uses conservative defaults. The full formula is in [Risk scoring](/shorbreak/docs/concepts/risk-scoring/).
 
 ## Categories
 
-Each finding belongs to one category, `PQS000` to `PQS011`. Categories are the SARIF rule IDs, so GitHub code scanning groups alerts by them and links each one to its [reference entry](/pqshift/docs/reference/categories/).
+Each finding belongs to one category, `PQS000` to `PQS011`. Categories are the SARIF rule IDs, so GitHub code scanning groups alerts by them and links each one to its [reference entry](/shorbreak/docs/reference/categories/).
 
 ## Deadline
 

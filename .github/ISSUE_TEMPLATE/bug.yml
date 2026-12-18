@@ -19,8 +19,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: pqshift version
-      placeholder: output of `pqshift version`
+      label: shorbreak version
+      placeholder: output of `shorbreak version`
     validations:
       required: true
   - type: input

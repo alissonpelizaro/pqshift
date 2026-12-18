@@ -1,4 +1,4 @@
-module github.com/alissonpelizaro/pqshift
+module github.com/alissonpelizaro/shorbreak
 
 go 1.27
 

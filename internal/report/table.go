@@ -5,8 +5,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/scan"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/scan"
 )
 
 type palette struct{ on bool }
@@ -100,7 +100,7 @@ func Table(w io.Writer, res *scan.Result, o Options) error {
 			scope = "1 endpoint"
 		}
 	}
-	fmt.Fprintf(w, "\n %s %s  %s\n", p.bold("PQShift"), p.dim(res.Version),
+	fmt.Fprintf(w, "\n %s %s  %s\n", p.bold("Shorbreak"), p.dim(res.Version),
 		p.dim(fmt.Sprintf("· %s · %s · %d ms · profile %s", res.Target, scope, res.DurationMs, res.Profile)))
 
 	// Readiness gauge.

@@ -38,7 +38,7 @@ The distinction between **physical** and **logical** qubits matters here. Physic
 
 What has changed recently is error correction itself. In late 2024, Google reported that its 105-qubit Willow chip had crossed an important threshold: making the error-correcting code bigger made logical errors *less* frequent, not more. That does not mean a cryptographically relevant machine is close, but it removes one of the fundamental doubts about whether one can be built.
 
-Nobody can give a reliable date. Planning does not need one. The [harvest-now-decrypt-later](/pqshift/blog/harvest-now-decrypt-later/) argument depends only on whether your data must stay confidential longer than the time remaining, plus the time your migration takes.
+Nobody can give a reliable date. Planning does not need one. The [harvest-now-decrypt-later](/shorbreak/blog/harvest-now-decrypt-later/) argument depends only on whether your data must stay confidential longer than the time remaining, plus the time your migration takes.
 
 ## Grover's algorithm: a dent, not a break
 
@@ -77,18 +77,18 @@ The last row is a useful reminder. A cryptographic inventory done for post-quant
 
 **"The new algorithms are experimental."** ML-KEM, ML-DSA and SLH-DSA were standardized as FIPS 203, 204 and 205 in August 2024, after an eight-year public process. Hybrid key exchange built on ML-KEM is already deployed by default in major browsers, OpenSSL, Go and OpenSSH.
 
-## How PQShift uses this
+## How Shorbreak uses this
 
-PQShift's categories follow the same split:
+Shorbreak's categories follow the same split:
 
 - Shor-vulnerable key establishment, signatures, certificates and key material are reported as `PQS001` to `PQS004`, with deadlines from the selected profile.
 - Algorithms broken classically today, such as MD5, SHA-1, DES and RC4, are `PQS005 Classically broken algorithm`, whatever the quantum timeline.
 - Under the `cnsa-2.0` profile, algorithms that are quantum-safe but below CNSA's parameter sets, such as AES-128, SHA-256, ML-KEM-768 and ML-DSA-65, are reported as `PQS011 Below CNSA 2.0 parameters` at low severity.
 
 ```bash
-pqshift scan .                      # NIST IR 8547 profile
-pqshift scan . --profile cnsa-2.0   # stricter parameters for National Security Systems
-pqshift kb algorithms               # the algorithm catalog with quantum status
+shorbreak scan .                      # NIST IR 8547 profile
+shorbreak scan . --profile cnsa-2.0   # stricter parameters for National Security Systems
+shorbreak kb algorithms               # the algorithm catalog with quantum status
 ```
 
-*Further reading in the manual: [The quantum threat to cryptography](/pqshift/docs/concepts/quantum-threat/), [The post-quantum standards](/pqshift/docs/concepts/standards/), [Finding categories](/pqshift/docs/reference/categories/).*
+*Further reading in the manual: [The quantum threat to cryptography](/shorbreak/docs/concepts/quantum-threat/), [The post-quantum standards](/shorbreak/docs/concepts/standards/), [Finding categories](/shorbreak/docs/reference/categories/).*

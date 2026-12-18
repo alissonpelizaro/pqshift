@@ -8,7 +8,7 @@ order: 1
 import Note from "../../../components/Note.astro";
 
 ```bash
-pqshift scan [path]
+shorbreak scan [path]
 ```
 
 `path` is a directory or a single file and defaults to the current directory. Paths in the results are relative to it.
@@ -19,24 +19,24 @@ Four engines run on every file they recognize. Limit them with `--engines`.
 
 | Engine | Reads | How |
 |---|---|---|
-| `source` | Go, Python, Java, Kotlin, JavaScript, TypeScript, C, C++, C# | Go through the `go/ast` syntax tree; other languages through [detection rules](/pqshift/docs/reference/rules/) applied after comments are stripped |
-| `deps` | `go.mod`, `requirements*.txt`, `pyproject.toml`, `Pipfile`, `poetry.lock`, `uv.lock`, `package.json`, `pom.xml`, Gradle files, `Cargo.toml`, `Cargo.lock`, `conanfile.txt`, `vcpkg.json` | Each dependency is checked against the [library catalog](/pqshift/docs/reference/libraries/); the Go toolchain version decides the TLS default |
+| `source` | Go, Python, Java, Kotlin, JavaScript, TypeScript, C, C++, C# | Go through the `go/ast` syntax tree; other languages through [detection rules](/shorbreak/docs/reference/rules/) applied after comments are stripped |
+| `deps` | `go.mod`, `requirements*.txt`, `pyproject.toml`, `Pipfile`, `poetry.lock`, `uv.lock`, `package.json`, `pom.xml`, Gradle files, `Cargo.toml`, `Cargo.lock`, `conanfile.txt`, `vcpkg.json` | Each dependency is checked against the [library catalog](/shorbreak/docs/reference/libraries/); the Go toolchain version decides the TLS default |
 | `certs` | PEM anywhere (including inside YAML, JSON and env files), DER `.der/.cer/.crt`, OpenSSH public keys, `authorized_keys`, `known_hosts`, PKCS#12, JKS and BKS keystores | Certificates and keys are parsed, not pattern-matched |
 | `configs` | nginx, Apache httpd, HAProxy, OpenSSH, OpenVPN, strongSwan, WireGuard, Terraform (TLS, AWS/GCP/Azure KMS, ACM, load balancer policies), cert-manager, proxy configs | Directive-aware parsing of groups, ciphers, protocol versions and key types |
 
 ```bash
-pqshift scan . --engines source,deps        # code and dependencies only
-pqshift scan ./infra --engines configs,certs
+shorbreak scan . --engines source,deps        # code and dependencies only
+shorbreak scan ./infra --engines configs,certs
 ```
 
 ## What is skipped
 
 These directories are never walked: `.git`, `.hg`, `.svn`, `node_modules`, `vendor`, `.venv`, `venv`, `__pycache__`, `site-packages`, `.terraform`, `.idea`, `.vscode`, `.gradle`, `.mvn`, `target`, `dist`, `build`, `coverage`, `.next`, `.nuxt`, `.cache`, `bower_components`, `Pods`, `.tox`, `.mypy_cache`, `.pytest_cache`.
 
-Add your own with gitignore-style globs, on the command line or in [pqshift.yaml](/pqshift/docs/reference/configuration/):
+Add your own with gitignore-style globs, on the command line or in [shorbreak.yaml](/shorbreak/docs/reference/configuration/):
 
 ```bash
-pqshift scan . -e "legacy/**" -e "**/*.generated.go"
+shorbreak scan . -e "legacy/**" -e "**/*.generated.go"
 ```
 
 ### Test code
@@ -48,12 +48,12 @@ Files under `test/`, `tests/`, `__tests__/`, `testdata/`, `spec/` or `fixtures/`
 The table goes to the terminal. Other formats go to a file or to stdout.
 
 ```bash
-pqshift scan . --format sarif -o pqshift.sarif
-pqshift scan . --format json | jq '.summary'
-pqshift scan . --format table,cyclonedx,sarif,html --output-dir reports
+shorbreak scan . --format sarif -o shorbreak.sarif
+shorbreak scan . --format json | jq '.summary'
+shorbreak scan . --format table,cyclonedx,sarif,html --output-dir reports
 ```
 
-With `--output-dir`, each non-table format is written with a default name: `pqshift.json`, `pqshift.cdx.json`, `pqshift.sarif`, `pqshift.md`, `pqshift-report.html`. Format details are in [Output formats](/pqshift/docs/reference/output-formats/).
+With `--output-dir`, each non-table format is written with a default name: `shorbreak.json`, `shorbreak.cdx.json`, `shorbreak.sarif`, `shorbreak.md`, `shorbreak-report.html`. Format details are in [Output formats](/shorbreak/docs/reference/output-formats/).
 
 ## Controlling the table
 
@@ -66,7 +66,7 @@ With `--output-dir`, each non-table format is written with a default name: `pqsh
 
 ## Failing a build
 
-`--fail-on high` makes the process exit with status 1 when any unsuppressed, non-baselined finding is at or above `high`. Reports are still written. Errors (unreadable path, bad flag) exit with 2. See [Exit codes](/pqshift/docs/reference/exit-codes/).
+`--fail-on high` makes the process exit with status 1 when any unsuppressed, non-baselined finding is at or above `high`. Reports are still written. Errors (unreadable path, bad flag) exit with 2. See [Exit codes](/shorbreak/docs/reference/exit-codes/).
 
 <Note title="Performance">
 The scanner reads each file once, in parallel, and skips files larger than 4 MiB for the certificate engine. The benchmark corpus of 30 files scans in under 10 ms on a laptop; large monorepos are bound by disk reads.

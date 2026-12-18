@@ -1,10 +1,10 @@
 # Code of conduct
 
-PQShift follows the principles of the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). This page summarizes how they apply here.
+Shorbreak follows the principles of the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). This page summarizes how they apply here.
 
 ## Our pledge
 
-We want taking part in PQShift to be a harassment-free experience for everyone, whatever their age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
+We want taking part in Shorbreak to be a harassment-free experience for everyone, whatever their age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
 
 ## Expected behavior
 

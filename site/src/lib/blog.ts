@@ -6,8 +6,8 @@ export const authors = {
   "alisson-pelizaro": {
     name: "Alisson Pelizaro",
     url: "https://www.linkedin.com/in/alisson-pelizaro/",
-    role: "Creator and maintainer of PQShift",
-    bio: "Alisson Pelizaro created PQShift, the open-source scanner that inventories quantum-vulnerable cryptography in code, dependencies, certificates, configuration and live endpoints, and helps teams migrate it to NIST's post-quantum standards.",
+    role: "Creator and maintainer of Shorbreak",
+    bio: "Alisson Pelizaro created Shorbreak, the open-source scanner that inventories quantum-vulnerable cryptography in code, dependencies, certificates, configuration and live endpoints, and helps teams migrate it to NIST's post-quantum standards.",
   },
 } as const;
 

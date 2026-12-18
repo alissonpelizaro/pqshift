@@ -1,4 +1,4 @@
-// Package config loads pqshift.yaml: scan settings plus the business context
+// Package config loads shorbreak.yaml: scan settings plus the business context
 // (data sensitivity, retention, exposure) that drives risk prioritization.
 package config
 
@@ -14,9 +14,9 @@ import (
 )
 
 // FileNames are searched in the scan root, in order.
-var FileNames = []string{"pqshift.yaml", "pqshift.yml", ".pqshift.yaml", ".pqshift.yml", ".pqshift/config.yaml"}
+var FileNames = []string{"shorbreak.yaml", "shorbreak.yml", ".shorbreak.yaml", ".shorbreak.yml", ".shorbreak/config.yaml"}
 
-// Config is the pqshift.yaml document.
+// Config is the shorbreak.yaml document.
 type Config struct {
 	Version      int      `yaml:"version"`
 	Profile      string   `yaml:"profile"`

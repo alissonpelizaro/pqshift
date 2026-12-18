@@ -5,7 +5,7 @@
 - **Maintainers** review and merge pull requests, cut releases, triage issues and security reports, and decide the roadmap. Maintainers are listed in [MAINTAINERS.md](MAINTAINERS.md).
 - **Contributors** are everyone who opens an issue, a pull request or a review. No sign-up is needed.
 
-PQShift currently has one maintainer. A contributor with a sustained record of reviewed contributions can be invited to become a maintainer by consensus of the existing maintainers. The goal is at least three maintainers from more than one organization.
+Shorbreak currently has one maintainer. A contributor with a sustained record of reviewed contributions can be invited to become a maintainer by consensus of the existing maintainers. The goal is at least three maintainers from more than one organization.
 
 ## Decisions
 
@@ -15,7 +15,7 @@ PQShift currently has one maintainer. A contributor with a sustained record of r
 
 ## Neutrality
 
-PQShift recommends algorithms and libraries from public standards (NIST FIPS 203, 204 and 205, SP 800-208, NIST IR 8547, CNSA 2.0) and records each library's support with a link to its release notes. Severity and replacement guidance must cite a public source. The project does not accept sponsorship that conditions detection or recommendations.
+Shorbreak recommends algorithms and libraries from public standards (NIST FIPS 203, 204 and 205, SP 800-208, NIST IR 8547, CNSA 2.0) and records each library's support with a link to its release notes. Severity and replacement guidance must cite a public source. The project does not accept sponsorship that conditions detection or recommendations.
 
 ## Releases
 

@@ -9,7 +9,7 @@ A cryptography inventory tool runs on developer laptops, in CI runners, and in r
 
 ## Decision
 
-PQShift is written in Go and released as one statically linked binary (`CGO_ENABLED=0`) for Linux, macOS and Windows on amd64 and arm64. Rules and catalogs are embedded with `go:embed`. Dependencies are kept to a handful of widely used modules.
+Shorbreak is written in Go and released as one statically linked binary (`CGO_ENABLED=0`) for Linux, macOS and Windows on amd64 and arm64. Rules and catalogs are embedded with `go:embed`. Dependencies are kept to a handful of widely used modules.
 
 ## Consequences
 

@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/alissonpelizaro/pqshift/internal/kb"
-	"github.com/alissonpelizaro/pqshift/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/kb"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
 )
 
 type bom struct {
@@ -73,7 +73,7 @@ func load(path string) (map[string]Asset, string, error) {
 	}
 	readiness := ""
 	for _, p := range doc.Metadata.Properties {
-		if p.Name == "pqshift:readinessPercent" {
+		if p.Name == "shorbreak:readinessPercent" {
 			readiness = p.Value + "%"
 		}
 	}
@@ -89,7 +89,7 @@ func load(path string) (map[string]Asset, string, error) {
 			}
 		}
 		for _, p := range c.Properties {
-			if p.Name == "pqshift:quantumStatus" {
+			if p.Name == "shorbreak:quantumStatus" {
 				a.Status = p.Value
 			}
 		}
