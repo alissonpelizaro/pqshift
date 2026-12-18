@@ -1,0 +1,30 @@
+name: Bug report
+description: A crash, an error, wrong output formatting, or a CI integration problem.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the command you ran and the output (redact paths and secrets as needed).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: pqshift version
+      placeholder: output of `pqshift version`
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: "e.g. linux/amd64, GitHub Actions ubuntu-latest"
