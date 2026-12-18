@@ -1,13 +1,13 @@
 ---
 title: Describing your systems for risk
 navTitle: Risk context
-description: Tell PQShift how long your data must stay secret and how exposed each system is, so priorities reflect your reality.
+description: Tell Shorbreak how long your data must stay secret and how exposed each system is, so priorities reflect your reality.
 section: Guides
 order: 6
 ---
 import Note from "../../../components/Note.astro";
 
-A scanner cannot know that `services/records` holds thirty years of health data and `tools/codegen` holds nothing. You can tell it, in `pqshift.yaml`, and every finding is then scored against Mosca's inequality.
+A scanner cannot know that `services/records` holds thirty years of health data and `tools/codegen` holds nothing. You can tell it, in `shorbreak.yaml`, and every finding is then scored against Mosca's inequality.
 
 ## Mosca's inequality
 
@@ -19,7 +19,7 @@ Z is unknown, so pick a planning assumption and write it down. Ten years is a co
 
 ## Writing the context
 
-Run `pqshift init` for a commented starter file, then describe your assets:
+Run `shorbreak init` for a commented starter file, then describe your assets:
 
 ```yaml
 version: 1
@@ -84,4 +84,4 @@ The same ECDH key exchange in offline tooling with no retention scores 45 (P3): 
 Each finding also gets an effort estimate: <code>low</code> for configuration and library defaults, <code>medium</code> for code and dependency upgrades, <code>high</code> for certificates, CAs, private keys and signature schemes, which need coordination beyond one repository.
 </Note>
 
-The scoring formula is documented in [Risk scoring](/pqshift/docs/concepts/risk-scoring/).
+The scoring formula is documented in [Risk scoring](/shorbreak/docs/concepts/risk-scoring/).

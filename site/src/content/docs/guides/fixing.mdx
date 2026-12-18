@@ -1,21 +1,21 @@
 ---
 title: Fixing configuration
 navTitle: Applying fixes
-description: Let pqshift fix add hybrid post-quantum key exchange to TLS and SSH configuration, safely and reviewably.
+description: Let shorbreak fix add hybrid post-quantum key exchange to TLS and SSH configuration, safely and reviewably.
 section: Guides
 order: 7
 ---
 import Note from "../../../components/Note.astro";
 import Figure from "../../../components/Figure.astro";
 
-Most of the harvest-now-decrypt-later exposure sits in key exchange, and most key exchange is configured, not coded. Adding a hybrid group in front of the classical ones is a small, mechanical, reversible change. `pqshift fix` makes exactly that change and nothing more.
+Most of the harvest-now-decrypt-later exposure sits in key exchange, and most key exchange is configured, not coded. Adding a hybrid group in front of the classical ones is a small, mechanical, reversible change. `shorbreak fix` makes exactly that change and nothing more.
 
 ```bash
-pqshift fix .            # dry run: print a unified diff
-pqshift fix . --write    # apply it
+shorbreak fix .            # dry run: print a unified diff
+shorbreak fix . --write    # apply it
 ```
 
-<Figure src="fix.png" n="7" alt="pqshift fix diff" caption="Every edit lists its preconditions above the diff." width={2552} height={1984} />
+<Figure src="fix.png" n="7" alt="shorbreak fix diff" caption="Every edit lists its preconditions above the diff." width={2552} height={1984} />
 
 ## What it changes
 
@@ -33,17 +33,17 @@ pqshift fix . --write    # apply it
 Classical groups are kept as fallback, so clients that do not support the hybrid still connect. Lists that already contain a hybrid group are left alone, and running `fix` twice changes nothing the second time: both properties are covered by the test suite.
 
 <Note kind="warn" title="Test before you deploy">
-An OpenSSL older than 3.5 rejects unknown group names and the server will not start; OpenSSH refuses unknown algorithms the same way. Validate with <code>nginx -t</code>, <code>apachectl configtest</code>, <code>haproxy -c -f</code> or <code>sshd -t</code> on the target host, then verify with <a href="/pqshift/docs/guides/probing/">pqshift probe</a> after the reload.
+An OpenSSL older than 3.5 rejects unknown group names and the server will not start; OpenSSH refuses unknown algorithms the same way. Validate with <code>nginx -t</code>, <code>apachectl configtest</code>, <code>haproxy -c -f</code> or <code>sshd -t</code> on the target host, then verify with <a href="/shorbreak/docs/guides/probing/">shorbreak probe</a> after the reload.
 </Note>
 
 ## What it does not change
 
-Code that generates RSA keys, signs with ECDSA or calls `publicEncrypt` needs a design decision: which ML-KEM or ML-DSA parameter set, hybrid or pure, which library, what happens to stored ciphertexts and existing signatures. PQShift reports those findings with the replacement and leaves the change to you.
+Code that generates RSA keys, signs with ECDSA or calls `publicEncrypt` needs a design decision: which ML-KEM or ML-DSA parameter set, hybrid or pure, which library, what happens to stored ciphertexts and existing signatures. Shorbreak reports those findings with the replacement and leaves the change to you.
 
 ## Verifying
 
 ```bash
-pqshift fix . --write
-pqshift scan .                          # PQS001/PQS007 on those lines become PQS008 (classical fallback, low)
-pqshift probe tls records.example.gov   # after reload: X25519MLKEM768 accepted
+shorbreak fix . --write
+shorbreak scan .                          # PQS001/PQS007 on those lines become PQS008 (classical fallback, low)
+shorbreak probe tls records.example.gov   # after reload: X25519MLKEM768 accepted
 ```

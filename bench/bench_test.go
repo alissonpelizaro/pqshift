@@ -21,9 +21,9 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/policy"
-	"github.com/alissonpelizaro/pqshift/internal/scan"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/policy"
+	"github.com/alissonpelizaro/shorbreak/internal/scan"
 )
 
 const corpus = "testdata/corpus"

@@ -1,5 +1,5 @@
 name: Detection miss or false alarm
-description: PQShift missed quantum-vulnerable cryptography, or flagged something it should not.
+description: Shorbreak missed quantum-vulnerable cryptography, or flagged something it should not.
 title: "detection: "
 labels: ["detection"]
 body:
@@ -38,8 +38,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: pqshift version
-      placeholder: output of `pqshift version`
+      label: shorbreak version
+      placeholder: output of `shorbreak version`
     validations:
       required: true
   - type: checkboxes

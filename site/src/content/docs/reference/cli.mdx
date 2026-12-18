@@ -1,14 +1,14 @@
 ---
 title: Command-line reference
 navTitle: CLI
-description: Every pqshift command and flag.
+description: Every shorbreak command and flag.
 section: Reference
 order: 1
 ---
 import Note from "../../../components/Note.astro";
 
 ```text
-pqshift <command> [arguments] [flags]
+shorbreak <command> [arguments] [flags]
 ```
 
 | Command | Purpose |
@@ -18,7 +18,7 @@ pqshift <command> [arguments] [flags]
 | [`fix`](#fix) | Propose (or apply) configuration fixes that enable hybrid key exchange |
 | [`baseline`](#baseline) | Accept current findings so CI fails only on new ones |
 | [`diff`](#diff) | Compare two CBOMs |
-| [`init`](#init) | Write a starter `pqshift.yaml` |
+| [`init`](#init) | Write a starter `shorbreak.yaml` |
 | [`rules`](#rules-kb-categories) | List source-code detection rules |
 | [`kb`](#rules-kb-categories) | Show the algorithm catalog, library support and profiles |
 | [`categories`](#rules-kb-categories) | List finding categories (SARIF rule IDs) |
@@ -28,7 +28,7 @@ pqshift <command> [arguments] [flags]
 ## scan
 
 ```text
-pqshift scan [path] [flags]
+shorbreak scan [path] [flags]
 ```
 
 | Flag | Default | Description |
@@ -39,7 +39,7 @@ pqshift scan [path] [flags]
 | `--fail-on` | `none` | Exit 1 when a visible finding is at or above `low`, `medium`, `high` or `critical` |
 | `--min-severity` | `low` | Hide findings below this severity in the table and Markdown (SARIF always includes low and above) |
 | `--profile` | `nist-ir-8547` | Or `cnsa-2.0` |
-| `-c`, `--config` | search the root | Path to `pqshift.yaml` |
+| `-c`, `--config` | search the root | Path to `shorbreak.yaml` |
 | `--baseline` | | Baseline file; listed findings do not fail the build |
 | `-e`, `--exclude` | | Gitignore-style glob to skip; repeatable |
 | `--exclude-tests` | `false` | Skip test files and fixtures entirely |
@@ -48,13 +48,13 @@ pqshift scan [path] [flags]
 | `--limit` | `40` | Maximum findings in the table; `0` for all |
 | `--no-color` | `false` | Disable ANSI colors; `NO_COLOR` is honored and `FORCE_COLOR` forces them |
 
-Flags override the same keys in `pqshift.yaml`.
+Flags override the same keys in `shorbreak.yaml`.
 
 ## probe tls and probe ssh
 
 ```text
-pqshift probe tls <host[:port]>... [flags]
-pqshift probe ssh <host[:port]>... [flags]
+shorbreak probe tls <host[:port]>... [flags]
+shorbreak probe ssh <host[:port]>... [flags]
 ```
 
 Default ports are 443 and 22. Accepts the output flags of `scan` (`--format`, `-o`, `--output-dir`, `--fail-on`, `--min-severity`, `--profile`, `--limit`, `--no-color`, `-v`) plus:
@@ -65,38 +65,38 @@ Default ports are 443 and 22. Accepts the output flags of `scan` (`--format`, `-
 | `--concurrency` | `4` | Endpoints probed in parallel |
 | `--timeout` | `8s` | Per-handshake timeout |
 | `--sni` | host | TLS server name override (`probe tls` only) |
-| `-c`, `--config` | | `pqshift.yaml` whose assets match endpoints for risk scoring |
+| `-c`, `--config` | | `shorbreak.yaml` whose assets match endpoints for risk scoring |
 
 ## fix
 
 ```text
-pqshift fix [path] [flags]
+shorbreak fix [path] [flags]
 ```
 
-Prints a unified diff of configuration changes; see [Applying fixes](/pqshift/docs/guides/fixing/).
+Prints a unified diff of configuration changes; see [Applying fixes](/shorbreak/docs/guides/fixing/).
 
 | Flag | Description |
 |---|---|
 | `--write` | Apply the changes |
 | `--add-missing` | Also pin hybrid groups where the configuration relies on library defaults |
-| `-c`, `--config` | Path to `pqshift.yaml` |
+| `-c`, `--config` | Path to `shorbreak.yaml` |
 | `-e`, `--exclude` | Globs to skip |
 
 ## baseline
 
 ```text
-pqshift baseline [path] [flags]
+shorbreak baseline [path] [flags]
 ```
 
 | Flag | Default | Description |
 |---|---|---|
-| `-o`, `--output` | `.pqshift/baseline.json` | Baseline file to write |
+| `-o`, `--output` | `.shorbreak/baseline.json` | Baseline file to write |
 | `--profile`, `-c`, `-e`, `--exclude-tests` | | As in `scan` |
 
 ## diff
 
 ```text
-pqshift diff <before.cdx.json> <after.cdx.json> [flags]
+shorbreak diff <before.cdx.json> <after.cdx.json> [flags]
 ```
 
 | Flag | Description |
@@ -107,20 +107,20 @@ pqshift diff <before.cdx.json> <after.cdx.json> [flags]
 ## init
 
 ```text
-pqshift init [--force]
+shorbreak init [--force]
 ```
 
-Writes a commented `pqshift.yaml` to the current directory. `--force` overwrites an existing file.
+Writes a commented `shorbreak.yaml` to the current directory. `--force` overwrites an existing file.
 
 ## rules, kb, categories
 
 ```text
-pqshift rules [--json]
-pqshift kb [algorithms|libraries|profiles] [--json]
-pqshift categories [--json]
+shorbreak rules [--json]
+shorbreak kb [algorithms|libraries|profiles] [--json]
+shorbreak categories [--json]
 ```
 
-These print the catalogs compiled into the binary. This manual's [rules](/pqshift/docs/reference/rules/), [algorithms](/pqshift/docs/reference/algorithms/), [libraries](/pqshift/docs/reference/libraries/) and [categories](/pqshift/docs/reference/categories/) pages are generated from their `--json` output.
+These print the catalogs compiled into the binary. This manual's [rules](/shorbreak/docs/reference/rules/), [algorithms](/shorbreak/docs/reference/algorithms/), [libraries](/shorbreak/docs/reference/libraries/) and [categories](/shorbreak/docs/reference/categories/) pages are generated from their `--json` output.
 
 <Note title="Environment">
 <code>NO_COLOR</code> disables colors; <code>FORCE_COLOR</code> enables them when output is not a terminal. Nothing else is read from the environment.

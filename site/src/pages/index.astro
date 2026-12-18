@@ -11,7 +11,7 @@ import { allPosts, postHref, readingMinutes, sheet } from "../lib/blog";
 import "../styles/home.css";
 
 const base = import.meta.env.BASE_URL;
-const install = "go install github.com/alissonpelizaro/pqshift/cmd/pqshift@latest";
+const install = "go install github.com/alissonpelizaro/shorbreak/cmd/shorbreak@latest";
 const pct = (x: number) => (x * 100).toFixed(1).replace(/\.0$/, "");
 
 const engines = [
@@ -33,7 +33,7 @@ const engines = [
   {
     id: "E4", name: "Configuration", what: "nginx, Apache, HAProxy, OpenSSH, OpenVPN, strongSwan, WireGuard, Terraform, cert-manager",
     line: [["ssl_ecdh_curve ", ""], ["X25519:prime256v1", "hit"], [";", ""]],
-    note: "pqshift fix → X25519MLKEM768:X25519:prime256v1",
+    note: "shorbreak fix → X25519MLKEM768:X25519:prime256v1",
   },
   {
     id: "E5", name: "Live endpoints", what: "TLS and SSH handshakes: groups offered one by one, certificate chains, host keys",
@@ -58,7 +58,7 @@ const notes = ["harvest-now-decrypt-later", "why-grep-cannot-find-your-cryptogra
 const t0 = Date.parse("2024-01-01"), t1 = Date.parse("2036-06-30");
 const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
 ---
-<Base title="PQShift" description="Open-source scanner that inventories quantum-vulnerable cryptography in code, dependencies, certificates, configuration and live endpoints, ranks it by risk, and helps migrate to ML-KEM and ML-DSA." active="home" searchSection="Overview">
+<Base title="Shorbreak" description="Open-source scanner that inventories quantum-vulnerable cryptography in code, dependencies, certificates, configuration and live endpoints, ranks it by risk, and helps migrate to ML-KEM and ML-DSA." active="home" searchSection="Overview">
   <!-- ======================================================== hero -->
   <section class="hero on-blue">
     <div class="sheet" aria-hidden="true">
@@ -66,21 +66,21 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
       <div class="zones side">{["A", "B", "C", "D"].map((n) => <span>{n}</span>)}</div>
     </div>
     <div class="wrap">
-      <p class="eyebrow"><span class="dwg">DWG PQS-001</span><span>Open-source post-quantum migration scanner</span></p>
+      <p class="eyebrow"><span class="dwg">DWG SHB-001</span><span>Open-source post-quantum migration scanner</span></p>
       <h1>Find the cryptography a quantum computer will break. <em>Before someone records it.</em></h1>
       <div class="hero-grid">
       <div class="hero-copy">
         <p class="lede">
-          PQShift inventories RSA, Diffie-Hellman and elliptic-curve cryptography across your code, dependencies, certificates,
+          Shorbreak inventories RSA, Diffie-Hellman and elliptic-curve cryptography across your code, dependencies, certificates,
           configuration and live endpoints, ranks every finding by the data it protects, and maps it to NIST's 2030 and 2035 deadlines.
         </p>
         <div class="actions">
           <a class="btn primary" href={`${base}docs/quickstart/`}><span class="t">Five-minute quickstart</span><span class="k">→</span></a>
-          <a class="btn" href="https://github.com/alissonpelizaro/pqshift"><span class="t">Source on GitHub</span><span class="k">↗</span></a>
+          <a class="btn" href="https://github.com/alissonpelizaro/shorbreak"><span class="t">Source on GitHub</span><span class="k">↗</span></a>
         </div>
         <div class="receipt" data-copy={install}>
           <span class="label">Install</span>
-          <code class="breakable"><span class="dollar">$</span> go install github.com/alissonpelizaro/pqshift<wbr />/cmd/pqshift@latest</code>
+          <code class="breakable"><span class="dollar">$</span> go install github.com/alissonpelizaro/shorbreak<wbr />/cmd/shorbreak@latest</code>
           <button type="button" class="copy" aria-label="Copy install command">copy</button>
         </div>
         <p class="fine">Single static binary · Apache-2.0 · runs offline · no telemetry</p>
@@ -118,7 +118,7 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
 
       <div class="mosca-intro">
         <h3>Mosca's inequality, for your data</h3>
-        <p>If the years data must stay secret (<em>X</em>) plus the years your migration takes (<em>Y</em>) exceed the years until a quantum computer (<em>Z</em>), you are already late. PQShift applies exactly this to every finding, using the retention and exposure you declare in <a href={`${base}docs/guides/risk-context/`}><code>pqshift.yaml</code></a>.</p>
+        <p>If the years data must stay secret (<em>X</em>) plus the years your migration takes (<em>Y</em>) exceed the years until a quantum computer (<em>Z</em>), you are already late. Shorbreak applies exactly this to every finding, using the retention and exposure you declare in <a href={`${base}docs/guides/risk-context/`}><code>shorbreak.yaml</code></a>.</p>
       </div>
       <Mosca />
     </div>
@@ -160,11 +160,11 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
       </header>
       <div class="shots">
         <div class="shot-main">
-          <Figure src="scan.png" n="1" alt="pqshift scan terminal output with severities, risk priorities and remediations" caption="pqshift scan: severity, Mosca-based priority, category and the replacement for every finding." width={2552} height={1858} />
+          <Figure src="scan.png" n="1" alt="shorbreak scan terminal output with severities, risk priorities and remediations" caption="shorbreak scan: severity, Mosca-based priority, category and the replacement for every finding." width={2552} height={1858} />
         </div>
         <div class="shot-pair">
-          <Figure src="probe.png" n="2" alt="pqshift probe tls output for two local endpoints" caption="pqshift probe tls: which groups an endpoint really accepts." width={2552} height={1102} />
-          <Figure src="fix.png" n="3" alt="pqshift fix dry run diff" caption="pqshift fix: the hybrid group first, classical as fallback, preconditions stated." width={2552} height={1984} />
+          <Figure src="probe.png" n="2" alt="shorbreak probe tls output for two local endpoints" caption="shorbreak probe tls: which groups an endpoint really accepts." width={2552} height={1102} />
+          <Figure src="fix.png" n="3" alt="shorbreak fix dry run diff" caption="shorbreak fix: the hybrid group first, classical as fallback, preconditions stated." width={2552} height={1984} />
         </div>
         <div class="shot-report">
           <div class="report-copy">
@@ -178,7 +178,7 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
             </ul>
           </div>
           <figure class="figure scan report-plate">
-            <div class="plate"><a class="zoomable" href={`${base}shots/report.png`} aria-label="Enlarge: PQShift HTML report"><img src={`${base}shots/report.png`} alt="PQShift HTML report" loading="lazy" width="2720" height="3280" /></a></div>
+            <div class="plate"><a class="zoomable" href={`${base}shots/report.png`} aria-label="Enlarge: Shorbreak HTML report"><img src={`${base}shots/report.png`} alt="Shorbreak HTML report" loading="lazy" width="2720" height="3280" /></a></div>
           </figure>
         </div>
       </div>
@@ -193,10 +193,10 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
         <h2>From inventory to evidence, <em>in four commands.</em></h2>
       </header>
       <ol class="ledger">
-        <li><span class="step">01</span><div><h3>Inventory</h3><p>Everything, once. Then on every pull request.</p></div><code>pqshift scan . --format cyclonedx -o app.cdx.json</code></li>
-        <li><span class="step">02</span><div><h3>Prioritize</h3><p>Describe retention and exposure; P1 is what is harvestable today.</p></div><code>pqshift init &amp;&amp; pqshift scan . -v</code></li>
-        <li><span class="step">03</span><div><h3>Fix</h3><p>Hybrid key exchange in TLS and SSH configuration, as a reviewable diff.</p></div><code>pqshift fix . --write</code></li>
-        <li><span class="step">04</span><div><h3>Prove</h3><p>Baseline the debt, gate new risk, compare CBOMs release over release.</p></div><code>pqshift diff q3.cdx.json q4.cdx.json</code></li>
+        <li><span class="step">01</span><div><h3>Inventory</h3><p>Everything, once. Then on every pull request.</p></div><code>shorbreak scan . --format cyclonedx -o app.cdx.json</code></li>
+        <li><span class="step">02</span><div><h3>Prioritize</h3><p>Describe retention and exposure; P1 is what is harvestable today.</p></div><code>shorbreak init &amp;&amp; shorbreak scan . -v</code></li>
+        <li><span class="step">03</span><div><h3>Fix</h3><p>Hybrid key exchange in TLS and SSH configuration, as a reviewable diff.</p></div><code>shorbreak fix . --write</code></li>
+        <li><span class="step">04</span><div><h3>Prove</h3><p>Baseline the debt, gate new risk, compare CBOMs release over release.</p></div><code>shorbreak diff q3.cdx.json q4.cdx.json</code></li>
       </ol>
     </div>
   </section>
@@ -207,7 +207,7 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
       <header class="sec-head">
         <span class="num"><b>05</b><small>06</small></span><span class="rule" data-title="Deadlines"></span>
         <h2>The dates are already <em>written down.</em></h2>
-        <p>PQShift's two profiles encode them: <code>nist-ir-8547</code> by default and <code>cnsa-2.0</code> for National Security Systems. Every finding carries its deadline.</p>
+        <p>Shorbreak's two profiles encode them: <code>nist-ir-8547</code> by default and <code>cnsa-2.0</code> for National Security Systems. Every finding carries its deadline.</p>
       </header>
       <div class="timeline" data-timeline data-t0={t0} data-t1={t1}>
         <div class="tl-axis">
@@ -240,7 +240,7 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
           <a class="btn" href={`${base}docs/guides/other-ci/`}><span class="t">GitLab, Jenkins, Azure</span><span class="k">→</span></a>
         </div>
       </header>
-      <pre class="codeblock" data-language="yaml"><code><span class="c"># .github/workflows/pqshift.yml</span>
+      <pre class="codeblock" data-language="yaml"><code><span class="c"># .github/workflows/shorbreak.yml</span>
 <span class="k">on</span>: [push, pull_request]
 <span class="k">permissions</span>:
   <span class="k">contents</span>: read
@@ -250,10 +250,10 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
     <span class="k">runs-on</span>: ubuntu-latest
     <span class="k">steps</span>:
       - <span class="k">uses</span>: actions/checkout@v7
-      - <span class="k">uses</span>: <span class="s">alissonpelizaro/pqshift@v0</span>
+      - <span class="k">uses</span>: <span class="s">alissonpelizaro/shorbreak@v0</span>
         <span class="k">with</span>:
           <span class="k">fail-on</span>: <span class="s">high</span>
-          <span class="k">baseline</span>: <span class="s">.pqshift/baseline.json</span></code></pre>
+          <span class="k">baseline</span>: <span class="s">.shorbreak/baseline.json</span></code></pre>
     </div>
   </section>
 
@@ -283,9 +283,9 @@ const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
     <div class="wrap">
       <p class="label">Start with one command</p>
       <h2>What does your estate negotiate <em>today?</em></h2>
-      <div class="receipt big" data-copy="pqshift scan .">
+      <div class="receipt big" data-copy="shorbreak scan .">
         <span class="label">Run</span>
-        <code><span class="dollar">$</span> pqshift scan .</code>
+        <code><span class="dollar">$</span> shorbreak scan .</code>
         <button type="button" class="copy" aria-label="Copy command">copy</button>
       </div>
       <div class="actions center">

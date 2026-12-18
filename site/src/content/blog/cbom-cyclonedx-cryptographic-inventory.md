@@ -32,7 +32,7 @@ Each entry also records where it was found. The CBOM idea started as research wo
 
 ## Anatomy of a real component
 
-Here is one component, unedited, from the CBOM PQShift writes for its example service. It describes an elliptic-curve Diffie–Hellman key agreement in a Python file:
+Here is one component, unedited, from the CBOM Shorbreak writes for its example service. It describes an elliptic-curve Diffie–Hellman key agreement in a Python file:
 
 ```json
 {
@@ -59,12 +59,12 @@ Here is one component, unedited, from the CBOM PQShift writes for its example se
     }]
   },
   "properties": [
-    { "name": "pqshift:quantumStatus", "value": "vulnerable" },
-    { "name": "pqshift:category",      "value": "PQS001" },
-    { "name": "pqshift:deadline",      "value": "Disallowed after 2035 (NIST IR 8547)" },
-    { "name": "pqshift:remediation",   "value": "Use a hybrid key exchange (X25519MLKEM768 or SecP256r1MLKEM768)." },
-    { "name": "pqshift:riskScore",     "value": "92" },
-    { "name": "pqshift:priority",      "value": "P1" }
+    { "name": "shorbreak:quantumStatus", "value": "vulnerable" },
+    { "name": "shorbreak:category",      "value": "PQS001" },
+    { "name": "shorbreak:deadline",      "value": "Disallowed after 2035 (NIST IR 8547)" },
+    { "name": "shorbreak:remediation",   "value": "Use a hybrid key exchange (X25519MLKEM768 or SecP256r1MLKEM768)." },
+    { "name": "shorbreak:riskScore",     "value": "92" },
+    { "name": "shorbreak:priority",      "value": "P1" }
   ]
 }
 ```
@@ -73,12 +73,12 @@ Field by field:
 
 - **`type: cryptographic-asset`** is the component type CycloneDX 1.6 added for CBOMs.
 - **`assetType`** is one of `algorithm`, `certificate`, `protocol` or `related-crypto-material`. It decides which property block follows.
-- **`primitive`** classifies what the algorithm does. The vocabulary includes `key-agree`, `kem`, `pke`, `signature`, `hash`, `ae` (authenticated encryption), `mac`, `kdf` and others. The primitive matters more than the name for the migration: key agreement is exposed to [harvest now, decrypt later](/pqshift/blog/harvest-now-decrypt-later/), while signatures are exposed to forgery later.
+- **`primitive`** classifies what the algorithm does. The vocabulary includes `key-agree`, `kem`, `pke`, `signature`, `hash`, `ae` (authenticated encryption), `mac`, `kdf` and others. The primitive matters more than the name for the migration: key agreement is exposed to [harvest now, decrypt later](/shorbreak/blog/harvest-now-decrypt-later/), while signatures are exposed to forgery later.
 - **`cryptoFunctions`** records how it is used here: `keygen`, `sign`, `verify`, `encapsulate`, `keyderive` and so on.
 - **`nistQuantumSecurityLevel`** is the number a migration dashboard needs. `0` means the algorithm offers no security against a quantum attacker. ML-KEM-768 would be `3`, ML-KEM-1024 `5`.
 - **`oid`** identifies the algorithm unambiguously, whatever the code called it.
 - **`evidence.occurrences`** lists every place the asset appears. One component can have many occurrences, so the CBOM stays readable as the code base grows.
-- **`properties`** carries what the standard has no field for. PQShift prefixes its own with `pqshift:`: quantum status, finding category, the deadline under the selected profile, the recommended fix, and a contextual risk score with its priority.
+- **`properties`** carries what the standard has no field for. Shorbreak prefixes its own with `shorbreak:`: quantum status, finding category, the deadline under the selected profile, the recommended fix, and a contextual risk score with its priority.
 
 ## Certificates and libraries
 
@@ -104,18 +104,18 @@ Libraries appear as ordinary `library` components with a package URL, such as `p
 ## Producing one
 
 ```bash
-pqshift scan . --format cyclonedx -o app.cdx.json
-pqshift probe tls --targets-file endpoints.txt --format cyclonedx -o endpoints.cdx.json
+shorbreak scan . --format cyclonedx -o app.cdx.json
+shorbreak probe tls --targets-file endpoints.txt --format cyclonedx -o endpoints.cdx.json
 ```
 
-For the example service, the scan reports 19 findings, and the CBOM groups them into 16 components: 11 algorithms, one certificate, one protocol and three libraries. The X25519 key agreement appears in three files but is one component with three occurrences. PQShift's test suite validates the output against the official CycloneDX 1.6 JSON schema on every commit.
+For the example service, the scan reports 19 findings, and the CBOM groups them into 16 components: 11 algorithms, one certificate, one protocol and three libraries. The X25519 key agreement appears in three files but is one component with three occurrences. Shorbreak's test suite validates the output against the official CycloneDX 1.6 JSON schema on every commit.
 
 ## Measuring a migration with two CBOMs
 
-The most useful property of a CBOM is that you can compare two of them. Take the example service, apply PQShift's configuration fixes (hybrid groups for nginx, sshd and the Go worker), scan again, and compare:
+The most useful property of a CBOM is that you can compare two of them. Take the example service, apply Shorbreak's configuration fixes (hybrid groups for nginx, sshd and the Go worker), scan again, and compare:
 
 ```bash
-pqshift diff before.cdx.json after.cdx.json
+shorbreak diff before.cdx.json after.cdx.json
 ```
 
 ```text
@@ -135,11 +135,11 @@ Two things are worth noticing. First, readiness moved for a measurable reason th
 In a pull request, the same comparison becomes a gate:
 
 ```yaml
-- run: pqshift scan . --format cyclonedx -o pr.cdx.json --fail-on none
-- run: pqshift diff main.cdx.json pr.cdx.json --fail-on-new
+- run: shorbreak scan . --format cyclonedx -o pr.cdx.json --fail-on none
+- run: shorbreak diff main.cdx.json pr.cdx.json --fail-on-new
 ```
 
-With `--fail-on-new`, the job fails only when the change introduces new quantum-vulnerable or broken assets, or more occurrences of existing ones. `--json` gives the same result to dashboards. `diff` works on any CycloneDX file with cryptographic assets, not only those PQShift writes.
+With `--fail-on-new`, the job fails only when the change introduces new quantum-vulnerable or broken assets, or more occurrences of existing ones. `--json` gives the same result to dashboards. `diff` works on any CycloneDX file with cryptographic assets, not only those Shorbreak writes.
 
 ## Where CBOMs are going
 
@@ -149,8 +149,8 @@ With `--fail-on-new`, the job fails only when the change introduces new quantum-
 
 ## Limits to keep in mind
 
-- **A CBOM records what was found, not what runs.** Static analysis can miss an algorithm chosen at runtime, and a library may negotiate something different in production. Pair repository scans with [endpoint probes](/pqshift/docs/guides/probing/).
+- **A CBOM records what was found, not what runs.** Static analysis can miss an algorithm chosen at runtime, and a library may negotiate something different in production. Pair repository scans with [endpoint probes](/shorbreak/docs/guides/probing/).
 - **The standard does not define risk.** Quantum status, deadlines and priorities are vendor properties. Read them as one tool's assessment, not as part of the standard.
 - **A CBOM is sensitive.** It is a precise map of your weakest cryptography. Store and share it like a penetration-test report, not like a public SBOM.
 
-*Further reading in the manual: [CBOM and progress tracking](/pqshift/docs/guides/cbom/), [Output formats](/pqshift/docs/reference/output-formats/), [Baselines and suppressions](/pqshift/docs/guides/baselines/).*
+*Further reading in the manual: [CBOM and progress tracking](/shorbreak/docs/guides/cbom/), [Output formats](/shorbreak/docs/reference/output-formats/), [Baselines and suppressions](/shorbreak/docs/guides/baselines/).*

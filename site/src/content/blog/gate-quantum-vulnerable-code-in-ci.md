@@ -30,8 +30,8 @@ A gate that people accept has three properties:
 ## Step 1: record the existing debt
 
 ```bash
-pqshift baseline . -o .pqshift/baseline.json
-git add .pqshift/baseline.json
+shorbreak baseline . -o .shorbreak/baseline.json
+git add .shorbreak/baseline.json
 ```
 
 A baseline is a list of finding fingerprints. Each fingerprint is built from the rule, the file, the matched code and the algorithm, **not the line number**. Moving code or adding lines above it does not bring old findings back. Changing the vulnerable line itself does, which is what you want: if you touch it, you own it.
@@ -41,10 +41,10 @@ Commit the baseline and review it like code. It is the official record of what t
 ## Step 2: fail only on what is new
 
 ```bash
-pqshift scan . --baseline .pqshift/baseline.json --fail-on medium
+shorbreak scan . --baseline .shorbreak/baseline.json --fail-on medium
 ```
 
-Here is what that looks like on PQShift's example service after recording a baseline and adding one new ECDSA signing function:
+Here is what that looks like on Shorbreak's example service after recording a baseline and adding one new ECDSA signing function:
 
 ```text
  Findings  CRITICAL 0  HIGH 0  MEDIUM 2  LOW 0   21 assets inventoried · 19 baselined · 0 suppressed
@@ -55,23 +55,23 @@ Here is what that looks like on PQShift's example service after recording a base
  MEDIUM    P2    api/crypto.py:33  ECDSA signature PQS002
                  → Plan migration to ML-DSA-65 (FIPS 204).
 
-pqshift: findings at or above medium (fail-on)
+shorbreak: findings at or above medium (fail-on)
 ```
 
 The 19 known findings stay in the inventory, marked as baselined, and do not affect the exit code. The two new ones fail the job with exit code 1, each with a concrete replacement.
 
-To make every run use the baseline, set it once in `pqshift.yaml`:
+To make every run use the baseline, set it once in `shorbreak.yaml`:
 
 ```yaml
-baseline: .pqshift/baseline.json
+baseline: .shorbreak/baseline.json
 ```
 
 ## Step 3: put it where reviewers look
 
-On GitHub, the PQShift action runs the scan, uploads SARIF to code scanning, keeps the CBOM and an HTML report as a build artifact, and writes a summary to the job page:
+On GitHub, the Shorbreak action runs the scan, uploads SARIF to code scanning, keeps the CBOM and an HTML report as a build artifact, and writes a summary to the job page:
 
 ```yaml
-name: pqshift
+name: shorbreak
 on:
   push:
     branches: [main]
@@ -86,9 +86,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: alissonpelizaro/pqshift@v0
+      - uses: alissonpelizaro/shorbreak@v0
         with:
-          baseline: .pqshift/baseline.json
+          baseline: .shorbreak/baseline.json
           fail-on: medium
 ```
 
@@ -101,15 +101,15 @@ Outside GitHub, the pattern is the same: one binary and an exit code. GitLab can
 Some classical cryptography belongs where it is: a probe that must offer old groups to detect them, an integration with a partner appliance, verification of signatures made years ago. For those, write the reason next to the code:
 
 ```nginx
-ssl_ecdh_curve prime256v1;  # pqshift:ignore partner appliance, tracked in OPS-1234
+ssl_ecdh_curve prime256v1;  # shorbreak:ignore partner appliance, tracked in OPS-1234
 ```
 
 ```go
-// pqshift:ignore the probe offers classical groups on purpose, to detect fallback.
+// shorbreak:ignore the probe offers classical groups on purpose, to detect fallback.
 var classicalGroups = []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521}
 ```
 
-Suppressed findings do not disappear. They are counted in the summary, kept in the JSON output and in the CBOM, and left out only of the table and of SARIF. An auditor can still list every exception and its reason. PQShift scans its own repository in CI this way.
+Suppressed findings do not disappear. They are counted in the summary, kept in the JSON output and in the CBOM, and left out only of the table and of SARIF. An auditor can still list every exception and its reason. Shorbreak scans its own repository in CI this way.
 
 A simple rule keeps the two mechanisms apart: **baseline what you intend to migrate; suppress what is correct as it is.**
 
@@ -120,10 +120,10 @@ The baseline becomes the progress report. Regenerate it after each migration ste
 For a broader view, keep one CBOM per release and compare them:
 
 ```bash
-pqshift diff main.cdx.json pr.cdx.json --fail-on-new
+shorbreak diff main.cdx.json pr.cdx.json --fail-on-new
 ```
 
-`--fail-on-new` fails when a change adds quantum-vulnerable or broken assets, or more occurrences of existing ones. The action also exposes a `readiness` output, the percentage of public-key assets that are already quantum-safe or hybrid, which you can send to a dashboard. Readiness over time is the simplest honest metric a migration has. The [CBOM article](/pqshift/blog/cbom-cyclonedx-cryptographic-inventory/) shows a diff in detail.
+`--fail-on-new` fails when a change adds quantum-vulnerable or broken assets, or more occurrences of existing ones. The action also exposes a `readiness` output, the percentage of public-key assets that are already quantum-safe or hybrid, which you can send to a dashboard. Readiness over time is the simplest honest metric a migration has. The [CBOM article](/shorbreak/blog/cbom-cyclonedx-cryptographic-inventory/) shows a diff in detail.
 
 ## A rollout plan that works
 
@@ -146,4 +146,4 @@ A gate stops the problem from growing. Crypto-agility makes the next change chea
 
 None of this needs to wait for a migration budget. A baseline and a single CI job take an afternoon to set up, and they stop the problem from getting worse while the real work is planned.
 
-*Further reading in the manual: [GitHub Actions](/pqshift/docs/guides/github-actions/), [Baselines and suppressions](/pqshift/docs/guides/baselines/), [GitLab and other CI](/pqshift/docs/guides/other-ci/).*
+*Further reading in the manual: [GitHub Actions](/shorbreak/docs/guides/github-actions/), [Baselines and suppressions](/shorbreak/docs/guides/baselines/), [GitLab and other CI](/shorbreak/docs/guides/other-ci/).*

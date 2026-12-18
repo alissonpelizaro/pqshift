@@ -5,7 +5,7 @@ import codeTheme from "./src/styles/code-theme.json" with { type: "json" };
 
 export default defineConfig({
   site: "https://alissonpelizaro.github.io",
-  base: "/pqshift",
+  base: "/shorbreak",
   trailingSlash: "always",
   integrations: [mdx(), sitemap()],
   markdown: {

@@ -1,4 +1,4 @@
-// Package kb holds PQShift's knowledge base: the algorithm catalog used to
+// Package kb holds Shorbreak's knowledge base: the algorithm catalog used to
 // normalize the many spellings of cryptographic algorithms, and the library
 // catalog that records post-quantum support per dependency and runtime.
 package kb
@@ -14,7 +14,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/alissonpelizaro/pqshift/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
 )
 
 //go:embed data/algorithms.yaml

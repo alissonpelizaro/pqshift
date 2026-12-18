@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/scan"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/scan"
 )
 
-const docsBase = "https://alissonpelizaro.github.io/pqshift/docs/reference/categories/"
+const docsBase = "https://alissonpelizaro.github.io/shorbreak/docs/reference/categories/"
 
 type sarifLog struct {
 	Schema  string     `json:"$schema"`
@@ -92,7 +92,7 @@ func level(s model.Severity) string {
 // so code-scanning alerts stay stable when detection rules change.
 func SARIF(w io.Writer, res *scan.Result) error {
 	run := sarifRun{Tool: sarifTool{Driver: sarifDriver{
-		Name: "PQShift", InformationURI: "https://alissonpelizaro.github.io/pqshift/", SemanticVersion: semver(res.Version),
+		Name: "Shorbreak", InformationURI: "https://alissonpelizaro.github.io/shorbreak/", SemanticVersion: semver(res.Version),
 	}}, Results: []sarifResult{}}
 	index := map[string]int{}
 	for i, c := range model.Categories {
@@ -121,7 +121,7 @@ func SARIF(w io.Writer, res *scan.Result) error {
 			Locations: []sarifLocation{{PhysicalLocation: sarifPhysical{
 				ArtifactLocation: map[string]string{"uri": f.Location.Path, "uriBaseId": "%SRCROOT%"},
 			}}},
-			PartialFingerprints: map[string]string{"pqshift/v1": f.ID},
+			PartialFingerprints: map[string]string{"shorbreak/v1": f.ID},
 			Properties: map[string]any{
 				"algorithm": f.Display(), "quantumStatus": f.Status, "detectionRule": f.RuleID,
 				"security-severity": securitySeverity[f.Severity],

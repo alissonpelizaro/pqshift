@@ -1,6 +1,6 @@
 ---
 title: Exit codes
-description: What each pqshift exit status means.
+description: What each shorbreak exit status means.
 section: Reference
 order: 8
 ---
@@ -11,4 +11,4 @@ order: 8
 | `1` | Policy failure: a visible finding is at or above `--fail-on`, or `diff --fail-on-new` found new quantum-vulnerable assets. |
 | `2` | Error: invalid flag or configuration, unreadable path, unknown format, failed probe of every target. |
 
-*Visible* means not suppressed with `pqshift:ignore` and not listed in the baseline. Reports requested with `--format`, `-o` or `--output-dir` are written before the exit status is decided, so CI keeps its artifacts on failure.
+*Visible* means not suppressed with `shorbreak:ignore` and not listed in the baseline. Reports requested with `--format`, `-o` or `--output-dir` are written before the exit status is decided, so CI keeps its artifacts on failure.

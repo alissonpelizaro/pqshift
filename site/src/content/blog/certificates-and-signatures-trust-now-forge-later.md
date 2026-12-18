@@ -12,7 +12,7 @@ image:
   source: "https://commons.wikimedia.org/wiki/File:Reward_letter_of_King_Philip_II_of_Spain_to_family_of_Balthasar_Gerards,_1590_-_was_seal.jpg"
 ---
 
-Most writing about the quantum threat focuses on encryption, and for good reason: traffic recorded today can be [decrypted later](/pqshift/blog/harvest-now-decrypt-later/). Signatures face a different threat, and that leads many teams to put them off entirely. That is a mistake, but a subtle one.
+Most writing about the quantum threat focuses on encryption, and for good reason: traffic recorded today can be [decrypted later](/shorbreak/blog/harvest-now-decrypt-later/). Signatures face a different threat, and that leads many teams to put them off entirely. That is a mistake, but a subtle one.
 
 ## A different threat model
 
@@ -94,18 +94,18 @@ The CA/Browser Forum has voted to shorten the maximum lifetime of public TLS cer
 
 ## Finding the signatures that matter
 
-A signature inventory needs more than an algorithm name. It needs to know what the key protects and how long it stays trusted. PQShift reports these separately:
+A signature inventory needs more than an algorithm name. It needs to know what the key protects and how long it stays trusted. Shorbreak reports these separately:
 
 - `PQS002 Quantum-vulnerable signature` for signing code, such as RSA or ECDSA sign and verify calls, JWT algorithms and SSH host keys;
 - `PQS003 Certificate with a quantum-vulnerable key`, with subject, issuer and validity read from PEM and DER files (PKCS#12 and Java keystores are flagged for review with `keytool` or `openssl`);
 - `PQS004 Quantum-vulnerable key material` for private and public keys at rest.
 
 ```bash
-pqshift scan . --engines certs
-pqshift probe tls api.example.com:443   # also reads the served chain
+shorbreak scan . --engines certs
+shorbreak probe tls api.example.com:443   # also reads the served chain
 ```
 
-Certificates that remain valid after the 2030 deprecation date are flagged, and certificate authorities get extra weight in the risk score. For the at-risk-today calculation, PQShift uses Mosca's inequality with the certificate's remaining validity as the shelf life when it is longer than the configured retention period. A root CA valid until 2045 is at risk today even if it signs nothing confidential.
+Certificates that remain valid after the 2030 deprecation date are flagged, and certificate authorities get extra weight in the risk score. For the at-risk-today calculation, Shorbreak uses Mosca's inequality with the certificate's remaining validity as the shelf life when it is longer than the configured retention period. A root CA valid until 2045 is at risk today even if it signs nothing confidential.
 
 ## A practical order of work
 
@@ -117,4 +117,4 @@ Certificates that remain valid after the 2030 deprecation date are flagged, and 
 
 Signatures do not need to be migrated first. But the long-lived ones need to be planned first, because they are the ones you cannot replace in a hurry.
 
-*Further reading in the manual: [The post-quantum standards](/pqshift/docs/concepts/standards/), [Regulatory timelines](/pqshift/docs/concepts/timelines/), [Risk scoring](/pqshift/docs/concepts/risk-scoring/).*
+*Further reading in the manual: [The post-quantum standards](/shorbreak/docs/concepts/standards/), [Regulatory timelines](/shorbreak/docs/concepts/timelines/), [Risk scoring](/shorbreak/docs/concepts/risk-scoring/).*

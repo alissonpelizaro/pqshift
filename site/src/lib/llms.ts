@@ -5,17 +5,17 @@ import { sections } from "../content.config";
 import { allPosts, author, postHref } from "./blog";
 import { docHref } from "./docs";
 
-export const summary = `# PQShift
+export const summary = `# Shorbreak
 
-> PQShift is an open-source (Apache-2.0) command-line scanner and GitHub Action that inventories the cryptography a quantum computer will break (RSA, Diffie-Hellman, ECDH, ECDSA, EdDSA and friends) across source code, dependencies, certificates and keys, configuration files and live TLS/SSH endpoints. It ranks every finding by the data it protects using Mosca's inequality, maps it to the NIST IR 8547 and CNSA 2.0 deadlines, proposes hybrid post-quantum fixes (X25519MLKEM768, mlkem768x25519-sha256), and exports a CycloneDX 1.6 CBOM and SARIF 2.1.0. It runs offline as a single static Go binary and sends no telemetry.
+> Shorbreak is an open-source (Apache-2.0) command-line scanner and GitHub Action that inventories the cryptography a quantum computer will break (RSA, Diffie-Hellman, ECDH, ECDSA, EdDSA and friends) across source code, dependencies, certificates and keys, configuration files and live TLS/SSH endpoints. It ranks every finding by the data it protects using Mosca's inequality, maps it to the NIST IR 8547 and CNSA 2.0 deadlines, proposes hybrid post-quantum fixes (X25519MLKEM768, mlkem768x25519-sha256), and exports a CycloneDX 1.6 CBOM and SARIF 2.1.0. It runs offline as a single static Go binary and sends no telemetry.
 
 Key facts:
 
-- Install: \`go install github.com/alissonpelizaro/pqshift/cmd/pqshift@latest\`, or download a release binary.
-- Main commands: \`pqshift scan\`, \`pqshift probe tls|ssh\`, \`pqshift fix\`, \`pqshift baseline\`, \`pqshift diff\`, \`pqshift init\`.
+- Install: \`go install github.com/alissonpelizaro/shorbreak/cmd/shorbreak@latest\`, or download a release binary.
+- Main commands: \`shorbreak scan\`, \`shorbreak probe tls|ssh\`, \`shorbreak fix\`, \`shorbreak baseline\`, \`shorbreak diff\`, \`shorbreak init\`.
 - Engines: source code (Go syntax tree plus rules for Python, Java, Kotlin, Scala, JavaScript, TypeScript, C, C++, C#), dependency manifests and lock files, certificates and keys, configuration (nginx, Apache, HAProxy, OpenSSH, OpenVPN, strongSwan, WireGuard, Terraform, cert-manager), live endpoints.
 - Profiles: \`nist-ir-8547\` (default) and \`cnsa-2.0\`. Finding categories PQS000 to PQS011.
-- Source: https://github.com/alissonpelizaro/pqshift
+- Source: https://github.com/alissonpelizaro/shorbreak
 `;
 
 export async function index(site: URL): Promise<string> {
@@ -28,7 +28,7 @@ export async function index(site: URL): Promise<string> {
   }
   const posts = await allPosts();
   out.push(`## Field notes (blog)\n\n${posts.map((p) => `- [${p.data.title}](${abs(postHref(p.id))}): ${p.data.description} By ${author(p.data.author).name}.`).join("\n")}\n`);
-  out.push(`## Optional\n\n- [Full text of the manual and the field notes](${abs(`${import.meta.env.BASE_URL}llms-full.txt`)})\n- [Source code](https://github.com/alissonpelizaro/pqshift)\n- [Releases](https://github.com/alissonpelizaro/pqshift/releases)\n`);
+  out.push(`## Optional\n\n- [Full text of the manual and the field notes](${abs(`${import.meta.env.BASE_URL}llms-full.txt`)})\n- [Source code](https://github.com/alissonpelizaro/shorbreak)\n- [Releases](https://github.com/alissonpelizaro/shorbreak/releases)\n`);
   return out.join("\n");
 }
 

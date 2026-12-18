@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/scan"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/scan"
 )
 
 // Formats lists supported output formats.
@@ -68,15 +68,15 @@ func Write(w io.Writer, format string, res *scan.Result, o Options) error {
 func DefaultFileName(format string) string {
 	switch format {
 	case "cyclonedx":
-		return "pqshift.cdx.json"
+		return "shorbreak.cdx.json"
 	case "sarif":
-		return "pqshift.sarif"
+		return "shorbreak.sarif"
 	case "markdown":
-		return "pqshift.md"
+		return "shorbreak.md"
 	case "html":
-		return "pqshift-report.html"
+		return "shorbreak-report.html"
 	}
-	return "pqshift." + format
+	return "shorbreak." + format
 }
 
 // WriteFile renders to a file, creating parent directories.

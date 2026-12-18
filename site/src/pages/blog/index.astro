@@ -15,7 +15,7 @@ const description = "Field notes on the post-quantum migration: harvest-now-decr
 const ld = {
   "@context": "https://schema.org",
   "@type": "Blog",
-  name: "PQShift field notes",
+  name: "Shorbreak field notes",
   description,
   url: new URL(`${base}blog/`, Astro.site).href,
   author: { "@type": "Person", name: who.name, url: who.url, sameAs: [who.url] },
@@ -36,7 +36,7 @@ const ld = {
   <div class="blog wrap">
     <header class="doc-head blog-head">
       <div class="title">
-        <p class="kicker"><span>PQShift</span><span>Field notes</span></p>
+        <p class="kicker"><span>Shorbreak</span><span>Field notes</span></p>
         <h1>Notes from the <em>post-quantum</em> migration</h1>
         <p class="lede">What breaks, what the standards say, which dates are fixed, and how to find and replace quantum-vulnerable cryptography in a real codebase. Written for engineers who have to do the work.</p>
         <p class="byline">By <a rel="author" href={who.url}>{who.name}</a><span>·</span><a href={`${base}blog/rss.xml`}>RSS feed</a></p>

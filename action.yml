@@ -1,6 +1,6 @@
-name: PQShift quantum-readiness scan
+name: Shorbreak quantum-readiness scan
 description: Inventory quantum-vulnerable cryptography (CBOM), fail on new risk and upload findings to code scanning.
-author: PQShift contributors
+author: Shorbreak contributors
 branding:
   icon: shield
   color: blue
@@ -19,7 +19,7 @@ inputs:
     description: Baseline file; findings listed there never fail the build.
     default: ""
   config:
-    description: "Path to pqshift.yaml (default: searched in the scan root)."
+    description: "Path to shorbreak.yaml (default: searched in the scan root)."
     default: ""
   upload-sarif:
     description: "Upload SARIF to GitHub code scanning (needs security-events: write permission)."
@@ -28,7 +28,7 @@ inputs:
     description: Upload the CycloneDX 1.6 CBOM and HTML report as a workflow artifact.
     default: "true"
   args:
-    description: Extra arguments passed to `pqshift scan`.
+    description: Extra arguments passed to `shorbreak scan`.
     default: ""
 
 outputs:
@@ -50,12 +50,12 @@ runs:
         go-version-file: ${{ github.action_path }}/go.mod
         cache-dependency-path: ${{ github.action_path }}/go.sum
 
-    - name: Build pqshift
+    - name: Build shorbreak
       shell: bash
       run: |
         cd "$GITHUB_ACTION_PATH"
-        go build -trimpath -ldflags "-s -w -X github.com/alissonpelizaro/pqshift/internal/version.Version=${GITHUB_ACTION_REF:-action}" \
-          -o "$RUNNER_TEMP/pqshift" ./cmd/pqshift
+        go build -trimpath -ldflags "-s -w -X github.com/alissonpelizaro/shorbreak/internal/version.Version=${GITHUB_ACTION_REF:-action}" \
+          -o "$RUNNER_TEMP/shorbreak" ./cmd/shorbreak
 
     - name: Scan
       id: scan
@@ -68,7 +68,7 @@ runs:
         INPUT_CONFIG: ${{ inputs.config }}
         INPUT_ARGS: ${{ inputs.args }}
       run: |
-        out="$RUNNER_TEMP/pqshift-reports"
+        out="$RUNNER_TEMP/shorbreak-reports"
         args=(scan "$INPUT_PATH" --format table,json,cyclonedx,sarif,markdown,html --output-dir "$out" \
               --profile "$INPUT_PROFILE" --fail-on "$INPUT_FAIL_ON" --limit 25)
         [ -n "$INPUT_BASELINE" ] && args+=(--baseline "$INPUT_BASELINE")
@@ -76,32 +76,32 @@ runs:
         # shellcheck disable=SC2206
         [ -n "$INPUT_ARGS" ] && args+=($INPUT_ARGS)
         set +e
-        "$RUNNER_TEMP/pqshift" "${args[@]}"
+        "$RUNNER_TEMP/shorbreak" "${args[@]}"
         code=$?
         set -e
         if [ "$code" -ge 2 ]; then exit "$code"; fi
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
-        echo "cbom=$out/pqshift.cdx.json" >> "$GITHUB_OUTPUT"
-        echo "sarif=$out/pqshift.sarif" >> "$GITHUB_OUTPUT"
-        echo "readiness=$(jq -r '.summary.readinessPercent // 0' "$out/pqshift.json")" >> "$GITHUB_OUTPUT"
-        echo "findings=$(jq -r '.summary.findings // 0' "$out/pqshift.json")" >> "$GITHUB_OUTPUT"
-        cat "$out/pqshift.md" >> "$GITHUB_STEP_SUMMARY"
+        echo "cbom=$out/shorbreak.cdx.json" >> "$GITHUB_OUTPUT"
+        echo "sarif=$out/shorbreak.sarif" >> "$GITHUB_OUTPUT"
+        echo "readiness=$(jq -r '.summary.readinessPercent // 0' "$out/shorbreak.json")" >> "$GITHUB_OUTPUT"
+        echo "findings=$(jq -r '.summary.findings // 0' "$out/shorbreak.json")" >> "$GITHUB_OUTPUT"
+        cat "$out/shorbreak.md" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Upload SARIF
       if: ${{ inputs.upload-sarif == 'true' && !cancelled() }}
       uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: ${{ steps.scan.outputs.sarif }}
-        category: pqshift
+        category: shorbreak
 
     - name: Upload CBOM
       if: ${{ inputs.upload-cbom == 'true' && !cancelled() }}
       uses: actions/upload-artifact@v7
       with:
-        name: pqshift-cbom
+        name: shorbreak-cbom
         path: |
-          ${{ runner.temp }}/pqshift-reports/pqshift.cdx.json
-          ${{ runner.temp }}/pqshift-reports/pqshift-report.html
+          ${{ runner.temp }}/shorbreak-reports/shorbreak.cdx.json
+          ${{ runner.temp }}/shorbreak-reports/shorbreak-report.html
 
     - name: Enforce fail-on
       shell: bash

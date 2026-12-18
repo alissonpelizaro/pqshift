@@ -19,10 +19,10 @@ interface Props {
 }
 const { title, description, active, searchSection, image = "og.png", type = "website" } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const full = title === "PQShift" ? "PQShift — find the cryptography a quantum computer will break" : `${title} · PQShift`;
+const full = title === "Shorbreak" ? "Shorbreak — find the cryptography a quantum computer will break" : `${title} · Shorbreak`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL(`${base}${image}`, Astro.site);
-const repo = "https://github.com/alissonpelizaro/pqshift";
+const repo = "https://github.com/alissonpelizaro/shorbreak";
 const nav = [
   { id: "docs", label: "Manual", href: `${base}docs/` },
   { id: "guides", label: "Guides", href: `${base}docs/guides/scanning/` },
@@ -43,14 +43,14 @@ const nav = [
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <meta name="theme-color" content="#0a2a66" />
     <meta property="og:type" content={type} />
-    <meta property="og:site_name" content="PQShift" />
+    <meta property="og:site_name" content="Shorbreak" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={og} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />
-    <link rel="alternate" type="application/rss+xml" title="PQShift blog" href={`${base}blog/rss.xml`} />
+    <link rel="alternate" type="application/rss+xml" title="Shorbreak blog" href={`${base}blog/rss.xml`} />
     <slot name="head" />
   </head>
   <body>
@@ -63,7 +63,7 @@ const nav = [
     </div>
     <header class="site-header">
       <div class="wrap">
-        <a class="logo" href={base} aria-label="PQShift home"><Logo /><span><b>PQ</b>Shift</span></a>
+        <a class="logo" href={base} aria-label="Shorbreak home"><Logo /><span><b>Shor</b>break</span></a>
         <nav class="nav" id="nav" aria-label="Primary">
           {nav.map((n) => <a href={n.href} aria-current={active === n.id ? "page" : undefined}>{n.label}</a>)}
         </nav>
@@ -92,7 +92,7 @@ const nav = [
       <div class="wrap">
         <div class="tblock">
         <div class="colophon">
-          <a class="logo" href={base}><Logo /><span><b>PQ</b>Shift</span></a>
+          <a class="logo" href={base}><Logo /><span><b>Shor</b>break</span></a>
           <p>An open-source scanner that inventories the cryptography a quantum computer will break, ranks it by real risk, and helps migrate it to NIST's post-quantum standards.</p>
         </div>
         <div>
@@ -108,7 +108,7 @@ const nav = [
           <h4 class="label">Reference</h4>
           <ul>
             <li><a href={`${base}docs/reference/cli/`}>CLI</a></li>
-            <li><a href={`${base}docs/reference/configuration/`}>pqshift.yaml</a></li>
+            <li><a href={`${base}docs/reference/configuration/`}>shorbreak.yaml</a></li>
             <li><a href={`${base}docs/reference/categories/`}>Categories</a></li>
             <li><a href={`${base}docs/reference/rules/`}>Detection rules</a></li>
           </ul>
@@ -124,7 +124,7 @@ const nav = [
           </ul>
         </div>
         <div class="tblock-cells">
-          <span><span class="label">Project</span>PQShift</span>
+          <span><span class="label">Project</span>Shorbreak</span>
           <span><span class="label">Drawing</span>Post-quantum migration</span>
           <span><span class="label">License</span>Apache-2.0</span>
           <span><span class="label">Telemetry</span>None · runs offline</span>

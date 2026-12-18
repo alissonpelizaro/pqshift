@@ -12,12 +12,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/alissonpelizaro/pqshift/internal/diff"
-	"github.com/alissonpelizaro/pqshift/internal/engines/source"
-	"github.com/alissonpelizaro/pqshift/internal/fix"
-	"github.com/alissonpelizaro/pqshift/internal/kb"
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/policy"
+	"github.com/alissonpelizaro/shorbreak/internal/diff"
+	"github.com/alissonpelizaro/shorbreak/internal/engines/source"
+	"github.com/alissonpelizaro/shorbreak/internal/fix"
+	"github.com/alissonpelizaro/shorbreak/internal/kb"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/policy"
 )
 
 func fixCmd() *cobra.Command {
@@ -32,9 +32,9 @@ Go tls.Config, go.mod GODEBUG). It prints a unified diff; --write applies it.
 
 Every change lists its preconditions (for example OpenSSL 3.5+). Test the new
 configuration before deploying it.`,
-		Example: `  pqshift fix .            # dry run: show the diff
-  pqshift fix . --write    # apply
-  pqshift fix . --add-missing  # also pin groups where none are configured`,
+		Example: `  shorbreak fix .            # dry run: show the diff
+  shorbreak fix . --write    # apply
+  shorbreak fix . --add-missing  # also pin groups where none are configured`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			path := "."
@@ -56,7 +56,7 @@ configuration before deploying it.`,
 			}
 			w := cmd.OutOrStdout()
 			if len(changes) == 0 {
-				fmt.Fprintln(w, "No configuration-level fixes available. Code-level and certificate migrations need a plan: run `pqshift scan -v`.")
+				fmt.Fprintln(w, "No configuration-level fixes available. Code-level and certificate migrations need a plan: run `shorbreak scan -v`.")
 				return nil
 			}
 			color := colorEnabled(false)
@@ -82,13 +82,13 @@ configuration before deploying it.`,
 				}
 				fmt.Fprintf(w, "updated %s\n", c.Path)
 			}
-			fmt.Fprintln(w, "Verify with `pqshift scan` and, for servers, `pqshift probe tls <host>` after reload.")
+			fmt.Fprintln(w, "Verify with `shorbreak scan` and, for servers, `shorbreak probe tls <host>` after reload.")
 			return nil
 		},
 	}
 	cmd.Flags().BoolVar(&write, "write", false, "apply the changes to disk")
 	cmd.Flags().BoolVar(&addMissing, "add-missing", false, "insert explicit hybrid groups where the config relies on library defaults")
-	cmd.Flags().StringVarP(&s.configPath, "config", "c", "", "path to pqshift.yaml")
+	cmd.Flags().StringVarP(&s.configPath, "config", "c", "", "path to shorbreak.yaml")
 	cmd.Flags().StringSliceVarP(&s.excludes, "exclude", "e", nil, "globs to skip")
 	return cmd
 }
@@ -99,8 +99,8 @@ func diffCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "diff <before.cdx.json> <after.cdx.json>",
 		Short: "Compare two CBOMs to track migration progress",
-		Example: `  pqshift diff main.cdx.json branch.cdx.json
-  pqshift diff last-quarter.cdx.json today.cdx.json --json`,
+		Example: `  shorbreak diff main.cdx.json branch.cdx.json
+  shorbreak diff last-quarter.cdx.json today.cdx.json --json`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			r, err := diff.Compare(args[0], args[1])
@@ -117,7 +117,7 @@ func diffCmd() *cobra.Command {
 				r.Text(cmd.OutOrStdout())
 			}
 			if failOnNew && r.NewVulnerable() > 0 {
-				fmt.Fprintf(os.Stderr, "pqshift: %d new quantum-vulnerable asset(s)\n", r.NewVulnerable())
+				fmt.Fprintf(os.Stderr, "shorbreak: %d new quantum-vulnerable asset(s)\n", r.NewVulnerable())
 				return exitError{1}
 			}
 			return nil
@@ -128,7 +128,7 @@ func diffCmd() *cobra.Command {
 	return cmd
 }
 
-const configTemplate = `# PQShift configuration: https://alissonpelizaro.github.io/pqshift/docs/reference/configuration/
+const configTemplate = `# Shorbreak configuration: https://alissonpelizaro.github.io/shorbreak/docs/reference/configuration/
 version: 1
 
 # nist-ir-8547 (default) or cnsa-2.0
@@ -138,7 +138,7 @@ profile: nist-ir-8547
 fail-on: none
 
 # Findings listed in the baseline never fail the build.
-# baseline: .pqshift/baseline.json
+# baseline: .shorbreak/baseline.json
 
 # gitignore-style globs, in addition to the built-in excludes (node_modules, vendor, .git...).
 exclude:
@@ -165,9 +165,9 @@ func initCmd() *cobra.Command {
 	return func() *cobra.Command {
 		cmd := &cobra.Command{
 			Use:   "init",
-			Short: "Write a starter pqshift.yaml",
+			Short: "Write a starter shorbreak.yaml",
 			RunE: func(cmd *cobra.Command, _ []string) error {
-				const p = "pqshift.yaml"
+				const p = "shorbreak.yaml"
 				if _, err := os.Stat(p); err == nil && !force {
 					return fmt.Errorf("%s already exists (use --force to overwrite)", p)
 				}

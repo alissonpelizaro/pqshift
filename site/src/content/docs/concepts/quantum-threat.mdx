@@ -25,7 +25,7 @@ So the migration is about **public-key** cryptography: key establishment and dig
 
 Traffic recorded today can be decrypted the day a CRQC is available. Anyone able to capture and store encrypted traffic (a network operator, a cloud tap, a state actor) can start collecting now. Every TLS session, VPN tunnel and SSH connection whose key exchange is classical is a ciphertext with a future expiry date.
 
-If data must stay secret for longer than the time left before a CRQC, it is already exposed. That is [Mosca's inequality](/pqshift/docs/guides/risk-context/), and it is why PQShift ranks **key establishment** above everything else.
+If data must stay secret for longer than the time left before a CRQC, it is already exposed. That is [Mosca's inequality](/shorbreak/docs/guides/risk-context/), and it is why Shorbreak ranks **key establishment** above everything else.
 
 ### Trust now, forge later
 
@@ -35,10 +35,10 @@ Signatures have a different clock. A forged signature is only useful while somet
 
 Nobody knows, and the estimates keep moving in one direction. Published resource estimates for breaking RSA-2048 dropped from billions of physical qubits in early work to about twenty million in 2019 and to under one million noisy qubits in a 2025 estimate by Craig Gidney. Expert surveys such as the Global Risk Institute's annual *Quantum Threat Timeline Report* put a meaningful probability on a CRQC within ten to fifteen years.
 
-Standards bodies did not wait for certainty. NIST published the first post-quantum standards in August 2024 and set 2035 as the date after which quantum-vulnerable algorithms are disallowed. See [Timelines](/pqshift/docs/concepts/timelines/).
+Standards bodies did not wait for certainty. NIST published the first post-quantum standards in August 2024 and set 2035 as the date after which quantum-vulnerable algorithms are disallowed. See [Timelines](/shorbreak/docs/concepts/timelines/).
 
-<Note title="What PQShift assumes">
-PQShift does not predict a date. It asks you for one (<code>years-to-crqc</code>, default 10) and applies it consistently, so the assumption is explicit, reviewable and easy to change.
+<Note title="What Shorbreak assumes">
+Shorbreak does not predict a date. It asks you for one (<code>years-to-crqc</code>, default 10) and applies it consistently, so the assumption is explicit, reviewable and easy to change.
 </Note>
 
 ## Further reading

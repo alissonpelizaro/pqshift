@@ -1,8 +1,8 @@
-# Contributing to PQShift
+# Contributing to Shorbreak
 
 Thank you for helping. The most valuable contributions, in order:
 
-1. **A snippet PQShift gets wrong.** Either a miss or a false alarm, from real code or configuration (redacted as needed).
+1. **A snippet Shorbreak gets wrong.** Either a miss or a false alarm, from real code or configuration (redacted as needed).
 2. **Catalog updates.** A library that gained ML-KEM or ML-DSA support, or a new algorithm alias.
 3. **Detection rules** for languages and APIs that are not covered yet.
 4. **Engine and output improvements.**
@@ -12,11 +12,11 @@ Thank you for helping. The most valuable contributions, in order:
 You need Go 1.27 or newer. Node.js 22 is needed only for the website.
 
 ```bash
-git clone https://github.com/alissonpelizaro/pqshift && cd pqshift
-go build ./cmd/pqshift
+git clone https://github.com/alissonpelizaro/shorbreak && cd shorbreak
+go build ./cmd/shorbreak
 go test ./...                         # unit tests, schema validation, benchmark gates
 go test -run TestCorpus -v ./bench/   # precision and recall per area
-go run ./cmd/pqshift scan .           # PQShift scans itself in CI too
+go run ./cmd/shorbreak scan .           # Shorbreak scans itself in CI too
 ```
 
 Before opening a pull request, run `gofmt -l .` (it must print nothing), `go vet ./...` and `go test -race ./...`.
@@ -36,7 +36,7 @@ Rules live in `internal/engines/source/data/<language>.yaml`. Each rule is a Go 
   description: ECDH key agreement with pyca/cryptography.
 ```
 
-The full field reference is in the [contributing guide](https://alissonpelizaro.github.io/pqshift/docs/project/contributing/). Every new rule needs at least one labelled line in the benchmark corpus.
+The full field reference is in the [contributing guide](https://alissonpelizaro.github.io/shorbreak/docs/project/contributing/). Every new rule needs at least one labelled line in the benchmark corpus.
 
 ## Growing the benchmark corpus
 

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/scan"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/scan"
 )
 
 //go:embed templates/report.html.tmpl

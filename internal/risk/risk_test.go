@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/alissonpelizaro/pqshift/internal/config"
-	"github.com/alissonpelizaro/pqshift/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/config"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
 )
 
 const cfg = `version: 1
@@ -29,7 +29,7 @@ context:
 func ctx(t *testing.T) *config.Context {
 	t.Helper()
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "pqshift.yaml"), []byte(cfg), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "shorbreak.yaml"), []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	c, err := config.Load(dir, "")

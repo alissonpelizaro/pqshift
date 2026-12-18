@@ -1,11 +1,11 @@
 ---
 title: GitLab and other CI
-description: Run PQShift in GitLab CI, Jenkins, Azure Pipelines or any system that can run a binary.
+description: Run Shorbreak in GitLab CI, Jenkins, Azure Pipelines or any system that can run a binary.
 section: Guides
 order: 4
 ---
 
-PQShift is one binary and an exit code, so any CI system works. The pattern is always the same: install, scan with `--fail-on`, keep the reports.
+Shorbreak is one binary and an exit code, so any CI system works. The pattern is always the same: install, scan with `--fail-on`, keep the reports.
 
 ## GitLab CI
 
@@ -13,26 +13,26 @@ Include the template from the repository:
 
 ```yaml
 include:
-  - remote: https://raw.githubusercontent.com/alissonpelizaro/pqshift/main/ci/gitlab/pqshift.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/alissonpelizaro/shorbreak/main/ci/gitlab/shorbreak.gitlab-ci.yml
 
 variables:
-  PQSHIFT_FAIL_ON: "high"
-  PQSHIFT_PROFILE: "nist-ir-8547"
-  PQSHIFT_ARGS: "--baseline .pqshift/baseline.json"
+  SHORBREAK_FAIL_ON: "high"
+  SHORBREAK_PROFILE: "nist-ir-8547"
+  SHORBREAK_ARGS: "--baseline .shorbreak/baseline.json"
 ```
 
-The job installs PQShift with `go install`, writes CycloneDX, SARIF and HTML into `pqshift-reports/` and keeps them as artifacts for 30 days.
+The job installs Shorbreak with `go install`, writes CycloneDX, SARIF and HTML into `shorbreak-reports/` and keeps them as artifacts for 30 days.
 
 ## Jenkins
 
 ```groovy
 stage('Quantum readiness') {
   steps {
-    sh 'go install github.com/alissonpelizaro/pqshift/cmd/pqshift@latest'
-    sh '$(go env GOPATH)/bin/pqshift scan . --format table,cyclonedx,html --output-dir pqshift-reports --fail-on high'
+    sh 'go install github.com/alissonpelizaro/shorbreak/cmd/shorbreak@latest'
+    sh '$(go env GOPATH)/bin/shorbreak scan . --format table,cyclonedx,html --output-dir shorbreak-reports --fail-on high'
   }
   post {
-    always { archiveArtifacts artifacts: 'pqshift-reports/**' }
+    always { archiveArtifacts artifacts: 'shorbreak-reports/**' }
   }
 }
 ```
@@ -41,11 +41,11 @@ stage('Quantum readiness') {
 
 ```yaml
 - script: |
-    go install github.com/alissonpelizaro/pqshift/cmd/pqshift@latest
-    $(go env GOPATH)/bin/pqshift scan . --format table,sarif,cyclonedx --output-dir $(Build.ArtifactStagingDirectory)/pqshift --fail-on high
-  displayName: PQShift
-- publish: $(Build.ArtifactStagingDirectory)/pqshift
-  artifact: pqshift
+    go install github.com/alissonpelizaro/shorbreak/cmd/shorbreak@latest
+    $(go env GOPATH)/bin/shorbreak scan . --format table,sarif,cyclonedx --output-dir $(Build.ArtifactStagingDirectory)/shorbreak --fail-on high
+  displayName: Shorbreak
+- publish: $(Build.ArtifactStagingDirectory)/shorbreak
+  artifact: shorbreak
   condition: always()
 ```
 
@@ -56,9 +56,9 @@ stage('Quantum readiness') {
 repos:
   - repo: local
     hooks:
-      - id: pqshift
-        name: pqshift
-        entry: pqshift scan --fail-on high --min-severity high
+      - id: shorbreak
+        name: shorbreak
+        entry: shorbreak scan --fail-on high --min-severity high
         language: system
         pass_filenames: false
 ```

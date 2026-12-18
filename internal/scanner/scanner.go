@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/alissonpelizaro/pqshift/internal/kb"
-	"github.com/alissonpelizaro/pqshift/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/kb"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
 )
 
 // File is a candidate file handed to engines. Content is read lazily once.

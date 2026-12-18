@@ -5,11 +5,11 @@
 
 ## Context
 
-Organizations need a cryptographic inventory that outlives a single scan. They compare it release over release, feed it to asset and risk tools, and hand it to auditors. A proprietary JSON shape would lock that history into PQShift.
+Organizations need a cryptographic inventory that outlives a single scan. They compare it release over release, feed it to asset and risk tools, and hand it to auditors. A proprietary JSON shape would lock that history into Shorbreak.
 
 ## Decision
 
-The canonical inventory is a **CycloneDX 1.6 CBOM**, with `cryptographic-asset` components, `cryptoProperties` (algorithm primitive, parameter set, curve, classical and NIST quantum security levels, certificate properties) and occurrence evidence. PQShift-specific data (severity, priority, category, suppression counts) goes into namespaced `pqshift:` properties. `pqshift diff` works on CBOMs, not on internal state.
+The canonical inventory is a **CycloneDX 1.6 CBOM**, with `cryptographic-asset` components, `cryptoProperties` (algorithm primitive, parameter set, curve, classical and NIST quantum security levels, certificate properties) and occurrence evidence. Shorbreak-specific data (severity, priority, category, suppression counts) goes into namespaced `shorbreak:` properties. `shorbreak diff` works on CBOMs, not on internal state.
 
 SARIF 2.1.0 is the format for code scanning, and the JSON output carries the complete result. Both CycloneDX and SARIF are validated against their official schemas in the test suite.
 

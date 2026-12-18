@@ -9,7 +9,7 @@ Migrating application code from RSA or ECDH to ML-KEM or ML-DSA changes protocol
 
 ## Decision
 
-`pqshift fix` edits configuration only: nginx, Apache, HAProxy, OpenSSH, Go `tls.Config.CurvePreferences` and `go.mod` `godebug` settings that disable ML-KEM. It always:
+`shorbreak fix` edits configuration only: nginx, Apache, HAProxy, OpenSSH, Go `tls.Config.CurvePreferences` and `go.mod` `godebug` settings that disable ML-KEM. It always:
 
 - puts the hybrid group first and keeps the existing classical groups as a fallback;
 - states the version each change requires (OpenSSL 3.5+, OpenSSH 9.9+, Go 1.24+);

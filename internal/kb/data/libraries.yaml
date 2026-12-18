@@ -1,4 +1,4 @@
-# PQShift library and runtime catalog.
+# Shorbreak library and runtime catalog.
 #
 # Maps cryptographic dependencies to the classical algorithms they expose and
 # to their post-quantum (PQC) capability.

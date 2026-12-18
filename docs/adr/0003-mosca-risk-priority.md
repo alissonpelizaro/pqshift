@@ -15,7 +15,7 @@ Each finding gets a priority (P1–P4) based on Mosca's inequality *X + Y > Z*:
 - *Y* is the migration time.
 - *Z* is the estimated number of years until a cryptographically relevant quantum computer exists.
 
-The score is then weighted by the asset's exposure (internet, internal, offline), its data labels, the usage (key exchange is harvestable today, signatures are forgeable later), and the detection confidence. Users declare assets and defaults in `pqshift.yaml`. Without a configuration, conservative defaults apply (*Z* = 10, *Y* = 5).
+The score is then weighted by the asset's exposure (internet, internal, offline), its data labels, the usage (key exchange is harvestable today, signatures are forgeable later), and the detection confidence. Users declare assets and defaults in `shorbreak.yaml`. Without a configuration, conservative defaults apply (*Z* = 10, *Y* = 5).
 
 ## Consequences
 

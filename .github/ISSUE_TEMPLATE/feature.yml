@@ -7,14 +7,14 @@ body:
     id: problem
     attributes:
       label: The problem
-      description: What part of your cryptographic inventory can PQShift not see or act on today?
+      description: What part of your cryptographic inventory can Shorbreak not see or act on today?
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: Proposal
-      description: What should PQShift do? Link standards, library release notes or examples where relevant.
+      description: What should Shorbreak do? Link standards, library release notes or examples where relevant.
   - type: textarea
     id: sample
     attributes:

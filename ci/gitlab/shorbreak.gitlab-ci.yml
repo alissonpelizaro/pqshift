@@ -1,0 +1,25 @@
+# Shorbreak for GitLab CI. Include it from your .gitlab-ci.yml:
+#
+#   include:
+#     - remote: https://raw.githubusercontent.com/alissonpelizaro/shorbreak/main/ci/gitlab/shorbreak.gitlab-ci.yml
+#
+# Override SHORBREAK_FAIL_ON, SHORBREAK_PROFILE or SHORBREAK_ARGS in your variables.
+
+variables:
+  SHORBREAK_VERSION: "latest"
+  SHORBREAK_FAIL_ON: "high"
+  SHORBREAK_PROFILE: "nist-ir-8547"
+  SHORBREAK_ARGS: ""
+
+shorbreak:
+  stage: test
+  image: golang:1.27
+  script:
+    - go install github.com/alissonpelizaro/shorbreak/cmd/shorbreak@${SHORBREAK_VERSION}
+    - shorbreak scan . --format table,cyclonedx,sarif,html --output-dir shorbreak-reports
+        --profile "$SHORBREAK_PROFILE" --fail-on "$SHORBREAK_FAIL_ON" $SHORBREAK_ARGS
+  artifacts:
+    when: always
+    paths:
+      - shorbreak-reports/
+    expire_in: 30 days

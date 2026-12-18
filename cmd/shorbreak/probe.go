@@ -11,12 +11,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/alissonpelizaro/pqshift/internal/config"
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/policy"
-	"github.com/alissonpelizaro/pqshift/internal/probe"
-	"github.com/alissonpelizaro/pqshift/internal/scan"
-	"github.com/alissonpelizaro/pqshift/internal/version"
+	"github.com/alissonpelizaro/shorbreak/internal/config"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/policy"
+	"github.com/alissonpelizaro/shorbreak/internal/probe"
+	"github.com/alissonpelizaro/shorbreak/internal/scan"
+	"github.com/alissonpelizaro/shorbreak/internal/version"
 )
 
 func probeCmd() *cobra.Command {
@@ -41,8 +41,8 @@ func probeSub(kind, port string) *cobra.Command {
 	c := &cobra.Command{
 		Use:   kind + " <host[:port]>...",
 		Short: fmt.Sprintf("Probe %s endpoints (default port %s)", strings.ToUpper(kind), port),
-		Example: fmt.Sprintf(`  pqshift probe %s example.com
-  pqshift probe %s --targets-file hosts.txt --format cyclonedx -o endpoints.cdx.json`, kind, kind),
+		Example: fmt.Sprintf(`  shorbreak probe %s example.com
+  shorbreak probe %s --targets-file hosts.txt --format cyclonedx -o endpoints.cdx.json`, kind, kind),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			targets := append([]string{}, args...)
 			if targetsFile != "" {
@@ -73,9 +73,9 @@ func probeSub(kind, port string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Fprintln(os.Stderr, "pqshift: probing handshakes only. Probe systems you own or are authorized to test.")
+			fmt.Fprintln(os.Stderr, "shorbreak: probing handshakes only. Probe systems you own or are authorized to test.")
 			start := time.Now()
-			res := &scan.Result{Tool: "pqshift", Version: version.Version, Target: strings.Join(targets, ", "), Profile: profile, StartedAt: start}
+			res := &scan.Result{Tool: "shorbreak", Version: version.Version, Target: strings.Join(targets, ", "), Profile: profile, StartedAt: start}
 			var mu sync.Mutex
 			sem := make(chan struct{}, max(1, concurrency))
 			var wg sync.WaitGroup
@@ -122,7 +122,7 @@ func probeSub(kind, port string) *cobra.Command {
 	c.Flags().DurationVar(&timeout, "timeout", 8*time.Second, "per-handshake timeout")
 	c.Flags().StringVar(&sni, "sni", "", "override the TLS server name (SNI)")
 	c.Flags().StringVar(&targetsFile, "targets-file", "", "file with one host[:port] per line")
-	c.Flags().StringVarP(&configPath, "config", "c", "", "pqshift.yaml with endpoint context")
+	c.Flags().StringVarP(&configPath, "config", "c", "", "shorbreak.yaml with endpoint context")
 	c.Flags().IntVar(&concurrency, "concurrency", 4, "endpoints probed in parallel")
 	return c
 }

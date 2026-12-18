@@ -13,7 +13,7 @@ image:
   source: "https://commons.wikimedia.org/wiki/File:Fujikura_optic_fiber_at_Science_Museum.jpg"
 ---
 
-Most of a post-quantum migration is slow: signatures, certificates, hardware, firmware and protocols that change on multi-year cycles. One part is fast, cheap and already deployed at internet scale: **hybrid key exchange**. If you protect data in transit that must stay confidential for more than a few years, it is the first change to make, because it is the only one that stops [harvest-now-decrypt-later](/pqshift/blog/harvest-now-decrypt-later/) collection for new traffic.
+Most of a post-quantum migration is slow: signatures, certificates, hardware, firmware and protocols that change on multi-year cycles. One part is fast, cheap and already deployed at internet scale: **hybrid key exchange**. If you protect data in transit that must stay confidential for more than a few years, it is the first change to make, because it is the only one that stops [harvest-now-decrypt-later](/shorbreak/blog/harvest-now-decrypt-later/) collection for new traffic.
 
 ## Why a hybrid and not ML-KEM alone
 
@@ -93,11 +93,11 @@ Also check for `GODEBUG=tlsmlkem=0`, as an environment variable or as a `godebug
 
 ## Let a tool make the edits
 
-PQShift finds these lines in a repository and proposes the change as a diff. It writes nothing until you ask it to:
+Shorbreak finds these lines in a repository and proposes the change as a diff. It writes nothing until you ask it to:
 
 ```bash
-pqshift fix .            # show the diffs and their preconditions
-pqshift fix . --write    # apply them
+shorbreak fix .            # show the diffs and their preconditions
+shorbreak fix . --write    # apply them
 ```
 
 On the example service, it produces three edits. Each comes with the precondition that matters:
@@ -112,7 +112,7 @@ On the example service, it produces three edits. Each comes with the preconditio
 
 That precondition is not a formality. A group name that the linked library does not recognize makes nginx and sshd **refuse to start**. Check the library version, then validate with `nginx -t` or `sshd -t` before reloading.
 
-Where a configuration does not name any groups at all, the effective behaviour depends on the library default. For nginx, `pqshift fix . --add-missing` also pins the hybrid explicitly in TLS server blocks that name no groups.
+Where a configuration does not name any groups at all, the effective behaviour depends on the library default. For nginx, `shorbreak fix . --add-missing` also pins the hybrid explicitly in TLS server blocks that name no groups.
 
 ## What can break
 
@@ -128,19 +128,19 @@ Hybrid key exchange has been deployed by default to billions of connections. The
 Configuration describes intent. Always check the handshake:
 
 ```bash
-pqshift probe tls api.example.com:443
+shorbreak probe tls api.example.com:443
 openssl s_client -connect api.example.com:443 -groups X25519MLKEM768 </dev/null
 ssh -vv user@bastion.example.com 2>&1 | grep "kex: algorithm"
 ```
 
-The PQShift probe offers each post-quantum group on its own, then each classical group, so it can report both "supports the hybrid" and "still allows classical fallback". It can also check many endpoints from a targets file in parallel.
+The Shorbreak probe offers each post-quantum group on its own, then each classical group, so it can report both "supports the hybrid" and "still allows classical fallback". It can also check many endpoints from a targets file in parallel.
 
 ## What a hybrid does not do
 
 - **It does not protect traffic already recorded.** Anything captured before the change remains exposed to a future quantum computer.
-- **It does not touch authentication.** Certificates and SSH host keys still use RSA, ECDSA or Ed25519. That is [a separate, slower migration](/pqshift/blog/certificates-and-signatures-trust-now-forge-later/), and less urgent for confidentiality.
+- **It does not touch authentication.** Certificates and SSH host keys still use RSA, ECDSA or Ed25519. That is [a separate, slower migration](/shorbreak/blog/certificates-and-signatures-trust-now-forge-later/), and less urgent for confidentiality.
 - **It does not cover data at rest.** Files encrypted to RSA keys, key-wrapping schemes and backups need their own plan.
 
 It is still the best ratio of protection to effort available today. Most of the work is finding the lines that stand in the way.
 
-*Further reading in the manual: [Fixing configuration](/pqshift/docs/guides/fixing/), [Probing live endpoints](/pqshift/docs/guides/probing/), [The post-quantum standards](/pqshift/docs/concepts/standards/).*
+*Further reading in the manual: [Fixing configuration](/shorbreak/docs/guides/fixing/), [Probing live endpoints](/shorbreak/docs/guides/probing/), [The post-quantum standards](/shorbreak/docs/concepts/standards/).*

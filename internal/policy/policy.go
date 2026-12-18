@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/alissonpelizaro/pqshift/internal/kb"
-	"github.com/alissonpelizaro/pqshift/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/kb"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
 )
 
 // Profile identifies a compliance baseline.

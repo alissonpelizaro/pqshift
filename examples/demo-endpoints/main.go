@@ -1,8 +1,8 @@
-// Command demo-endpoints starts two local TLS servers to try `pqshift probe`
+// Command demo-endpoints starts two local TLS servers to try `shorbreak probe`
 // without touching anyone else's infrastructure:
 //
 //	go run ./examples/demo-endpoints
-//	pqshift probe tls localhost:8443 localhost:8444
+//	shorbreak probe tls localhost:8443 localhost:8444
 //
 // :8443 uses Go's defaults (X25519MLKEM768 hybrid key exchange, TLS 1.3).
 // :8444 is a legacy terminator: classical P-256 only and TLS 1.0 still allowed.
@@ -27,7 +27,7 @@ import (
 func cert(cn string, key crypto.Signer) tls.Certificate {
 	tmpl := &x509.Certificate{
 		SerialNumber: big.NewInt(time.Now().UnixNano()),
-		Subject:      pkix.Name{CommonName: cn, Organization: []string{"PQShift demo"}},
+		Subject:      pkix.Name{CommonName: cn, Organization: []string{"Shorbreak demo"}},
 		NotBefore:    time.Now().Add(-time.Hour),
 		NotAfter:     time.Now().Add(90 * 24 * time.Hour),
 		DNSNames:     []string{cn, "localhost"},

@@ -1,4 +1,4 @@
-// Command pqshift finds quantum-vulnerable cryptography and helps migrate it
+// Command shorbreak finds quantum-vulnerable cryptography and helps migrate it
 // to NIST post-quantum standards.
 package main
 
@@ -9,7 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/alissonpelizaro/pqshift/internal/version"
+	"github.com/alissonpelizaro/shorbreak/internal/version"
 )
 
 // exitError carries a process exit code.
@@ -19,9 +19,9 @@ func (e exitError) Error() string { return fmt.Sprintf("exit %d", e.code) }
 
 func main() {
 	root := &cobra.Command{
-		Use:   "pqshift",
+		Use:   "shorbreak",
 		Short: "Find quantum-vulnerable cryptography and migrate it to post-quantum standards",
-		Long: `PQShift inventories the cryptography in source code, dependencies, certificates,
+		Long: `Shorbreak inventories the cryptography in source code, dependencies, certificates,
 configuration files and live endpoints, flags what a quantum computer will break,
 prioritizes it by risk and proposes the fix.
 
@@ -30,7 +30,7 @@ Everything runs locally. Nothing leaves your machine.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
-	root.SetVersionTemplate("pqshift {{.Version}}\n")
+	root.SetVersionTemplate("shorbreak {{.Version}}\n")
 	root.AddCommand(scanCmd(), probeCmd(), fixCmd(), baselineCmd(), diffCmd(), initCmd(),
 		rulesCmd(), kbCmd(), categoriesCmd(), versionCmd())
 	if err := root.Execute(); err != nil {
@@ -38,7 +38,7 @@ Everything runs locally. Nothing leaves your machine.`,
 		if errors.As(err, &ee) {
 			os.Exit(ee.code)
 		}
-		fmt.Fprintln(os.Stderr, "pqshift:", err)
+		fmt.Fprintln(os.Stderr, "shorbreak:", err)
 		os.Exit(2)
 	}
 }
@@ -48,7 +48,7 @@ func versionCmd() *cobra.Command {
 		Use:   "version",
 		Short: "Print the version",
 		Run: func(cmd *cobra.Command, _ []string) {
-			fmt.Fprintf(cmd.OutOrStdout(), "pqshift %s", version.Version)
+			fmt.Fprintf(cmd.OutOrStdout(), "shorbreak %s", version.Version)
 			if version.Commit != "" {
 				fmt.Fprintf(cmd.OutOrStdout(), " (%s, %s)", version.Commit, version.Date)
 			}

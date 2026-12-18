@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PQShift report · {{.Res.Target}}</title>
+<title>Shorbreak report · {{.Res.Target}}</title>
 <style>
 :root{--paper:#f6f8fb;--paper2:#ebf0f6;--ink:#0b1f44;--ink2:#34496e;--ink3:#6a7c98;--rule:#c5d1e0;
 --blue:#1546a0;--onblue:#b9cdf0;--signal:#e5112b;--amber:#c27b00;--lattice:#08875a;--sky:#1546a0;
@@ -90,9 +90,9 @@ footer a{color:var(--ink)}
 <div class="wrap">
 <header>
   <div>
-    <div class="brand"><i></i>PQSHIFT <span class="label">/ cryptographic inventory report</span></div>
+    <div class="brand"><i></i>SHORBREAK <span class="label">/ cryptographic inventory report</span></div>
     <h1>{{.Res.Target}}</h1>
-    <div class="meta">Generated <b>{{.Generated}}</b> · profile <b>{{.Res.Profile}}</b> · <b>{{.Res.Summary.FilesScanned}}</b> files · <b>{{.Res.DurationMs}}</b> ms · pqshift {{.Res.Version}}</div>
+    <div class="meta">Generated <b>{{.Generated}}</b> · profile <b>{{.Res.Profile}}</b> · <b>{{.Res.Summary.FilesScanned}}</b> files · <b>{{.Res.DurationMs}}</b> ms · shorbreak {{.Res.Version}}</div>
   </div>
   <div class="stamp"><span class="label">Assets inventoried</span><strong>{{.Res.Summary.Assets}}</strong></div>
 </header>
@@ -112,7 +112,7 @@ footer a{color:var(--ink)}
     <div class="facts">
       <div><span class="label">At risk today</span><strong>{{.Res.Summary.AtRiskNow}}</strong><span class="meta">Mosca: shelf life + migration &gt; time to CRQC</span></div>
       <div><span class="label">Baselined</span><strong>{{.Res.Summary.Baselined}}</strong><span class="meta">accepted, not failing CI</span></div>
-      <div><span class="label">Suppressed</span><strong>{{.Res.Summary.Suppressed}}</strong><span class="meta">pqshift:ignore comments</span></div>
+      <div><span class="label">Suppressed</span><strong>{{.Res.Summary.Suppressed}}</strong><span class="meta">shorbreak:ignore comments</span></div>
     </div>
     <div class="panel" style="margin-top:18px">
       <span class="label">Inventory by algorithm</span>
@@ -155,8 +155,8 @@ footer a{color:var(--ink)}
 </div>
 
 <footer>
-  <span>PQShift is open source (Apache 2.0). Severity follows the <b>{{.Res.Profile}}</b> profile. Risk uses Mosca's inequality with the context in pqshift.yaml.</span>
-  <span><a href="https://alissonpelizaro.github.io/pqshift/">alissonpelizaro.github.io/pqshift</a></span>
+  <span>Shorbreak is open source (Apache 2.0). Severity follows the <b>{{.Res.Profile}}</b> profile. Risk uses Mosca's inequality with the context in shorbreak.yaml.</span>
+  <span><a href="https://alissonpelizaro.github.io/shorbreak/">alissonpelizaro.github.io/shorbreak</a></span>
 </footer>
 </div>
 <script>

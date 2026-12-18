@@ -1,20 +1,20 @@
 ---
 title: Installation
-description: Install the pqshift binary with Go, from a release archive, or use it directly from CI without installing anything.
+description: Install the shorbreak binary with Go, from a release archive, or use it directly from CI without installing anything.
 section: Start
 order: 1
 ---
 import Note from "../../components/Note.astro";
 
-PQShift is a single static binary with no runtime dependencies. Pick whichever channel fits.
+Shorbreak is a single static binary with no runtime dependencies. Pick whichever channel fits.
 
 ## With Go
 
 Requires Go 1.27 or newer (older toolchains download it automatically when `GOTOOLCHAIN=auto`, the default).
 
 ```bash
-go install github.com/alissonpelizaro/pqshift/cmd/pqshift@latest
-pqshift version
+go install github.com/alissonpelizaro/shorbreak/cmd/shorbreak@latest
+shorbreak version
 ```
 
 ## From a release archive
@@ -24,25 +24,25 @@ Every tagged release publishes archives for Linux, macOS and Windows on amd64 an
 ```bash
 # Linux amd64 example: adjust the version and platform
 VERSION=0.1.0
-curl -LO https://github.com/alissonpelizaro/pqshift/releases/download/v$VERSION/pqshift_${VERSION}_linux_amd64.tar.gz
-curl -LO https://github.com/alissonpelizaro/pqshift/releases/download/v$VERSION/checksums.txt
+curl -LO https://github.com/alissonpelizaro/shorbreak/releases/download/v$VERSION/shorbreak_${VERSION}_linux_amd64.tar.gz
+curl -LO https://github.com/alissonpelizaro/shorbreak/releases/download/v$VERSION/checksums.txt
 sha256sum --check --ignore-missing checksums.txt
-tar -xzf pqshift_${VERSION}_linux_amd64.tar.gz pqshift
-sudo install pqshift /usr/local/bin/
+tar -xzf shorbreak_${VERSION}_linux_amd64.tar.gz shorbreak
+sudo install shorbreak /usr/local/bin/
 ```
 
 To verify that the archive was built by this repository's release workflow:
 
 ```bash
-gh attestation verify pqshift_${VERSION}_linux_amd64.tar.gz --repo alissonpelizaro/pqshift
+gh attestation verify shorbreak_${VERSION}_linux_amd64.tar.gz --repo alissonpelizaro/shorbreak
 ```
 
 ## From source
 
 ```bash
-git clone https://github.com/alissonpelizaro/pqshift
-cd pqshift
-go build -o pqshift ./cmd/pqshift
+git clone https://github.com/alissonpelizaro/shorbreak
+cd shorbreak
+go build -o shorbreak ./cmd/shorbreak
 go test ./...          # unit tests, schema validation and the benchmark corpus
 ```
 
@@ -51,21 +51,21 @@ go test ./...          # unit tests, schema validation and the benchmark corpus
 The repository is also a GitHub Action that builds the scanner from the pinned revision:
 
 ```yaml
-- uses: alissonpelizaro/pqshift@v0
+- uses: alissonpelizaro/shorbreak@v0
   with:
     fail-on: high
 ```
 
-See [GitHub Actions](/pqshift/docs/guides/github-actions/) and [GitLab and other CI](/pqshift/docs/guides/other-ci/).
+See [GitHub Actions](/shorbreak/docs/guides/github-actions/) and [GitLab and other CI](/shorbreak/docs/guides/other-ci/).
 
 ## Shell completion
 
 ```bash
-pqshift completion zsh > "${fpath[1]}/_pqshift"     # zsh
-pqshift completion bash > /etc/bash_completion.d/pqshift
-pqshift completion fish > ~/.config/fish/completions/pqshift.fish
+shorbreak completion zsh > "${fpath[1]}/_shorbreak"     # zsh
+shorbreak completion bash > /etc/bash_completion.d/shorbreak
+shorbreak completion fish > ~/.config/fish/completions/shorbreak.fish
 ```
 
 <Note title="Nothing phones home">
-PQShift has no telemetry, update checks or network calls. The only command that opens connections is <code>pqshift probe</code>, and only to the endpoints you name.
+Shorbreak has no telemetry, update checks or network calls. The only command that opens connections is <code>shorbreak probe</code>, and only to the endpoints you name.
 </Note>

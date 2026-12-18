@@ -1,6 +1,6 @@
 ---
 title: Security
-description: What PQShift reads, writes and connects to, how releases are built, and how to report a vulnerability.
+description: What Shorbreak reads, writes and connects to, how releases are built, and how to report a vulnerability.
 section: Project
 order: 2
 ---
@@ -8,11 +8,11 @@ import Note from "../../../components/Note.astro";
 
 A security tool is part of your supply chain. This page states what it does so you can verify it.
 
-## What PQShift does with your code
+## What Shorbreak does with your code
 
 - **Reads** files under the path you give it. Private keys are parsed only to learn their type and size; key material is never printed, logged or written to any report.
-- **Writes** only the reports you request, the baseline file you request, and, with `pqshift fix --write`, the configuration files listed in the diff it printed first.
-- **Connects** to nothing, except the endpoints you name to `pqshift probe`, and then only to perform handshakes.
+- **Writes** only the reports you request, the baseline file you request, and, with `shorbreak fix --write`, the configuration files listed in the diff it printed first.
+- **Connects** to nothing, except the endpoints you name to `shorbreak probe`, and then only to perform handshakes.
 - **Collects** no telemetry and checks for no updates.
 
 Snippets in reports are single source lines. If your code puts secrets on the same line as a cryptographic call, they will appear in the snippet: review reports before publishing them outside your organization.
@@ -22,7 +22,7 @@ Snippets in reports are single source lines. If your code puts secrets on the sa
 - Releases are built by GoReleaser in GitHub Actions from a tagged commit, with `-trimpath` and reproducible timestamps.
 - Every archive has a SHA-256 entry in `checksums.txt` and a [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations) verifiable with `gh attestation verify`.
 - Dependencies are few and pinned in `go.sum`: Cobra, YAML, `golang.org/x/crypto` and `golang.org/x/mod`, BurntSushi TOML.
-- CI runs the test suite, the benchmark gates, CodeQL, OpenSSF Scorecard, and a PQShift scan of PQShift itself.
+- CI runs the test suite, the benchmark gates, CodeQL, OpenSSF Scorecard, and a Shorbreak scan of Shorbreak itself.
 
 ## Reporting a vulnerability
 

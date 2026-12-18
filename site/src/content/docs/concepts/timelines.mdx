@@ -1,14 +1,14 @@
 ---
 title: Regulatory timelines
 navTitle: Timelines & profiles
-description: NIST IR 8547, CNSA 2.0 and the government mandates behind PQShift's deadlines and profiles.
+description: NIST IR 8547, CNSA 2.0 and the government mandates behind Shorbreak's deadlines and profiles.
 section: Concepts
 order: 3
 ---
 import Note from "../../../components/Note.astro";
 import Profiles from "../../../components/ref/Profiles.astro";
 
-PQShift turns these documents into two **profiles** that set each finding's severity and deadline. Choose one with `--profile` or `profile:` in `pqshift.yaml`.
+Shorbreak turns these documents into two **profiles** that set each finding's severity and deadline. Choose one with `--profile` or `profile:` in `shorbreak.yaml`.
 
 <Profiles />
 
@@ -22,7 +22,7 @@ PQShift turns these documents into two **profiles** that set each finding's seve
 | Quantum-vulnerable at 128-bit or more (P-256, P-384, RSA-3072+, X25519) | Allowed | **Disallowed** |
 | Below 112 bits (RSA-1024) | Already disallowed (SP 800-131A) | |
 
-Deprecated means usable only with an accepted risk; disallowed means not usable at all. PQShift prints these as the finding's `deadline`.
+Deprecated means usable only with an accepted risk; disallowed means not usable at all. Shorbreak prints these as the finding's `deadline`.
 
 ## CNSA 2.0 (`cnsa-2.0` profile)
 
@@ -40,11 +40,11 @@ The NSA's Commercial National Security Algorithm Suite 2.0 governs US National S
 | Operating systems | 2027 | 2033 |
 | New NSS acquisitions | CNSA 2.0 compliant from 1 January 2027 | |
 
-All National Security Systems are expected to be quantum-resistant by 2035. Under `cnsa-2.0`, PQShift reports ML-KEM-768, ML-DSA-65, AES-128 and SHA-256 as `PQS011 Below CNSA 2.0 parameters`.
+All National Security Systems are expected to be quantum-resistant by 2035. Under `cnsa-2.0`, Shorbreak reports ML-KEM-768, ML-DSA-65, AES-128 and SHA-256 as `PQS011 Below CNSA 2.0 parameters`.
 
 ## Inventory mandates
 
-Several policies require exactly what PQShift produces, an inventory of quantum-vulnerable cryptography:
+Several policies require exactly what Shorbreak produces, an inventory of quantum-vulnerable cryptography:
 
 - **NSM-10** (US, May 2022) directs federal agencies to inventory their cryptographic systems and plan the migration.
 - **OMB M-23-02** (US, November 2022) requires agencies to submit an annual inventory of systems using quantum-vulnerable cryptography.
@@ -53,5 +53,5 @@ Several policies require exactly what PQShift produces, an inventory of quantum-
 - The **UK NCSC** sets 2028 for discovery and planning, 2031 for high-priority migration and 2035 for completion.
 
 <Note title="Sources, not advice">
-Timelines change. PQShift's profiles encode the documents as published and are updated with each release; the knowledge base is plain YAML in <code>internal/kb/data</code>, so you can review every date the tool uses.
+Timelines change. Shorbreak's profiles encode the documents as published and are updated with each release; the knowledge base is plain YAML in <code>internal/kb/data</code>, so you can review every date the tool uses.
 </Note>

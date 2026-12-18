@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/alissonpelizaro/pqshift/internal/config"
-	"github.com/alissonpelizaro/pqshift/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/config"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
 )
 
 var sensitive = map[string]string{

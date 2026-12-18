@@ -8,11 +8,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/alissonpelizaro/pqshift/internal/config"
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/policy"
-	"github.com/alissonpelizaro/pqshift/internal/report"
-	"github.com/alissonpelizaro/pqshift/internal/scan"
+	"github.com/alissonpelizaro/shorbreak/internal/config"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/policy"
+	"github.com/alissonpelizaro/shorbreak/internal/report"
+	"github.com/alissonpelizaro/shorbreak/internal/scan"
 )
 
 type outputFlags struct {
@@ -115,7 +115,7 @@ func (o *outputFlags) emit(w io.Writer, res *scan.Result, cfgFailOn string) erro
 		return err
 	}
 	if max, any := res.MaxSeverity(); any && max >= threshold {
-		fmt.Fprintf(os.Stderr, "pqshift: findings at or above %s (fail-on)\n", failOn)
+		fmt.Fprintf(os.Stderr, "shorbreak: findings at or above %s (fail-on)\n", failOn)
 		return exitError{1}
 	}
 	return nil
@@ -133,7 +133,7 @@ type scanFlags struct {
 func (s *scanFlags) register(cmd *cobra.Command) {
 	s.out.register(cmd, 40)
 	f := cmd.Flags()
-	f.StringVarP(&s.configPath, "config", "c", "", "path to pqshift.yaml (default: search the scan root)")
+	f.StringVarP(&s.configPath, "config", "c", "", "path to shorbreak.yaml (default: search the scan root)")
 	f.StringVar(&s.baseline, "baseline", "", "baseline file: findings listed there do not fail the build")
 	f.StringSliceVarP(&s.excludes, "exclude", "e", nil, "gitignore-style globs to skip (repeatable)")
 	f.BoolVar(&s.excludeTests, "exclude-tests", false, "skip test files and fixtures")
@@ -177,10 +177,10 @@ func scanCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "scan [path]",
 		Short: "Inventory cryptography in a directory or file",
-		Example: `  pqshift scan .
-  pqshift scan ./service --format sarif -o pqshift.sarif
-  pqshift scan . --format table,cyclonedx,html --output-dir reports
-  pqshift scan . --profile cnsa-2.0 --fail-on high --baseline .pqshift/baseline.json`,
+		Example: `  shorbreak scan .
+  shorbreak scan ./service --format sarif -o shorbreak.sarif
+  shorbreak scan . --format table,cyclonedx,html --output-dir reports
+  shorbreak scan . --profile cnsa-2.0 --fail-on high --baseline .shorbreak/baseline.json`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			path := "."
@@ -207,8 +207,8 @@ func baselineCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "baseline [path]",
 		Short: "Accept current findings so CI fails only on new ones",
-		Example: `  pqshift baseline . -o .pqshift/baseline.json
-  pqshift scan . --baseline .pqshift/baseline.json --fail-on high`,
+		Example: `  shorbreak baseline . -o .shorbreak/baseline.json
+  shorbreak scan . --baseline .shorbreak/baseline.json --fail-on high`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			path := "."
@@ -228,8 +228,8 @@ func baselineCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVarP(&out, "output", "o", ".pqshift/baseline.json", "baseline file to write")
-	cmd.Flags().StringVarP(&s.configPath, "config", "c", "", "path to pqshift.yaml")
+	cmd.Flags().StringVarP(&out, "output", "o", ".shorbreak/baseline.json", "baseline file to write")
+	cmd.Flags().StringVarP(&s.configPath, "config", "c", "", "path to shorbreak.yaml")
 	cmd.Flags().StringSliceVarP(&s.excludes, "exclude", "e", nil, "globs to skip")
 	cmd.Flags().BoolVar(&s.excludeTests, "exclude-tests", false, "skip test files")
 	cmd.Flags().StringVar(&s.out.profile, "profile", "", "compliance profile")

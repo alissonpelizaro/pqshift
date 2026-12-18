@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/alissonpelizaro/pqshift/internal/kb"
-	"github.com/alissonpelizaro/pqshift/internal/model"
-	"github.com/alissonpelizaro/pqshift/internal/scan"
+	"github.com/alissonpelizaro/shorbreak/internal/kb"
+	"github.com/alissonpelizaro/shorbreak/internal/model"
+	"github.com/alissonpelizaro/shorbreak/internal/scan"
 )
 
-// CycloneDX 1.6 document types (the subset PQShift emits).
+// CycloneDX 1.6 document types (the subset Shorbreak emits).
 type cdxBOM struct {
 	Schema       string          `json:"$schema"`
 	BOMFormat    string          `json:"bomFormat"`
@@ -163,17 +163,17 @@ func CycloneDX(w io.Writer, res *scan.Result) error {
 		Metadata: cdxMetadata{
 			Timestamp: res.StartedAt.UTC().Format(time.RFC3339),
 			Tools: cdxTools{Components: []*cdxComponent{{
-				Type: "application", Name: "pqshift", Version: res.Version, Publisher: "PQShift",
-				ExternalRefs: []cdxExternalRef{{Type: "website", URL: "https://alissonpelizaro.github.io/pqshift/"},
-					{Type: "vcs", URL: "https://github.com/alissonpelizaro/pqshift"}},
+				Type: "application", Name: "shorbreak", Version: res.Version, Publisher: "Shorbreak",
+				ExternalRefs: []cdxExternalRef{{Type: "website", URL: "https://alissonpelizaro.github.io/shorbreak/"},
+					{Type: "vcs", URL: "https://github.com/alissonpelizaro/shorbreak"}},
 			}}},
 			Component: &cdxComponent{Type: "application", BOMRef: "target", Name: target},
 			Properties: []cdxProperty{
-				{"pqshift:profile", string(res.Profile)},
-				{"pqshift:readinessPercent", strconv.Itoa(res.Summary.Readiness)},
-				{"pqshift:publicKeyAssets", strconv.Itoa(res.Summary.PublicKeyAssets)},
-				{"pqshift:quantumSafeAssets", strconv.Itoa(res.Summary.QuantumSafe)},
-				{"pqshift:filesScanned", strconv.Itoa(res.Summary.FilesScanned)},
+				{"shorbreak:profile", string(res.Profile)},
+				{"shorbreak:readinessPercent", strconv.Itoa(res.Summary.Readiness)},
+				{"shorbreak:publicKeyAssets", strconv.Itoa(res.Summary.PublicKeyAssets)},
+				{"shorbreak:quantumSafeAssets", strconv.Itoa(res.Summary.QuantumSafe)},
+				{"shorbreak:filesScanned", strconv.Itoa(res.Summary.FilesScanned)},
 			},
 		},
 	}
@@ -217,22 +217,22 @@ func CycloneDX(w io.Writer, res *scan.Result) error {
 			c.Evidence.Occurrences = append(c.Evidence.Occurrences, cdxOccurrence{Location: loc, Line: f.Location.Line, AdditionalContext: f.Location.Snippet})
 		}
 		if f.Suppressed {
-			setProp(c, "pqshift:suppressedOccurrences", strconv.Itoa(suppressed[key]))
+			setProp(c, "shorbreak:suppressedOccurrences", strconv.Itoa(suppressed[key]))
 			continue
 		}
 		if s, ok := worst[key]; !ok || f.Severity > s {
 			worst[key] = f.Severity
-			setProp(c, "pqshift:severity", f.Severity.String())
-			setProp(c, "pqshift:category", f.Category)
+			setProp(c, "shorbreak:severity", f.Severity.String())
+			setProp(c, "shorbreak:category", f.Category)
 			if f.Deadline != "" {
-				setProp(c, "pqshift:deadline", f.Deadline)
+				setProp(c, "shorbreak:deadline", f.Deadline)
 			}
 			if f.Remediation != "" {
-				setProp(c, "pqshift:remediation", f.Remediation)
+				setProp(c, "shorbreak:remediation", f.Remediation)
 			}
 			if f.Risk != nil {
-				setProp(c, "pqshift:riskScore", strconv.Itoa(f.Risk.Score))
-				setProp(c, "pqshift:priority", f.Risk.Priority)
+				setProp(c, "shorbreak:riskScore", strconv.Itoa(f.Risk.Score))
+				setProp(c, "shorbreak:priority", f.Risk.Priority)
 			}
 		}
 	}
@@ -288,12 +288,12 @@ var purlTypes = map[string]string{"go": "golang", "pypi": "pypi", "npm": "npm", 
 
 func component(f *model.Finding) *cdxComponent {
 	c := &cdxComponent{Type: "cryptographic-asset", Name: f.Display(), Description: f.Title}
-	setProp(c, "pqshift:quantumStatus", string(f.Status))
-	setProp(c, "pqshift:engine", f.Engine)
-	setProp(c, "pqshift:ruleId", f.RuleID)
-	setProp(c, "pqshift:confidence", f.Confidence)
+	setProp(c, "shorbreak:quantumStatus", string(f.Status))
+	setProp(c, "shorbreak:engine", f.Engine)
+	setProp(c, "shorbreak:ruleId", f.RuleID)
+	setProp(c, "shorbreak:confidence", f.Confidence)
 	if len(f.Tags) > 0 {
-		setProp(c, "pqshift:tags", strings.Join(f.Tags, ","))
+		setProp(c, "shorbreak:tags", strings.Join(f.Tags, ","))
 	}
 	switch {
 	case f.Library != nil:
@@ -311,9 +311,9 @@ func component(f *model.Finding) *cdxComponent {
 				c.PURL += "@" + f.Library.Version
 			}
 		}
-		setProp(c, "pqshift:pqcSupport", f.Library.PQC)
+		setProp(c, "shorbreak:pqcSupport", f.Library.PQC)
 		if f.Parameter != "" {
-			setProp(c, "pqshift:classicalAlgorithms", f.Parameter)
+			setProp(c, "shorbreak:classicalAlgorithms", f.Parameter)
 		}
 		return c
 	case f.Certificate != nil:
@@ -327,8 +327,8 @@ func component(f *model.Finding) *cdxComponent {
 			NotValidBefore: f.Certificate.NotBefore, NotValidAfter: f.Certificate.NotAfter,
 			CertificateFormat: "X.509",
 		}}
-		setProp(c, "pqshift:signatureAlgorithm", f.Certificate.SignatureAlgorithm)
-		setProp(c, "pqshift:publicKeyAlgorithm", f.Certificate.PublicKeyAlgorithm)
+		setProp(c, "shorbreak:signatureAlgorithm", f.Certificate.SignatureAlgorithm)
+		setProp(c, "shorbreak:publicKeyAlgorithm", f.Certificate.PublicKeyAlgorithm)
 		return c
 	case f.AssetType == model.AssetMaterial:
 		c.BOMRef = "crypto/key/" + slug(f.Display()+"-"+f.Location.Path+"-"+strconv.Itoa(f.Location.Line))
@@ -358,13 +358,13 @@ func component(f *model.Finding) *cdxComponent {
 		if f.Protocol != nil {
 			pp.Version = f.Protocol.Version
 			if len(f.Protocol.KeyExchanges) > 0 {
-				setProp(c, "pqshift:keyExchanges", strings.Join(f.Protocol.KeyExchanges, ","))
+				setProp(c, "shorbreak:keyExchanges", strings.Join(f.Protocol.KeyExchanges, ","))
 			}
 			if len(f.Protocol.PQSupported) > 0 {
-				setProp(c, "pqshift:pqGroupsSupported", strings.Join(f.Protocol.PQSupported, ","))
+				setProp(c, "shorbreak:pqGroupsSupported", strings.Join(f.Protocol.PQSupported, ","))
 			}
 			if f.Protocol.Negotiated != "" {
-				setProp(c, "pqshift:negotiated", f.Protocol.Negotiated)
+				setProp(c, "shorbreak:negotiated", f.Protocol.Negotiated)
 			}
 		}
 		c.CryptoProperties = &cdxCryptoProps{AssetType: "protocol", ProtocolProps: pp}
@@ -403,7 +403,7 @@ func component(f *model.Finding) *cdxComponent {
 		ap.Mode = m
 	}
 	if f.Parameter != "" && !cdxModes[strings.ToLower(f.Parameter)] {
-		setProp(c, "pqshift:parameter", f.Parameter)
+		setProp(c, "shorbreak:parameter", f.Parameter)
 	}
 	c.CryptoProperties = &cdxCryptoProps{AssetType: "algorithm", AlgorithmProperties: ap, OID: f.OID}
 	return c
