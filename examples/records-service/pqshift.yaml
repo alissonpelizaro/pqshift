@@ -1,0 +1,20 @@
+version: 1
+profile: nist-ir-8547
+fail-on: high
+context:
+  years-to-crqc: 10
+  migration-years: 5
+  default:
+    retention-years: 3
+    exposure: internal
+  assets:
+    - name: records-api
+      paths: ["api/**", "deploy/nginx.conf"]
+      data: [pii, phi]
+      retention-years: 30
+      exposure: internet
+    - name: batch-worker
+      paths: ["worker/**"]
+      data: [pii]
+      retention-years: 7
+      exposure: internal
