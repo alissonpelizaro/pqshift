@@ -1,0 +1,23 @@
+name: Feature or coverage request
+description: A new language, file format, protocol, fix target or output.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What part of your cryptographic inventory can PQShift not see or act on today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should PQShift do? Link standards, library release notes or examples where relevant.
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample input
+      description: A small file or configuration the feature should handle.
+      render: text

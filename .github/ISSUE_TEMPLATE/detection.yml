@@ -1,0 +1,50 @@
+name: Detection miss or false alarm
+description: PQShift missed quantum-vulnerable cryptography, or flagged something it should not.
+title: "detection: "
+labels: ["detection"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What happened
+      options:
+        - Missed (false negative)
+        - Flagged wrongly (false positive)
+        - Wrong algorithm, key size, curve or severity
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Engine
+      options: [Source code, Dependencies, Certificates and keys, Configuration, Live endpoint probe]
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Minimal snippet
+      description: The smallest code, manifest or configuration that reproduces it. Redact secrets and hostnames.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      placeholder: "e.g. ECDH P-256 key agreement on line 3, HIGH"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: pqshift version
+      placeholder: output of `pqshift version`
+    validations:
+      required: true
+  - type: checkboxes
+    id: corpus
+    attributes:
+      label: Benchmark
+      options:
+        - label: I am happy for this snippet to be added to the public benchmark corpus.
