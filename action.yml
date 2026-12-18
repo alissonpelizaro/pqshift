@@ -1,0 +1,108 @@
+name: PQShift quantum-readiness scan
+description: Inventory quantum-vulnerable cryptography (CBOM), fail on new risk and upload findings to code scanning.
+author: PQShift contributors
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  path:
+    description: Directory or file to scan.
+    default: "."
+  fail-on:
+    description: "Fail when a finding at or above this severity exists: low, medium, high, critical or none."
+    default: high
+  profile:
+    description: "Compliance profile: nist-ir-8547 or cnsa-2.0."
+    default: nist-ir-8547
+  baseline:
+    description: Baseline file; findings listed there never fail the build.
+    default: ""
+  config:
+    description: Path to pqshift.yaml (default: searched in the scan root).
+    default: ""
+  upload-sarif:
+    description: Upload SARIF to GitHub code scanning (needs `security-events: write`).
+    default: "true"
+  upload-cbom:
+    description: Upload the CycloneDX 1.6 CBOM and HTML report as a workflow artifact.
+    default: "true"
+  args:
+    description: Extra arguments passed to `pqshift scan`.
+    default: ""
+
+outputs:
+  readiness:
+    description: Percentage of public-key assets that are quantum-safe.
+    value: ${{ steps.scan.outputs.readiness }}
+  findings:
+    description: Number of findings at or above the minimum severity.
+    value: ${{ steps.scan.outputs.findings }}
+  cbom:
+    description: Path to the CycloneDX CBOM.
+    value: ${{ steps.scan.outputs.cbom }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache-dependency-path: ${{ github.action_path }}/go.sum
+
+    - name: Build pqshift
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        go build -trimpath -ldflags "-s -w -X github.com/alissonpelizaro/pqshift/internal/version.Version=${GITHUB_ACTION_REF:-action}" \
+          -o "$RUNNER_TEMP/pqshift" ./cmd/pqshift
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_PROFILE: ${{ inputs.profile }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_ARGS: ${{ inputs.args }}
+      run: |
+        out="$RUNNER_TEMP/pqshift-reports"
+        args=(scan "$INPUT_PATH" --format table,json,cyclonedx,sarif,markdown,html --output-dir "$out" \
+              --profile "$INPUT_PROFILE" --fail-on "$INPUT_FAIL_ON" --limit 25)
+        [ -n "$INPUT_BASELINE" ] && args+=(--baseline "$INPUT_BASELINE")
+        [ -n "$INPUT_CONFIG" ] && args+=(--config "$INPUT_CONFIG")
+        # shellcheck disable=SC2206
+        [ -n "$INPUT_ARGS" ] && args+=($INPUT_ARGS)
+        set +e
+        "$RUNNER_TEMP/pqshift" "${args[@]}"
+        code=$?
+        set -e
+        if [ "$code" -ge 2 ]; then exit "$code"; fi
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        echo "cbom=$out/pqshift.cdx.json" >> "$GITHUB_OUTPUT"
+        echo "sarif=$out/pqshift.sarif" >> "$GITHUB_OUTPUT"
+        echo "readiness=$(jq -r '.summary.readinessPercent // 0' "$out/pqshift.json")" >> "$GITHUB_OUTPUT"
+        echo "findings=$(jq -r '.summary.findings // 0' "$out/pqshift.json")" >> "$GITHUB_OUTPUT"
+        cat "$out/pqshift.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload SARIF
+      if: ${{ inputs.upload-sarif == 'true' && !cancelled() }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif }}
+        category: pqshift
+
+    - name: Upload CBOM
+      if: ${{ inputs.upload-cbom == 'true' && !cancelled() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: pqshift-cbom
+        path: |
+          ${{ runner.temp }}/pqshift-reports/pqshift.cdx.json
+          ${{ runner.temp }}/pqshift-reports/pqshift-report.html
+
+    - name: Enforce fail-on
+      shell: bash
+      run: exit ${{ steps.scan.outputs.exit-code }}
