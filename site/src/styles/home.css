@@ -2,7 +2,7 @@
 section.on-blue { background: var(--blue); background-image: var(--grid-blue); color: var(--on-blue); }
 .on-blue h1 em, .on-blue h2 em { -webkit-text-stroke-color: #fff; color: rgb(255 255 255 / 0.1); }
 .on-blue .label { color: var(--on-blue-2); }
-.on-blue a:hover { color: #fff; }
+.on-blue a:not(.btn):hover { color: #fff; }
 
 /* ---------------------------------------------------------------- hero: sheet 01 */
 .hero { position: relative; overflow: hidden; border-bottom: 1.5px solid var(--ink); }
