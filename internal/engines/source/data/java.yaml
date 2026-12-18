@@ -1,0 +1,110 @@
+# JVM detection rules: JCA/JCE, Bouncy Castle, JJWT, Nimbus and Auth0 JWT.
+rules:
+  - id: java.jca.get-instance
+    languages: [java, kotlin, scala]
+    pattern: '\b(Cipher|Signature|KeyPairGenerator|KeyAgreement|KeyFactory|KeyGenerator|MessageDigest|Mac|KEM|SecretKeyFactory)\.getInstance\s*\(\s*"([^"]+)"'
+    algorithmGroup: 2
+    functionGroup: 1
+    functionMap:
+      Cipher: encrypt
+      Signature: sign
+      KeyPairGenerator: keygen
+      KeyAgreement: key-agree
+      KeyFactory: key
+      KeyGenerator: keygen
+      MessageDigest: digest
+      Mac: tag
+      KEM: encapsulate
+      SecretKeyFactory: derive
+    keySizeNear: '\.initialize\s*\(\s*(\d+)'
+    curveNear: '(?:ECGenParameterSpec|NamedParameterSpec)\s*\(\s*"([\w-]+)"'
+    window: 6
+    description: JCA/JCE algorithm requested by name.
+  - id: java.jca.named-parameter-spec
+    languages: [java, kotlin, scala]
+    pattern: '\bNamedParameterSpec\.(X25519|X448|ED25519|ED448|ML_KEM_512|ML_KEM_768|ML_KEM_1024|ML_DSA_44|ML_DSA_65|ML_DSA_87)\b'
+    algorithmGroup: 1
+    confidence: medium
+    description: JCA named parameter set.
+  - id: java.bouncycastle.lightweight
+    languages: [java, kotlin, scala]
+    imports: [org.bouncycastle]
+    pattern: '\bnew\s+(RSAKeyPairGenerator|ECKeyPairGenerator|DSAKeyPairGenerator|DHKeyPairGenerator|X25519KeyPairGenerator|Ed25519KeyPairGenerator|RSAEngine|OAEPEncoding|ECDSASigner|DSASigner|ECDHBasicAgreement|X25519Agreement|Ed25519Signer|MLKEMKeyPairGenerator|MLDSAKeyPairGenerator|SLHDSAKeyPairGenerator|KyberKeyPairGenerator|DilithiumKeyPairGenerator)\s*\('
+    algorithmGroup: 1
+    algorithmMap:
+      RSAKeyPairGenerator: RSA
+      ECKeyPairGenerator: EC
+      DSAKeyPairGenerator: DSA
+      DHKeyPairGenerator: DH
+      X25519KeyPairGenerator: X25519
+      Ed25519KeyPairGenerator: Ed25519
+      RSAEngine: RSA
+      OAEPEncoding: RSA
+      ECDSASigner: ECDSA
+      DSASigner: DSA
+      ECDHBasicAgreement: ECDH
+      X25519Agreement: X25519
+      Ed25519Signer: Ed25519
+      MLKEMKeyPairGenerator: ML-KEM
+      MLDSAKeyPairGenerator: ML-DSA
+      SLHDSAKeyPairGenerator: SLH-DSA
+      KyberKeyPairGenerator: ML-KEM
+      DilithiumKeyPairGenerator: ML-DSA
+    functionGroup: 1
+    functionMap:
+      RSAKeyPairGenerator: keygen
+      ECKeyPairGenerator: keygen
+      DSAKeyPairGenerator: keygen
+      DHKeyPairGenerator: keygen
+      X25519KeyPairGenerator: keygen
+      Ed25519KeyPairGenerator: keygen
+      RSAEngine: encrypt
+      OAEPEncoding: encrypt
+      ECDSASigner: sign
+      DSASigner: sign
+      ECDHBasicAgreement: key-agree
+      X25519Agreement: key-agree
+      Ed25519Signer: sign
+      MLKEMKeyPairGenerator: keygen
+      MLDSAKeyPairGenerator: keygen
+      SLHDSAKeyPairGenerator: keygen
+      KyberKeyPairGenerator: keygen
+      DilithiumKeyPairGenerator: keygen
+    keySizeNear: 'KeyGenerationParameters\s*\([^,]+,\s*[^,]*?(\d{4})'
+    description: Bouncy Castle lightweight API.
+  - id: java.jjwt.algorithm
+    languages: [java, kotlin, scala]
+    imports: [io.jsonwebtoken]
+    pattern: '\b(?:SignatureAlgorithm|Jwts\.SIG)\.((?:RS|PS|ES)(?:256|384|512)|EdDSA)\b'
+    algorithmGroup: 1
+    function: sign
+    description: JWT signature algorithm with JJWT.
+  - id: java.nimbus.jws
+    languages: [java, kotlin, scala]
+    imports: [com.nimbusds]
+    pattern: '\bJWSAlgorithm\.((?:RS|PS|ES)(?:256|384|512)K?|EdDSA|Ed25519)\b'
+    algorithmGroup: 1
+    function: sign
+    description: JWS algorithm with Nimbus JOSE+JWT.
+  - id: java.nimbus.jwe
+    languages: [java, kotlin, scala]
+    imports: [com.nimbusds]
+    pattern: '\bJWEAlgorithm\.(RSA_OAEP\w*|RSA1_5|ECDH_ES\w*)\b'
+    algorithmGroup: 1
+    algorithmMap: {RSA_OAEP: RSA-OAEP, RSA_OAEP_256: RSA-OAEP, RSA_OAEP_384: RSA-OAEP, RSA_OAEP_512: RSA-OAEP, RSA1_5: RSA1_5, ECDH_ES: ECDH, ECDH_ES_A128KW: ECDH, ECDH_ES_A192KW: ECDH, ECDH_ES_A256KW: ECDH}
+    function: encrypt
+    description: JWE key management with Nimbus JOSE+JWT.
+  - id: java.auth0.algorithm
+    languages: [java, kotlin, scala]
+    imports: [com.auth0]
+    pattern: '\bAlgorithm\.(RSA|ECDSA)(256|384|512)\s*\('
+    algorithmGroup: 1
+    function: sign
+    description: JWT signature algorithm with Auth0 java-jwt.
+  - id: java.ssl.named-groups
+    languages: [java, kotlin, scala]
+    pattern: '"jdk\.tls\.namedGroups"\s*,\s*"([^"]+)"'
+    listGroup: 1
+    listSeparator: ','
+    function: key-agree
+    description: TLS named groups configured through a system property.

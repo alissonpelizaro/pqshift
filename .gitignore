@@ -1,0 +1,23 @@
+# Build output
+/dist/
+/pqshift
+*.test
+*.out
+coverage.*
+
+# Reports written by local scans
+/reports/
+*.cdx.json
+*.sarif
+pqshift-report.*
+
+# Site
+/site/node_modules/
+/site/dist/
+/site/.astro/
+/site/public/pagefind/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/

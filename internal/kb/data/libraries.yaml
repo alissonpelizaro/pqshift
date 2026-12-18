@@ -1,0 +1,318 @@
+# PQShift library and runtime catalog.
+#
+# Maps cryptographic dependencies to the classical algorithms they expose and
+# to their post-quantum (PQC) capability.
+#
+# pqc:
+#   yes      provides standardized post-quantum algorithms
+#   partial  PQC available only in some versions, backends or APIs
+#   no       classical algorithms only
+#   unknown  not verified yet: contributions welcome
+#
+# confidence: high (verified against release notes or source), medium (secondary source).
+libraries:
+  # ------------------------------------------------------------------ Go
+  - ecosystem: go
+    name: golang.org/x/crypto
+    classical: [X25519, Ed25519, ECDSA, RSA]
+    pqc: partial
+    confidence: high
+    note: SSH, NaCl and curve25519 packages are classical. The standard library ships crypto/mlkem (Go 1.24+) and crypto/mldsa (Go 1.27+).
+  - ecosystem: go
+    name: github.com/cloudflare/circl
+    pqc: yes
+    confidence: high
+    note: Provides ML-KEM, ML-DSA and hybrid KEMs.
+  - ecosystem: go
+    name: github.com/open-quantum-safe/liboqs-go
+    pqc: yes
+    confidence: high
+    note: Go bindings for liboqs (Open Quantum Safe).
+  - ecosystem: go
+    name: github.com/golang-jwt/jwt
+    classical: [RSA, ECDSA, EdDSA]
+    pqc: no
+    confidence: high
+    note: JOSE signatures (RS*, PS*, ES*, EdDSA) are classical; ML-DSA for JOSE is still an IETF draft.
+  - ecosystem: go
+    name: github.com/go-jose/go-jose
+    classical: [RSA, ECDSA, ECDH, EdDSA]
+    pqc: no
+    confidence: high
+    note: JOSE key management and signatures are classical.
+  - ecosystem: go
+    name: github.com/lestrrat-go/jwx
+    classical: [RSA, ECDSA, ECDH, EdDSA]
+    pqc: no
+    confidence: medium
+    note: JOSE algorithms are classical.
+
+  # -------------------------------------------------------------- Python
+  - ecosystem: pypi
+    name: cryptography
+    classical: [RSA, ECDSA, ECDH, Ed25519, X25519, DH, DSA]
+    pqc: partial
+    pqcSince: "49.0.0"
+    confidence: high
+    note: ML-KEM and ML-DSA APIs since 47.0.0 with AWS-LC/BoringSSL backends; with OpenSSL 3.5+ since 49.0.0.
+    source: https://cryptography.io/en/latest/changelog/
+  - ecosystem: pypi
+    name: pycryptodome
+    classical: [RSA, ECDSA, DSA, ECDH]
+    pqc: no
+    confidence: high
+    note: Classical public-key algorithms only.
+  - ecosystem: pypi
+    name: pycryptodomex
+    classical: [RSA, ECDSA, DSA, ECDH]
+    pqc: no
+    confidence: high
+    note: Same code base as pycryptodome.
+  - ecosystem: pypi
+    name: pyopenssl
+    classical: [RSA, ECDSA, ECDH]
+    pqc: partial
+    confidence: medium
+    note: Thin wrapper; PQC depends on the cryptography release and the linked OpenSSL.
+  - ecosystem: pypi
+    name: paramiko
+    classical: [RSA, ECDSA, Ed25519, ECDH, X25519, DH]
+    pqc: unknown
+    confidence: medium
+    note: SSH key exchange and host keys are classical in the versions reviewed.
+  - ecosystem: pypi
+    name: pyjwt
+    classical: [RSA, ECDSA, EdDSA]
+    pqc: no
+    confidence: high
+    note: JOSE signatures are classical.
+  - ecosystem: pypi
+    name: python-jose
+    classical: [RSA, ECDSA]
+    pqc: no
+    confidence: high
+  - ecosystem: pypi
+    name: authlib
+    classical: [RSA, ECDSA, ECDH, EdDSA]
+    pqc: no
+    confidence: medium
+  - ecosystem: pypi
+    name: jwcrypto
+    classical: [RSA, ECDSA, ECDH, EdDSA]
+    pqc: no
+    confidence: medium
+  - ecosystem: pypi
+    name: rsa
+    classical: [RSA]
+    pqc: no
+    confidence: high
+    note: Pure-Python RSA.
+  - ecosystem: pypi
+    name: ecdsa
+    classical: [ECDSA, ECDH]
+    pqc: no
+    confidence: high
+  - ecosystem: pypi
+    name: pynacl
+    classical: [X25519, Ed25519]
+    pqc: no
+    confidence: high
+  - ecosystem: pypi
+    name: liboqs-python
+    pqc: yes
+    confidence: high
+    note: Python bindings for liboqs (import name oqs).
+  - ecosystem: pypi
+    name: pqcrypto
+    pqc: yes
+    confidence: medium
+
+  # ---------------------------------------------------------------- Java
+  - ecosystem: maven
+    name: org.bouncycastle:bcprov-jdk18on
+    classical: [RSA, ECDSA, ECDH, EdDSA, DH, DSA]
+    pqc: partial
+    pqcSince: "1.79"
+    confidence: high
+    note: ML-KEM, ML-DSA and SLH-DSA added to the provider and lightweight API in 1.79.
+    source: https://bouncycastle.org/resources/latest-nist-pqc-standards-and-more-bouncy-castle-java-1-79/
+  - ecosystem: maven
+    name: org.bouncycastle:bcprov-jdk15on
+    classical: [RSA, ECDSA, ECDH, EdDSA, DH, DSA]
+    pqc: no
+    confidence: high
+    note: Discontinued artifact (last release 1.70). Move to bcprov-jdk18on 1.79+ for ML-KEM/ML-DSA.
+  - ecosystem: maven
+    name: org.bouncycastle:bcpkix-jdk18on
+    classical: [RSA, ECDSA]
+    pqc: partial
+    pqcSince: "1.79"
+    confidence: medium
+  - ecosystem: maven
+    name: io.jsonwebtoken:jjwt-api
+    classical: [RSA, ECDSA, EdDSA]
+    pqc: no
+    confidence: high
+  - ecosystem: maven
+    name: io.jsonwebtoken:jjwt
+    classical: [RSA, ECDSA]
+    pqc: no
+    confidence: high
+  - ecosystem: maven
+    name: com.nimbusds:nimbus-jose-jwt
+    classical: [RSA, ECDSA, ECDH, EdDSA]
+    pqc: unknown
+    confidence: medium
+  - ecosystem: maven
+    name: com.auth0:java-jwt
+    classical: [RSA, ECDSA]
+    pqc: no
+    confidence: high
+
+  # ---------------------------------------------------------- JavaScript
+  - ecosystem: npm
+    name: node-forge
+    classical: [RSA, Ed25519]
+    pqc: no
+    confidence: high
+  - ecosystem: npm
+    name: jsonwebtoken
+    classical: [RSA, ECDSA]
+    pqc: no
+    confidence: high
+  - ecosystem: npm
+    name: jose
+    classical: [RSA, ECDSA, ECDH, EdDSA]
+    pqc: unknown
+    confidence: medium
+  - ecosystem: npm
+    name: elliptic
+    classical: [ECDSA, ECDH, EdDSA]
+    pqc: no
+    confidence: high
+  - ecosystem: npm
+    name: "@noble/curves"
+    classical: [ECDSA, ECDH, EdDSA, X25519]
+    pqc: no
+    confidence: high
+  - ecosystem: npm
+    name: "@noble/post-quantum"
+    pqc: yes
+    confidence: high
+    note: Pure-JS ML-KEM, ML-DSA and SLH-DSA.
+  - ecosystem: npm
+    name: tweetnacl
+    classical: [X25519, Ed25519]
+    pqc: no
+    confidence: high
+
+  # ---------------------------------------------------------------- Rust
+  - ecosystem: cargo
+    name: rsa
+    classical: [RSA]
+    pqc: no
+    confidence: high
+  - ecosystem: cargo
+    name: p256
+    classical: [ECDSA, ECDH]
+    pqc: no
+    confidence: high
+  - ecosystem: cargo
+    name: p384
+    classical: [ECDSA, ECDH]
+    pqc: no
+    confidence: high
+  - ecosystem: cargo
+    name: ed25519-dalek
+    classical: [Ed25519]
+    pqc: no
+    confidence: high
+  - ecosystem: cargo
+    name: x25519-dalek
+    classical: [X25519]
+    pqc: no
+    confidence: high
+  - ecosystem: cargo
+    name: ml-kem
+    pqc: yes
+    confidence: high
+    note: RustCrypto ML-KEM (FIPS 203).
+  - ecosystem: cargo
+    name: ml-dsa
+    pqc: yes
+    confidence: high
+    note: RustCrypto ML-DSA (FIPS 204).
+  - ecosystem: cargo
+    name: oqs
+    pqc: yes
+    confidence: high
+  - ecosystem: cargo
+    name: aws-lc-rs
+    classical: [RSA, ECDSA, ECDH, Ed25519, X25519]
+    pqc: partial
+    confidence: medium
+    note: Exposes ML-KEM.
+  - ecosystem: cargo
+    name: rustls
+    classical: [ECDH, X25519]
+    pqc: partial
+    confidence: medium
+    note: Supports the X25519MLKEM768 hybrid with the aws-lc-rs provider; check your version and provider.
+
+  # ---------------------------------------------------------------- C/C++
+  - ecosystem: native
+    name: openssl
+    classical: [RSA, ECDSA, ECDH, EdDSA, X25519, DH, DSA]
+    pqc: partial
+    pqcSince: "3.5.0"
+    confidence: high
+    note: OpenSSL 3.5 adds ML-KEM, ML-DSA and SLH-DSA and offers X25519MLKEM768 in the default TLS groups.
+  - ecosystem: native
+    name: liboqs
+    pqc: yes
+    confidence: high
+    note: Open Quantum Safe reference library.
+  - ecosystem: native
+    name: libsodium
+    classical: [X25519, Ed25519]
+    pqc: no
+    confidence: high
+  - ecosystem: native
+    name: mbedtls
+    classical: [RSA, ECDSA, ECDH]
+    pqc: unknown
+    confidence: medium
+  - ecosystem: native
+    name: wolfssl
+    classical: [RSA, ECDSA, ECDH]
+    pqc: partial
+    confidence: medium
+    note: Recent releases add ML-KEM and ML-DSA; verify your build options.
+
+# Runtimes and tools whose version decides default key exchange.
+runtimes:
+  - name: go
+    pqc: partial
+    pqcSince: "1.24"
+    confidence: high
+    note: Go 1.24 adds crypto/mlkem and enables X25519MLKEM768 by default in crypto/tls; Go 1.26 adds SecP256r1MLKEM768 and SecP384r1MLKEM1024; Go 1.27 adds crypto/mldsa and ML-DSA certificates.
+  - name: openssh
+    pqc: partial
+    pqcSince: "9.0"
+    confidence: high
+    note: sntrup761x25519-sha512 default since 9.0; mlkem768x25519-sha256 since 9.9 and default since 10.0.
+  - name: openssl
+    pqc: partial
+    pqcSince: "3.5.0"
+    confidence: high
+    note: X25519MLKEM768 offered by default for TLS 1.3 from 3.5.0.
+  - name: jdk
+    pqc: partial
+    pqcSince: "24"
+    confidence: high
+    note: JDK 24 adds ML-KEM (JEP 496) and ML-DSA (JEP 497).
+  - name: node
+    pqc: partial
+    pqcSince: "24.7.0"
+    confidence: medium
+    note: ML-KEM and ML-DSA in Web Crypto when built with OpenSSL 3.5.

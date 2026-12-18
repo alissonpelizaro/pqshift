@@ -1,0 +1,99 @@
+# JavaScript/TypeScript detection rules: node:crypto, Web Crypto, node-forge,
+# elliptic, tweetnacl and the noble libraries.
+rules:
+  - id: js.node.generate-key-pair
+    languages: [javascript, typescript]
+    pattern: '\bgenerateKeyPair(?:Sync)?\s*\(\s*["''`](rsa-pss|rsa|dsa|ec|ed25519|ed448|x25519|x448|dh|ml-kem-\d+|ml-dsa-\d+|slh-dsa[\w-]*)["''`]'
+    algorithmGroup: 1
+    function: keygen
+    keySizeNear: 'modulusLength\s*:\s*(\d+)'
+    curveNear: 'namedCurve\s*:\s*["''`]([\w-]+)'
+    window: 6
+    description: Key pair generated with node:crypto.
+  - id: js.node.ecdh
+    languages: [javascript, typescript]
+    pattern: '\bcreateECDH\s*\(\s*["''`]([\w-]+)'
+    algorithm: ECDH
+    function: key-agree
+    curveGroup: 1
+    description: ECDH key agreement with node:crypto.
+  - id: js.node.dh
+    languages: [javascript, typescript]
+    pattern: '\b(?:createDiffieHellman|getDiffieHellman|createDiffieHellmanGroup)\s*\(\s*["''`]?(modp\d+|\d+)?'
+    algorithm: DH
+    function: key-agree
+    keySizeGroup: 0
+    description: Finite-field Diffie-Hellman with node:crypto.
+  - id: js.node.sign
+    languages: [javascript, typescript]
+    pattern: '\b(?:createSign|createVerify)\s*\(\s*["''`]((?:RSA|ECDSA|DSA)[\w-]*)["''`]'
+    algorithmGroup: 1
+    function: sign
+    description: Signature with node:crypto.
+  - id: js.node.public-encrypt
+    languages: [javascript, typescript]
+    pattern: '\b(?:crypto\.)?(?:publicEncrypt|privateDecrypt)\s*\('
+    algorithm: RSA
+    function: encrypt
+    confidence: medium
+    description: RSA encryption with node:crypto.
+  - id: js.node.weak-hash
+    languages: [javascript, typescript]
+    pattern: '\bcreateHash\s*\(\s*["''`](md5|sha1|md4)["''`]'
+    algorithmGroup: 1
+    function: digest
+    confidence: medium
+    description: Weak hash function with node:crypto.
+  - id: js.node.weak-cipher
+    languages: [javascript, typescript]
+    pattern: '\bcreate(?:Cipheriv|Decipheriv)\s*\(\s*["''`]((?:des|rc4|bf|rc2)[\w-]*)["''`]'
+    algorithmGroup: 1
+    function: encrypt
+    description: Legacy cipher with node:crypto.
+  - id: js.webcrypto.algorithm
+    languages: [javascript, typescript]
+    pattern: '\bsubtle\.(?:generateKey|importKey|deriveKey|deriveBits|encrypt|sign)\s*\([\s\S]{0,240}?name\s*:\s*["''`](RSA-OAEP|RSA-PSS|RSASSA-PKCS1-v1_5|ECDSA|ECDH|Ed25519|X25519|ML-KEM-\d+|ML-DSA-\d+)["''`]'
+    algorithmGroup: 1
+    keySizeNear: 'modulusLength\s*:\s*(\d+)'
+    curveNear: 'namedCurve\s*:\s*["''`]([\w-]+)'
+    window: 8
+    description: Web Crypto algorithm.
+  - id: js.forge.rsa
+    languages: [javascript, typescript]
+    imports: [forge]
+    pattern: '\bpki\.rsa\.generateKeyPair\s*\(\s*(?:\{\s*bits\s*:\s*)?(\d+)?'
+    algorithm: RSA
+    function: keygen
+    keySizeGroup: 1
+    description: RSA key pair with node-forge.
+  - id: js.elliptic.curve
+    languages: [javascript, typescript]
+    imports: [elliptic]
+    pattern: '\bnew\s+(?:EC|elliptic\.ec|ec)\s*\(\s*["''`]([\w-]+)["''`]'
+    algorithm: EC
+    curveGroup: 1
+    description: Elliptic curve with the elliptic package.
+  - id: js.tweetnacl
+    languages: [javascript, typescript]
+    imports: [tweetnacl, nacl]
+    pattern: '\bnacl\.(box|sign)\.keyPair\s*\('
+    algorithmGroup: 1
+    algorithmMap: {box: X25519, sign: Ed25519}
+    function: keygen
+    description: Classical key pair with tweetnacl.
+  - id: js.noble.curves
+    languages: [javascript, typescript]
+    imports: ['@noble/curves']
+    pattern: '\b(secp256k1|p256|p384|p521|ed25519|x25519)\.(getSharedSecret|sign|keygen|utils\.randomPrivateKey)\s*\('
+    algorithmGroup: 1
+    algorithmMap: {secp256k1: EC, p256: EC, p384: EC, p521: EC, ed25519: Ed25519, x25519: X25519}
+    functionGroup: 2
+    functionMap: {getSharedSecret: key-agree, sign: sign, keygen: keygen, utils.randomPrivateKey: keygen}
+    curveGroup: 1
+    description: Classical curve with @noble/curves.
+  - id: js.noble.post-quantum
+    languages: [javascript, typescript]
+    imports: ['@noble/post-quantum']
+    pattern: '\b(ml_kem(?:512|768|1024)|ml_dsa(?:44|65|87)|slh_dsa\w*)\.(?:keygen|encapsulate|sign)\s*\('
+    algorithmGroup: 1
+    description: Post-quantum algorithm with @noble/post-quantum.

@@ -1,0 +1,17 @@
+# PQShift scans itself in CI. The benchmark corpus and test fixtures contain
+# deliberately vulnerable cryptography, so they are excluded here.
+version: 1
+profile: nist-ir-8547
+fail-on: high
+exclude:
+  - "bench/testdata/**"
+  - "**/testdata/**"
+  - "**/*_test.go"
+  - "site/**"
+  - "examples/**"
+context:
+  years-to-crqc: 10
+  migration-years: 5
+  default:
+    retention-years: 0
+    exposure: offline

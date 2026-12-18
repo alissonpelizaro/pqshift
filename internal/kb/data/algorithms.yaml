@@ -1,0 +1,432 @@
+# PQShift algorithm catalog.
+#
+# Each entry maps the many spellings of an algorithm (API strings, OpenSSL
+# names, SSH/TLS identifiers, JOSE names, cloud KMS key specs) to one
+# canonical name. Patterns are case-insensitive Go regular expressions and are
+# evaluated top to bottom: keep hybrids and post-quantum entries above the
+# classical algorithms they contain.
+#
+# status:
+#   quantum-safe        standardized post-quantum, or symmetric with enough margin
+#   hybrid              classical + post-quantum combination
+#   vulnerable          broken by Shor's algorithm on a CRQC
+#   weakened            reduced margin under Grover's algorithm
+#   classically-broken  already insecure today
+algorithms:
+  # ---------------------------------------------------------------- hybrids
+  - name: X25519MLKEM768
+    family: ML-KEM
+    primitive: kem
+    status: hybrid
+    quantumLevel: 3
+    patterns: ['x25519[-_]?mlkem[-_]?768', 'mlkem768[-_]?x25519', 'x25519[-_]?kyber768']
+    description: Hybrid TLS 1.3 key exchange combining X25519 with ML-KEM-768 (IANA group 0x11EC).
+    replacement: Already post-quantum. Keep the classical fallback until all clients support it.
+  - name: SecP256r1MLKEM768
+    family: ML-KEM
+    primitive: kem
+    status: hybrid
+    quantumLevel: 3
+    patterns: ['secp256r1[-_]?mlkem[-_]?768', 'mlkem768[-_]?p256', 'p256[-_]?mlkem768']
+    description: Hybrid key exchange combining NIST P-256 ECDH with ML-KEM-768 (IANA group 0x11EB).
+    replacement: Already post-quantum.
+  - name: SecP384r1MLKEM1024
+    family: ML-KEM
+    primitive: kem
+    status: hybrid
+    quantumLevel: 5
+    patterns: ['secp384r1[-_]?mlkem[-_]?1024', 'mlkem1024[-_]?p384', 'p384[-_]?mlkem1024']
+    description: Hybrid key exchange combining NIST P-384 ECDH with ML-KEM-1024 (IANA group 0x11ED).
+    replacement: Already post-quantum and uses CNSA 2.0 parameter sizes.
+  - name: sntrup761x25519
+    family: NTRU Prime
+    primitive: kem
+    status: hybrid
+    quantumLevel: 3
+    patterns: ['sntrup761']
+    description: OpenSSH hybrid key exchange (Streamlined NTRU Prime + X25519), default since OpenSSH 9.0.
+    replacement: Prefer mlkem768x25519-sha256 (NIST-standardized ML-KEM) where OpenSSH 9.9+ is available.
+  - name: X25519Kyber768Draft00
+    family: Kyber
+    primitive: kem
+    status: hybrid
+    quantumLevel: 3
+    patterns: ['kyber768draft00', 'x25519[-_]?kyber']
+    description: Pre-standard hybrid (Kyber draft). Superseded by X25519MLKEM768.
+    replacement: Move to X25519MLKEM768; draft Kyber code points are being retired.
+
+  # ---------------------------------------------------- post-quantum (NIST)
+  - name: ML-KEM-512
+    family: ML-KEM
+    primitive: kem
+    status: quantum-safe
+    quantumLevel: 1
+    oid: 2.16.840.1.101.3.4.4.1
+    patterns: ['ml[-_]?kem[-_]?512', 'kyber[-_]?512']
+    description: Module-lattice key encapsulation, FIPS 203, category 1.
+    replacement: Quantum-safe. CNSA 2.0 requires ML-KEM-1024.
+  - name: ML-KEM-768
+    family: ML-KEM
+    primitive: kem
+    status: quantum-safe
+    quantumLevel: 3
+    oid: 2.16.840.1.101.3.4.4.2
+    patterns: ['ml[-_]?kem[-_]?768', 'kyber[-_]?768', 'mlkem768']
+    description: Module-lattice key encapsulation, FIPS 203, category 3. NIST's recommended default.
+    replacement: Quantum-safe. CNSA 2.0 requires ML-KEM-1024.
+  - name: ML-KEM-1024
+    family: ML-KEM
+    primitive: kem
+    status: quantum-safe
+    quantumLevel: 5
+    oid: 2.16.840.1.101.3.4.4.3
+    patterns: ['ml[-_]?kem[-_]?1024', 'kyber[-_]?1024', 'mlkem1024']
+    description: Module-lattice key encapsulation, FIPS 203, category 5. Required by CNSA 2.0.
+    replacement: Quantum-safe.
+  - name: ML-KEM
+    family: ML-KEM
+    primitive: kem
+    status: quantum-safe
+    quantumLevel: 3
+    patterns: ['^ml[-_]?kem$', '^kyber$', 'mlkem']
+    description: Module-lattice key encapsulation (FIPS 203), parameter set not determined.
+    replacement: Quantum-safe.
+  - name: ML-DSA-44
+    family: ML-DSA
+    primitive: signature
+    status: quantum-safe
+    quantumLevel: 2
+    oid: 2.16.840.1.101.3.4.3.17
+    patterns: ['ml[-_]?dsa[-_]?44', 'dilithium[-_]?2']
+    description: Module-lattice digital signature, FIPS 204, category 2.
+    replacement: Quantum-safe. CNSA 2.0 requires ML-DSA-87.
+  - name: ML-DSA-65
+    family: ML-DSA
+    primitive: signature
+    status: quantum-safe
+    quantumLevel: 3
+    oid: 2.16.840.1.101.3.4.3.18
+    patterns: ['ml[-_]?dsa[-_]?65', 'dilithium[-_]?3']
+    description: Module-lattice digital signature, FIPS 204, category 3.
+    replacement: Quantum-safe. CNSA 2.0 requires ML-DSA-87.
+  - name: ML-DSA-87
+    family: ML-DSA
+    primitive: signature
+    status: quantum-safe
+    quantumLevel: 5
+    oid: 2.16.840.1.101.3.4.3.19
+    patterns: ['ml[-_]?dsa[-_]?87', 'dilithium[-_]?5']
+    description: Module-lattice digital signature, FIPS 204, category 5. Required by CNSA 2.0.
+    replacement: Quantum-safe.
+  - name: ML-DSA
+    family: ML-DSA
+    primitive: signature
+    status: quantum-safe
+    quantumLevel: 3
+    patterns: ['^ml[-_]?dsa$', '^dilithium$', 'mldsa']
+    description: Module-lattice digital signature (FIPS 204), parameter set not determined.
+    replacement: Quantum-safe.
+  - name: SLH-DSA
+    family: SLH-DSA
+    primitive: signature
+    status: quantum-safe
+    quantumLevel: 1
+    patterns: ['slh[-_]?dsa', 'sphincs']
+    description: Stateless hash-based digital signature, FIPS 205.
+    replacement: Quantum-safe; larger signatures than ML-DSA.
+  - name: FN-DSA
+    family: FN-DSA
+    primitive: signature
+    status: quantum-safe
+    quantumLevel: 1
+    patterns: ['fn[-_]?dsa', 'falcon']
+    description: FFT-over-NTRU lattice signature (Falcon), being standardized as FIPS 206.
+    replacement: Quantum-safe.
+  - name: LMS
+    family: LMS
+    primitive: signature
+    status: quantum-safe
+    quantumLevel: 3
+    patterns: ['^lms$', 'hss[-_]?lms', 'lms[-_]?sha']
+    description: Stateful hash-based signature (NIST SP 800-208). Approved by CNSA 2.0 for firmware signing.
+    replacement: Quantum-safe; requires careful state management.
+  - name: XMSS
+    family: XMSS
+    primitive: signature
+    status: quantum-safe
+    quantumLevel: 3
+    patterns: ['xmss']
+    description: Stateful hash-based signature (NIST SP 800-208).
+    replacement: Quantum-safe; requires careful state management.
+  - name: HQC
+    family: HQC
+    primitive: kem
+    status: quantum-safe
+    quantumLevel: 1
+    patterns: ['^hqc']
+    description: Code-based KEM selected by NIST in 2025 as a backup to ML-KEM.
+    replacement: Quantum-safe.
+
+  # ------------------------------------------------- classical, vulnerable
+  - name: X25519
+    family: ECDH
+    primitive: key-agree
+    status: vulnerable
+    curve: Curve25519
+    classicalBits: 128
+    oid: 1.3.101.110
+    patterns: ['x25519', 'curve25519', 'xdh']
+    description: Elliptic-curve Diffie-Hellman over Curve25519. Broken by Shor's algorithm.
+    replacement: Use the hybrid X25519MLKEM768 for key exchange.
+  - name: X448
+    family: ECDH
+    primitive: key-agree
+    status: vulnerable
+    curve: Curve448
+    classicalBits: 224
+    oid: 1.3.101.111
+    patterns: ['x448', 'curve448']
+    description: Elliptic-curve Diffie-Hellman over Curve448. Broken by Shor's algorithm.
+    replacement: Use a hybrid ML-KEM key exchange.
+  - name: Ed25519
+    family: EdDSA
+    primitive: signature
+    status: vulnerable
+    curve: Curve25519
+    classicalBits: 128
+    oid: 1.3.101.112
+    patterns: ['ed25519']
+    description: Edwards-curve digital signature. Broken by Shor's algorithm.
+    replacement: Plan migration to ML-DSA-65 (FIPS 204); consider composite signatures during transition.
+  - name: Ed448
+    family: EdDSA
+    primitive: signature
+    status: vulnerable
+    curve: Curve448
+    classicalBits: 224
+    oid: 1.3.101.113
+    patterns: ['ed448']
+    description: Edwards-curve digital signature. Broken by Shor's algorithm.
+    replacement: Plan migration to ML-DSA (FIPS 204).
+  - name: EdDSA
+    family: EdDSA
+    primitive: signature
+    status: vulnerable
+    classicalBits: 128
+    patterns: ['^eddsa$']
+    description: Edwards-curve digital signature (curve not determined). Broken by Shor's algorithm.
+    replacement: Plan migration to ML-DSA (FIPS 204).
+  - name: ECDH
+    family: ECDH
+    primitive: key-agree
+    status: vulnerable
+    oid: 1.3.132.1.12
+    patterns: ['ecdhe?', 'ecmqv', '^ecp\d{3}$', 'ecdh[-_]sha2']
+    description: Elliptic-curve Diffie-Hellman key agreement. Broken by Shor's algorithm; exposed to harvest-now-decrypt-later.
+    replacement: Use a hybrid key exchange (X25519MLKEM768 or SecP256r1MLKEM768).
+  - name: ECDSA
+    family: ECDSA
+    primitive: signature
+    status: vulnerable
+    oid: 1.2.840.10045.2.1
+    patterns: ['ecdsa', 'withecdsa', '^es(256|384|512)k?$', 'ec_sign', 'ecc_nist_p\d+', 'ecc_secg_p256k1']
+    description: Elliptic-curve digital signature. Broken by Shor's algorithm.
+    replacement: Plan migration to ML-DSA-65 (FIPS 204).
+  - name: EC
+    family: ECC
+    primitive: unknown
+    status: vulnerable
+    oid: 1.2.840.10045.2.1
+    patterns: ['^ec$', '^ecc$', 'elliptic', '^(secp|prime|nistp|brainpoolp)\d+', '^p-?(224|256|384|521)$']
+    description: Elliptic-curve key (usage not determined). Broken by Shor's algorithm.
+    replacement: Use ML-KEM (FIPS 203) for key establishment or ML-DSA (FIPS 204) for signatures.
+  - name: DH
+    family: DH
+    primitive: key-agree
+    status: vulnerable
+    oid: 1.2.840.113549.1.3.1
+    patterns: ['^dh$', 'dhe', 'diffie[-_ ]?hellman', 'modp\d+', '^ffdhe\d+', 'dh[-_ ]?group', '^dh\d+$']
+    description: Finite-field Diffie-Hellman. Broken by Shor's algorithm; exposed to harvest-now-decrypt-later.
+    replacement: Use ML-KEM (FIPS 203), in hybrid mode during transition.
+  - name: DSA
+    family: DSA
+    primitive: signature
+    status: vulnerable
+    oid: 1.2.840.10040.4.1
+    patterns: ['^dsa$', 'withdsa', '^ssh-dss$', 'dsa[-_]?sha', '^dss$']
+    description: Digital Signature Algorithm. Withdrawn for signature generation by FIPS 186-5 and broken by Shor's algorithm.
+    replacement: Migrate to ML-DSA (FIPS 204).
+  - name: RSA
+    family: RSA
+    primitive: pke
+    status: vulnerable
+    oid: 1.2.840.113549.1.1.1
+    patterns: ['rsa', '^(rs|ps)(256|384|512)$']
+    description: RSA public-key cryptography. Broken by Shor's algorithm.
+    replacement: Use ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures.
+  - name: ECIES
+    family: ECC
+    primitive: pke
+    status: vulnerable
+    patterns: ['ecies']
+    description: Elliptic-curve integrated encryption. Broken by Shor's algorithm.
+    replacement: Use an ML-KEM based HPKE suite.
+  - name: ElGamal
+    family: DH
+    primitive: pke
+    status: vulnerable
+    patterns: ['elgamal']
+    description: ElGamal encryption. Broken by Shor's algorithm.
+    replacement: Use ML-KEM (FIPS 203).
+
+  # ------------------------------------------------- MAC and KDF
+  - name: HMAC
+    family: HMAC
+    primitive: mac
+    status: quantum-safe
+    patterns: ['hmac', '^hs(256|384|512)$']
+    description: Keyed-hash message authentication code.
+    replacement: Quantum-safe with an approved hash function.
+  - name: PBKDF2
+    family: KDF
+    primitive: kdf
+    status: quantum-safe
+    patterns: ['pbkdf2', 'hkdf', 'scrypt', 'argon2', 'bcrypt']
+    description: Key or password derivation function.
+    replacement: Quantum-safe with an approved hash function and adequate parameters.
+
+  # ------------------------------------------------------ classically broken
+  - name: MD5
+    family: MD5
+    primitive: hash
+    status: classically-broken
+    oid: 1.2.840.113549.2.5
+    patterns: ['md5']
+    description: MD5 is broken by practical collision attacks.
+    replacement: Use SHA-256 or SHA-3 (SHA-384+ under CNSA 2.0).
+  - name: MD4
+    family: MD4
+    primitive: hash
+    status: classically-broken
+    patterns: ['md4']
+    description: MD4 is broken.
+    replacement: Use SHA-256 or SHA-3.
+  - name: SHA-1
+    family: SHA-1
+    primitive: hash
+    status: classically-broken
+    oid: 1.3.14.3.2.26
+    patterns: ['sha-?1($|[^0-9])', '^sha$', 'sha1with']
+    description: SHA-1 is broken by practical collision attacks (disallowed for signatures).
+    replacement: Use SHA-256 or SHA-3 (SHA-384+ under CNSA 2.0).
+  - name: 3DES
+    family: 3DES
+    primitive: block-cipher
+    status: classically-broken
+    patterns: ['3des', 'des3', 'desede', 'triple[-_]?des', 'des[-_]?ede', 'tdea']
+    description: Triple DES is disallowed by NIST since 2023 (SP 800-131A Rev. 2).
+    replacement: Use AES-256.
+  - name: DES
+    family: DES
+    primitive: block-cipher
+    status: classically-broken
+    patterns: ['^des($|[-_/])', '^des-cbc', 'des_cbc']
+    description: DES has a 56-bit key and is brute-forceable today.
+    replacement: Use AES-256.
+  - name: RC4
+    family: RC4
+    primitive: stream-cipher
+    status: classically-broken
+    patterns: ['rc4', 'arcfour', 'arc4']
+    description: RC4 has exploitable biases and is prohibited in TLS (RFC 7465).
+    replacement: Use AES-GCM or ChaCha20-Poly1305.
+  - name: RC2
+    family: RC2
+    primitive: block-cipher
+    status: classically-broken
+    patterns: ['rc2']
+    description: RC2 is obsolete and weak.
+    replacement: Use AES-256.
+  - name: Blowfish
+    family: Blowfish
+    primitive: block-cipher
+    status: classically-broken
+    patterns: ['blowfish', '^bf[-_]']
+    description: Blowfish has a 64-bit block size (Sweet32 attacks).
+    replacement: Use AES-256.
+
+  # --------------------------------------------------------- symmetric, hash
+  - name: AES-128
+    family: AES
+    primitive: block-cipher
+    status: weakened
+    classicalBits: 128
+    patterns: ['aes[-_]?128']
+    description: AES with a 128-bit key. Considered quantum-safe by NIST; CNSA 2.0 requires AES-256.
+    replacement: Prefer AES-256 for long-lived data and for CNSA 2.0 systems.
+  - name: AES-192
+    family: AES
+    primitive: block-cipher
+    status: quantum-safe
+    classicalBits: 192
+    patterns: ['aes[-_]?192']
+    description: AES with a 192-bit key.
+    replacement: Quantum-safe. CNSA 2.0 requires AES-256.
+  - name: AES-256
+    family: AES
+    primitive: block-cipher
+    status: quantum-safe
+    classicalBits: 256
+    patterns: ['aes[-_]?256']
+    description: AES with a 256-bit key. Quantum-safe and CNSA 2.0 compliant.
+    replacement: Quantum-safe.
+  - name: AES
+    family: AES
+    primitive: block-cipher
+    status: quantum-safe
+    patterns: ['^aes', 'aes[-_/]?(gcm|cbc|ctr|ccm|ecb)']
+    description: AES (key size not determined). Grover's algorithm halves the effective key size.
+    replacement: Prefer AES-256 for long-lived data.
+  - name: ChaCha20-Poly1305
+    family: ChaCha20
+    primitive: ae
+    status: quantum-safe
+    classicalBits: 256
+    patterns: ['chacha20']
+    description: ChaCha20-Poly1305 authenticated encryption with a 256-bit key.
+    replacement: Quantum-safe.
+  - name: SHA-224
+    family: SHA-2
+    primitive: hash
+    status: weakened
+    patterns: ['sha-?224']
+    description: SHA-224. CNSA 2.0 requires SHA-384 or SHA-512.
+    replacement: Use SHA-384 or SHA-512 for CNSA 2.0 systems.
+  - name: SHA-256
+    family: SHA-2
+    primitive: hash
+    status: quantum-safe
+    patterns: ['sha-?256', 'sha2[-_]?256']
+    description: SHA-256. Quantum-safe for NIST; CNSA 2.0 requires SHA-384 or SHA-512.
+    replacement: Use SHA-384 or SHA-512 for CNSA 2.0 systems.
+  - name: SHA-384
+    family: SHA-2
+    primitive: hash
+    status: quantum-safe
+    patterns: ['sha-?384', 'sha2[-_]?384']
+    description: SHA-384. Quantum-safe and CNSA 2.0 compliant.
+    replacement: Quantum-safe.
+  - name: SHA-512
+    family: SHA-2
+    primitive: hash
+    status: quantum-safe
+    patterns: ['sha-?512', 'sha2[-_]?512']
+    description: SHA-512. Quantum-safe and CNSA 2.0 compliant.
+    replacement: Quantum-safe.
+  - name: SHA-3
+    family: SHA-3
+    primitive: hash
+    status: quantum-safe
+    patterns: ['sha3', 'shake(128|256)', 'keccak']
+    description: SHA-3 family hash.
+    replacement: Quantum-safe.

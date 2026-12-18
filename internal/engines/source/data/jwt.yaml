@@ -1,0 +1,16 @@
+# JOSE / JWT algorithm names configured in code (PyJWT, python-jose,
+# jsonwebtoken, jose). Signature algorithms in long-lived tokens are exposed
+# to "trust now, forge later".
+rules:
+  - id: jwt.algorithm-literal
+    languages: [python, javascript, typescript]
+    pattern: '\balgorithms?["'']?\s*[:=]\s*\[?\s*["''`]((?:RS|PS|ES)(?:256|384|512)K?|EdDSA|RSA-OAEP(?:-256)?|ECDH-ES(?:\+A\d+KW)?)["''`]'
+    algorithmGroup: 1
+    description: JWT/JOSE algorithm configured in code.
+  - id: jwt.header-alg
+    languages: [python, javascript, typescript, java, kotlin, csharp]
+    pattern: '["'']alg["'']\s*[:=,]\s*["'']((?:RS|PS|ES)(?:256|384|512)K?|EdDSA)["'']'
+    algorithmGroup: 1
+    function: sign
+    confidence: medium
+    description: JWT header with a classical signature algorithm.
