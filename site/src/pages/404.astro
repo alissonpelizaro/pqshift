@@ -3,13 +3,13 @@ import Base from "../layouts/Base.astro";
 const base = import.meta.env.BASE_URL;
 ---
 <Base title="Not found" description="This page does not exist.">
-  <section class="wrap" style="padding-block:120px 60px;max-width:820px">
-    <p class="label" style="color:var(--signal)">Error 404 · not in the inventory</p>
-    <h1 style="font:400 clamp(48px,7vw,88px)/0.95 var(--serif);letter-spacing:-0.03em;margin:16px 0 0">This page was never catalogued.</h1>
+  <section class="wrap" style="padding-block:120px 60px;max-width:860px">
+    <p class="label">Error 404 · sheet not in the set</p>
+    <h1 style="font-size:clamp(52px,8vw,104px);line-height:0.9;text-transform:uppercase;margin:16px 0 0">This sheet was <em>never drawn.</em></h1>
     <p style="font-size:19px;color:var(--ink-2);max-width:52ch;margin-top:22px">The link may be old, or the page moved when the manual was reorganized. Search usually finds it.</p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:30px">
-      <button class="btn primary" type="button" data-search-open><span class="k">/</span><span class="t">Search the manual</span></button>
-      <a class="btn" href={base}><span class="k">←</span><span class="t">Home</span></a>
+    <div class="actions" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:30px">
+      <button class="btn primary" type="button" data-search-open><span class="t">Search the manual</span><span class="k">/</span></button>
+      <a class="btn" href={base}><span class="t">Home</span><span class="k">↩</span></a>
     </div>
   </section>
 </Base>

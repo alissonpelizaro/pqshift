@@ -1,8 +1,9 @@
 ---
-import "@fontsource-variable/newsreader/opsz.css";
-import "@fontsource-variable/newsreader/opsz-italic.css";
-import "@fontsource-variable/public-sans";
-import "@fontsource-variable/martian-mono/standard.css";
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "@fontsource/ibm-plex-mono/700.css";
 import "../styles/global.css";
 import Logo from "../components/Logo.astro";
 import Search from "../components/Search.astro";
@@ -36,7 +37,7 @@ const nav = [
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <meta name="theme-color" content="#16150f" />
+    <meta name="theme-color" content="#0a2a66" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
@@ -80,12 +81,12 @@ const nav = [
       <slot />
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer on-blue">
       <div class="wrap">
+        <div class="tblock">
         <div class="colophon">
           <a class="logo" href={base}><Logo /><span><b>PQ</b>Shift</span></a>
           <p>An open-source scanner that inventories the cryptography a quantum computer will break, ranks it by real risk, and helps migrate it to NIST's post-quantum standards.</p>
-          <p class="label" style="margin-top:18px;line-height:1.7">Set in Newsreader, Public Sans &amp; Martian Mono · Built with Astro · Search by Pagefind</p>
         </div>
         <div>
           <h4 class="label">Start</h4>
@@ -114,9 +115,14 @@ const nav = [
             <li><a href={`${base}docs/project/roadmap/`}>Roadmap</a></li>
           </ul>
         </div>
-        <div class="base label">
-          <span>Apache License 2.0 · No telemetry · Runs offline</span>
-          <span>Not affiliated with NIST or NSA. Standards are cited, not endorsed.</span>
+        <div class="tblock-cells">
+          <span><span class="label">Project</span>PQShift</span>
+          <span><span class="label">Drawing</span>Post-quantum migration</span>
+          <span><span class="label">License</span>Apache-2.0</span>
+          <span><span class="label">Telemetry</span>None · runs offline</span>
+          <span><span class="label">Lettering</span>Archivo · IBM Plex Mono</span>
+          <span><span class="label">Note</span>Not affiliated with NIST or NSA. Standards are cited, not endorsed.</span>
+        </div>
         </div>
       </div>
     </footer>

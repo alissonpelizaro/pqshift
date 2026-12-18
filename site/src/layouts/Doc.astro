@@ -22,7 +22,7 @@ const source = `${repo}/blob/main/site/src/content/docs/${entry.filePath?.split(
   <div class="doc wrap" style={`--chap: "${me.num}"`}>
     <aside class="doc-nav" data-pagefind-ignore>
       <details open>
-        <summary class="label">Contents</summary>
+        <summary class="label">Drawing index</summary>
         {nav.map((s) => (
           <div class="nav-sec">
             <p class="nav-sec-title"><span>{s.num}</span>{s.name}</p>
@@ -42,9 +42,16 @@ const source = `${repo}/blob/main/site/src/content/docs/${entry.filePath?.split(
 
     <article class="doc-body">
       <header class="doc-head">
-        <p class="kicker"><span class="chap">§ {me.num}</span><span>{entry.data.section}</span></p>
-        <h1>{entry.data.title}</h1>
-        <p class="lede">{entry.data.description}</p>
+        <div class="title">
+          <p class="kicker"><span>PQShift manual</span><span>{entry.data.section}</span></p>
+          <h1>{entry.data.title}</h1>
+          <p class="lede">{entry.data.description}</p>
+        </div>
+        <div class="cells" aria-hidden="true">
+          <span class="sheet"><span class="label">Sheet</span>{me.num}</span>
+          <span><span class="label">Section</span>{entry.data.section}</span>
+          <span><span class="label">Scale</span>1:1</span>
+        </div>
       </header>
       <div class="prose">
         <slot />
