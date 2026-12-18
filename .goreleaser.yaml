@@ -39,3 +39,9 @@ changelog:
       order: 1
     - title: Other
       order: 999
+
+release:
+  # Release Drafter prepares a draft named after the tag: fill it with the archives,
+  # keep its notes and publish it. Without a draft, GoReleaser creates the release itself.
+  use_existing_draft: true
+  mode: keep-existing

@@ -59,6 +59,7 @@ If the scanner misses your snippet, keep the label anyway. The benchmark will sh
 
 - Work on a branch. Never push to `main`.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for branch names and messages, for example `feat(source): detect Kotlin KeyAgreement` or `fix(certs): parse PEM escaped in JSON`.
+- The pull request **title** must be a Conventional Commit too: it becomes the line in the release notes and decides the version bump. Add the `skip-changelog` label to leave a change out of the notes.
 - Keep pull requests focused. Explain *why* the change is needed. Include the scan output before and after when detection changes.
 - CI runs the tests on Linux and macOS, the benchmark gates, CodeQL, OpenSSF Scorecard and a self-scan. All of them must pass.
 

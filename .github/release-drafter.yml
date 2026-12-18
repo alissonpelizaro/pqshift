@@ -1,0 +1,66 @@
+# Release Drafter keeps a draft of the next release up to date on every merge to main.
+# Pull request titles follow Conventional Commits; they choose the section and the version bump.
+# The release workflow fills this draft with binaries and publishes it.
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+
+categories:
+  - title: "Breaking changes"
+    semver-increment: major
+    when:
+      conventional:
+        breaking: true
+  # Website and manual changes ship nothing in the binary: list them, bump at most a patch.
+  - title: "Site and documentation"
+    exclusive: true
+    when:
+      - conventional:
+          type: docs
+      - conventional:
+          scope: site
+  - title: "Features"
+    semver-increment: minor
+    when:
+      conventional:
+        type: feat
+  - title: "Fixes"
+    when:
+      conventional:
+        type: fix
+  - title: "Performance"
+    when:
+      conventional:
+        type: perf
+  - title: "Dependencies"
+    collapse-after: 5
+    exclusive: true
+    when:
+      - label: dependencies
+      - conventional:
+          scope: deps
+  - title: "CI and maintenance"
+    when:
+      conventional:
+        types: [ci, build, chore, refactor, test, style]
+  - title: "Other changes"
+  - type: pre-exclude
+    when:
+      label: skip-changelog
+  - type: version-resolver
+    semver-increment: patch
+
+change-template: "- $TITLE (#$NUMBER) $AUTHORS"
+change-title-escapes: '\<*_&'
+change-authors-exclude-bots: true
+no-changes-template: "- No user-facing changes"
+
+template: |
+  $CHANGES
+
+  ## Install
+
+  ```bash
+  go install github.com/alissonpelizaro/pqshift/cmd/pqshift@$RESOLVED_TAG
+  ```
+
+  Archives for Linux, macOS and Windows (amd64 and arm64) are attached below with `checksums.txt` and build provenance attestations (`gh attestation verify <file> --repo $OWNER/$REPOSITORY`). The GitHub Action's major tag moves to this release.

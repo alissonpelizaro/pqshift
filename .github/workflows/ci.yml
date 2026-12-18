@@ -41,3 +41,33 @@ jobs:
           path: .
           fail-on: high
           upload-sarif: ${{ github.event_name == 'push' }}
+
+  release-config:
+    # Catch a broken .goreleaser.yaml in the pull request, not on release day.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: check
+
+  site:
+    # Build the website and its search index, so content and dependency updates are tested before Pages deploys them.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm run catalog
+      - run: npm ci
+      - run: npm run build
