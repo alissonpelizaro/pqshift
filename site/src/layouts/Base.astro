@@ -11,20 +11,24 @@ import Search from "../components/Search.astro";
 interface Props {
   title: string;
   description: string;
-  active?: "home" | "docs" | "guides" | "reference" | "benchmark";
+  active?: "home" | "docs" | "guides" | "reference" | "benchmark" | "blog";
   searchSection?: string;
+  /** Social card, relative to the site base (default: og.png). */
+  image?: string;
+  type?: "website" | "article";
 }
-const { title, description, active, searchSection } = Astro.props;
+const { title, description, active, searchSection, image = "og.png", type = "website" } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const full = title === "PQShift" ? "PQShift — find the cryptography a quantum computer will break" : `${title} · PQShift`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const og = new URL(`${base}og.png`, Astro.site);
+const og = new URL(`${base}${image}`, Astro.site);
 const repo = "https://github.com/alissonpelizaro/pqshift";
 const nav = [
   { id: "docs", label: "Manual", href: `${base}docs/` },
   { id: "guides", label: "Guides", href: `${base}docs/guides/scanning/` },
   { id: "reference", label: "Reference", href: `${base}docs/reference/cli/` },
   { id: "benchmark", label: "Benchmark", href: `${base}docs/project/benchmark/` },
+  { id: "blog", label: "Blog", href: `${base}blog/` },
 ];
 ---
 <!doctype html>
@@ -38,13 +42,16 @@ const nav = [
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <meta name="theme-color" content="#0a2a66" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="PQShift" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={og} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+    <link rel="alternate" type="application/rss+xml" title="PQShift blog" href={`${base}blog/rss.xml`} />
+    <slot name="head" />
   </head>
   <body>
     <div class="strip" aria-label="Transition deadlines">
@@ -111,6 +118,7 @@ const nav = [
           <ul>
             <li><a href={repo}>GitHub</a></li>
             <li><a href={`${repo}/releases`}>Releases</a></li>
+            <li><a href={`${base}blog/`}>Blog</a></li>
             <li><a href={`${base}docs/project/security/`}>Security</a></li>
             <li><a href={`${base}docs/project/roadmap/`}>Roadmap</a></li>
           </ul>

@@ -109,7 +109,7 @@ const quick = [
       pagefind.init();
       const filters = await pagefind.filters();
       const sections = filters.section ?? {};
-      const order = ["Start", "Guides", "Concepts", "Reference", "Project", "Overview"];
+      const order = ["Start", "Guides", "Concepts", "Reference", "Project", "Blog", "Overview"];
       filterBar.innerHTML =
         `<button type="button" aria-pressed="true" data-s="">All</button>` +
         order.filter((s) => sections[s]).map((s) => `<button type="button" aria-pressed="false" data-s="${s}">${s}<span>${sections[s]}</span></button>`).join("");
