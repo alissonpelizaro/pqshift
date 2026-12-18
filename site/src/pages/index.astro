@@ -1,0 +1,288 @@
+---
+import Base from "../layouts/Base.astro";
+import CurveLattice from "../components/CurveLattice.astro";
+import Mosca from "../components/Mosca.astro";
+import Figure from "../components/Figure.astro";
+import rules from "../data/rules.json";
+import algorithms from "../data/algorithms.json";
+import libraries from "../data/libraries.json";
+import bench from "../data/bench.json";
+import "../styles/home.css";
+
+const base = import.meta.env.BASE_URL;
+const install = "go install github.com/alissonpelizaro/pqshift/cmd/pqshift@latest";
+const pct = (x: number) => (x * 100).toFixed(1).replace(/\.0$/, "");
+
+const engines = [
+  {
+    id: "E1", name: "Source code", what: "Go (syntax tree), Python, Java, Kotlin, JavaScript, TypeScript, C, C++, C#",
+    line: [["key = ", ""], ["rsa.generate_private_key", "hit"], ["(65537, key_size=", ""], ["2048", "hit"], [")", ""]],
+    note: "RSA-2048 · keygen → ML-DSA-65 / ML-KEM-768",
+  },
+  {
+    id: "E2", name: "Dependencies", what: "go.mod, requirements, pyproject, poetry/uv locks, package.json, pom.xml, Gradle, Cargo, Conan, vcpkg",
+    line: [["cryptography==", ""], ["42.0.8", "hit"]],
+    note: "no ML-KEM before 47.0.0 → upgrade in place",
+  },
+  {
+    id: "E3", name: "Certificates & keys", what: "PEM anywhere (even inside YAML or JSON), DER, OpenSSH, PKCS#12, JKS",
+    line: [["CN=records.example.gov · ", ""], ["RSA-2048", "hit"], [" · valid to 2028", ""]],
+    note: "trust-now-forge-later · plan ML-DSA",
+  },
+  {
+    id: "E4", name: "Configuration", what: "nginx, Apache, HAProxy, OpenSSH, OpenVPN, strongSwan, WireGuard, Terraform, cert-manager",
+    line: [["ssl_ecdh_curve ", ""], ["X25519:prime256v1", "hit"], [";", ""]],
+    note: "pqshift fix → X25519MLKEM768:X25519:prime256v1",
+  },
+  {
+    id: "E5", name: "Live endpoints", what: "TLS and SSH handshakes: groups offered one by one, certificate chains, host keys",
+    line: [["legacy.example.gov:443 · ", ""], ["P-256 only", "hit"], [" · TLS 1.0 accepted", ""]],
+    note: "harvest-now-decrypt-later exposure, measured",
+  },
+];
+
+const milestones = [
+  { date: "2024-08-13", label: "FIPS 203, 204, 205 published", who: "NIST" },
+  { date: "2025-01-01", label: "Prefer CNSA 2.0 in browsers, servers, cloud, firmware signing", who: "NSA" },
+  { date: "2027-01-01", label: "New National Security System acquisitions CNSA 2.0 compliant", who: "NSA" },
+  { date: "2030-12-31", label: "112-bit RSA and DH deprecated; CNSA-only firmware signing and VPNs", who: "NIST · NSA" },
+  { date: "2033-12-31", label: "CNSA 2.0 exclusive for web, cloud and operating systems", who: "NSA" },
+  { date: "2035-12-31", label: "Quantum-vulnerable public-key algorithms disallowed", who: "NIST" },
+];
+const t0 = Date.parse("2024-01-01"), t1 = Date.parse("2036-06-30");
+const at = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
+---
+<Base title="PQShift" description="Open-source scanner that inventories quantum-vulnerable cryptography in code, dependencies, certificates, configuration and live endpoints, ranks it by risk, and helps migrate to ML-KEM and ML-DSA." active="home" searchSection="Overview">
+  <!-- ======================================================== hero -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><span class="sq"></span>Open-source post-quantum migration scanner</p>
+      <h1>Find the cryptography a quantum computer will break. <em>Before someone records it.</em></h1>
+      <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="lede">
+          PQShift inventories RSA, Diffie-Hellman and elliptic-curve cryptography across your code, dependencies, certificates,
+          configuration and live endpoints, ranks every finding by the data it protects, and maps it to NIST's 2030 and 2035 deadlines.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href={`${base}docs/quickstart/`}><span class="k">→</span><span class="t">Five-minute quickstart</span></a>
+          <a class="btn" href="https://github.com/alissonpelizaro/pqshift"><span class="k">★</span><span class="t">Source on GitHub</span></a>
+        </div>
+        <div class="receipt" data-copy={install}>
+          <span class="label">Install</span>
+          <code class="breakable"><span class="dollar">$</span> go install github.com/alissonpelizaro/pqshift<wbr />/cmd/pqshift@latest</code>
+          <button type="button" class="copy" aria-label="Copy install command">copy</button>
+        </div>
+        <p class="fine">Single static binary · Apache-2.0 · runs offline · no telemetry</p>
+        <div class="facts-grid" role="list" aria-label="At a glance">
+          <div role="listitem"><strong>{rules.length}</strong><span>detection rules across 9 languages, plus a Go syntax-tree engine</span></div>
+          <div role="listitem"><strong>{algorithms.length}</strong><span>algorithms catalogued, from RSA to ML-KEM, SLH-DSA and HQC</span></div>
+          <div role="listitem"><strong>{libraries.libraries.length}</strong><span>libraries tracked for post-quantum support, by version</span></div>
+          <div role="listitem"><strong>{pct(bench.overall.recall)}<small>%</small></strong><span>recall at {pct(bench.overall.precision)}% precision on the <a href={`${base}docs/project/benchmark/`}>public benchmark</a></span></div>
+        </div>
+      </div>
+      <div class="hero-spec">
+        <CurveLattice />
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== 01 problem -->
+  <section class="block" id="threat">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="num">§ 01</span><span class="rule"></span>
+        <h2>The deadline is not the day the computer arrives. <em>It is today, minus your data's shelf life.</em></h2>
+        <p>Encrypted traffic is cheap to record and patient to keep. Whatever is protected by classical key exchange now will be readable once a cryptographically relevant quantum computer exists. Signatures have their own clock: a root certificate valid until 2040 must be trustworthy until 2040.</p>
+      </header>
+
+      <div class="hndl">
+        <div class="hndl-step"><span class="label">2026 · now</span><h3>Harvest</h3><p>An adversary records a TLS session to your records API. Key exchange: <span class="nw">ECDH P-256</span>.</p></div>
+        <div class="hndl-arrow" aria-hidden="true"></div>
+        <div class="hndl-step"><span class="label">years pass</span><h3>Store</h3><p>Storage costs almost nothing. The ciphertext waits. The records stay sensitive for 30 years.</p></div>
+        <div class="hndl-arrow" aria-hidden="true"></div>
+        <div class="hndl-step red"><span class="label">CRQC</span><h3>Decrypt</h3><p>Shor's algorithm recovers the session key from the public handshake. Everything recorded is plaintext.</p></div>
+      </div>
+
+      <div class="mosca-intro">
+        <h3>Mosca's inequality, for your data</h3>
+        <p>If the years data must stay secret (<em>X</em>) plus the years your migration takes (<em>Y</em>) exceed the years until a quantum computer (<em>Z</em>), you are already late. PQShift applies exactly this to every finding, using the retention and exposure you declare in <a href={`${base}docs/guides/risk-context/`}><code>pqshift.yaml</code></a>.</p>
+      </div>
+      <Mosca />
+    </div>
+  </section>
+
+  <!-- ======================================================== 02 what -->
+  <section class="block alt" id="inventory">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="num">§ 02</span><span class="rule"></span>
+        <h2>Five places cryptography hides. <em>One inventory.</em></h2>
+        <p>Algorithms rarely sit where a grep would find them. They are pinned in a manifest, implied by a toolchain version, embedded in a Helm values file, or negotiated by a load balancer nobody has looked at since 2019.</p>
+      </header>
+      <ol class="engines">
+        {engines.map((e) => (
+          <li>
+            <span class="eid">{e.id}</span>
+            <div class="ebody">
+              <h3>{e.name}</h3>
+              <p>{e.what}</p>
+            </div>
+            <div class="markup" aria-label="Example detection">
+              <code>{e.line.map(([t, c]) => (c ? <mark>{t}</mark> : <span>{t}</span>))}</code>
+              <span class="margin-note">{e.note}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ======================================================== 03 output -->
+  <section class="block" id="output">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="num">§ 03</span><span class="rule"></span>
+        <h2>Real output, <em>not mock-ups.</em></h2>
+        <p>Every image on this site is the tool's own output, captured by a script in the repository against the example service and demo endpoints you can run yourself.</p>
+      </header>
+      <div class="shots">
+        <div class="shot-main">
+          <Figure src="scan.png" n="1" alt="pqshift scan terminal output with severities, risk priorities and remediations" caption="pqshift scan: severity, Mosca-based priority, category and the replacement for every finding." width={2552} height={1858} />
+        </div>
+        <div class="shot-pair">
+          <Figure src="probe.png" n="2" alt="pqshift probe tls output for two local endpoints" caption="pqshift probe tls: which groups an endpoint really accepts." width={2552} height={1102} />
+          <Figure src="fix.png" n="3" alt="pqshift fix dry run diff" caption="pqshift fix: the hybrid group first, classical as fallback, preconditions stated." width={2552} height={1984} />
+        </div>
+        <div class="shot-report">
+          <div class="report-copy">
+            <span class="label">Fig. 4 · HTML report</span>
+            <h3>One file you can attach to a ticket.</h3>
+            <p>Readiness, categories, inventory by algorithm and every finding with filters and search. No external assets, works offline, prints cleanly.</p>
+            <ul class="formats">
+              <li><b>CycloneDX 1.6</b> CBOM, schema-validated</li>
+              <li><b>SARIF 2.1.0</b> for code scanning</li>
+              <li><b>JSON</b>, <b>Markdown</b>, <b>HTML</b>, terminal</li>
+            </ul>
+          </div>
+          <figure class="figure scan report-plate">
+            <div class="plate"><a class="zoomable" href={`${base}shots/report.png`} aria-label="Enlarge: PQShift HTML report"><img src={`${base}shots/report.png`} alt="PQShift HTML report" loading="lazy" width="2720" height="3280" /></a></div>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== 04 workflow -->
+  <section class="block alt" id="workflow">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="num">§ 04</span><span class="rule"></span>
+        <h2>From inventory to evidence, <em>in four commands.</em></h2>
+      </header>
+      <ol class="ledger">
+        <li><span class="step">I</span><div><h3>Inventory</h3><p>Everything, once. Then on every pull request.</p></div><code>pqshift scan . --format cyclonedx -o app.cdx.json</code></li>
+        <li><span class="step">II</span><div><h3>Prioritize</h3><p>Describe retention and exposure; P1 is what is harvestable today.</p></div><code>pqshift init &amp;&amp; pqshift scan . -v</code></li>
+        <li><span class="step">III</span><div><h3>Fix</h3><p>Hybrid key exchange in TLS and SSH configuration, as a reviewable diff.</p></div><code>pqshift fix . --write</code></li>
+        <li><span class="step">IV</span><div><h3>Prove</h3><p>Baseline the debt, gate new risk, compare CBOMs release over release.</p></div><code>pqshift diff q3.cdx.json q4.cdx.json</code></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ======================================================== 05 deadlines -->
+  <section class="block" id="deadlines">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="num">§ 05</span><span class="rule"></span>
+        <h2>The dates are already <em>written down.</em></h2>
+        <p>PQShift's two profiles encode them: <code>nist-ir-8547</code> by default and <code>cnsa-2.0</code> for National Security Systems. Every finding carries its deadline.</p>
+      </header>
+      <div class="timeline" data-timeline data-t0={t0} data-t1={t1}>
+        <div class="tl-axis">
+          {[2024, 2026, 2028, 2030, 2032, 2034, 2036].map((y) => <span style={`left:${at(`${y}-01-01`)}%`}>{y}</span>)}
+        </div>
+        <div class="tl-now" data-now><span class="label">today</span></div>
+        <ol>
+          {milestones.map((m, i) => (
+            <li style={`--x:${at(m.date)}%; --row:${i % 3}`}>
+              <span class="tl-date mono">{m.date.slice(0, 4)}</span>
+              <span class="tl-who label">{m.who}</span>
+              <span class="tl-what">{m.label}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p class="tl-note"><a href={`${base}docs/concepts/timelines/`}>Read the timelines and profiles →</a></p>
+    </div>
+  </section>
+
+  <!-- ======================================================== 06 CI -->
+  <section class="block alt" id="ci">
+    <div class="wrap ci-grid">
+      <header class="sec-head">
+        <span class="num">§ 06</span><span class="rule"></span>
+        <h2>Gate it in CI. <em>Keep the build green while you migrate.</em></h2>
+        <p>The repository is a GitHub Action. Findings land in code scanning grouped by category; a baseline makes the build fail only on new quantum-vulnerable code; the CBOM is kept as an artifact on every run.</p>
+        <div class="actions">
+          <a class="btn primary" href={`${base}docs/guides/github-actions/`}><span class="k">→</span><span class="t">GitHub Actions guide</span></a>
+          <a class="btn" href={`${base}docs/guides/other-ci/`}><span class="k">→</span><span class="t">GitLab, Jenkins, Azure</span></a>
+        </div>
+      </header>
+      <pre class="codeblock" data-language="yaml"><code><span class="c"># .github/workflows/pqshift.yml</span>
+<span class="k">on</span>: [push, pull_request]
+<span class="k">permissions</span>:
+  <span class="k">contents</span>: read
+  <span class="k">security-events</span>: write
+<span class="k">jobs</span>:
+  <span class="k">scan</span>:
+    <span class="k">runs-on</span>: ubuntu-latest
+    <span class="k">steps</span>:
+      - <span class="k">uses</span>: actions/checkout@v4
+      - <span class="k">uses</span>: <span class="s">alissonpelizaro/pqshift@v0</span>
+        <span class="k">with</span>:
+          <span class="k">fail-on</span>: <span class="s">high</span>
+          <span class="k">baseline</span>: <span class="s">.pqshift/baseline.json</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ======================================================== close -->
+  <section class="closing">
+    <div class="wrap">
+      <p class="label">Start with one command</p>
+      <h2>What does your estate negotiate <em>today?</em></h2>
+      <div class="receipt big" data-copy="pqshift scan .">
+        <span class="label">Run</span>
+        <code><span class="dollar">$</span> pqshift scan .</code>
+        <button type="button" class="copy" aria-label="Copy command">copy</button>
+      </div>
+      <div class="actions center">
+        <a class="btn primary" href={`${base}docs/installation/`}><span class="k">01</span><span class="t">Install</span></a>
+        <a class="btn" href={`${base}docs/`}><span class="k">02</span><span class="t">Read the manual</span></a>
+        <button class="btn" type="button" data-search-open><span class="k">/</span><span class="t">Search</span></button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.querySelectorAll<HTMLElement>("[data-copy]").forEach((r) => {
+      const b = r.querySelector("button")!;
+      b.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(r.dataset.copy!);
+        b.textContent = "copied";
+        setTimeout(() => (b.textContent = "copy"), 1400);
+      });
+    });
+    const tl = document.querySelector<HTMLElement>("[data-timeline]");
+    if (tl) {
+      const t0 = +tl.dataset.t0!, t1 = +tl.dataset.t1!;
+      const now = tl.querySelector<HTMLElement>("[data-now]")!;
+      now.style.left = `${Math.min(100, Math.max(0, ((Date.now() - t0) / (t1 - t0)) * 100))}%`;
+      const today = Date.now();
+      tl.querySelectorAll<HTMLElement>("li").forEach((li) => {
+        const d = Date.parse(li.querySelector(".tl-date")!.textContent + "-12-31");
+        if (d < today) li.classList.add("past");
+      });
+    }
+  </script>
+</Base>

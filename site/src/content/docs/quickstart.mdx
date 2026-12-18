@@ -1,0 +1,82 @@
+---
+title: Quickstart
+description: Scan the example service, read the report, apply a fix and wire the scan into CI, in about five minutes.
+section: Start
+order: 2
+---
+import Note from "../../components/Note.astro";
+import Figure from "../../components/Figure.astro";
+
+The repository ships a small, deliberately outdated service in `examples/records-service`: Python and Go code, an nginx and an sshd configuration, Terraform, a certificate and dependency manifests. It is the fastest way to see every engine at work.
+
+## Scan
+
+```bash
+git clone https://github.com/alissonpelizaro/pqshift && cd pqshift
+pqshift scan examples/records-service
+```
+
+<Figure src="scan.png" n="2" alt="pqshift scan output" caption="The table report. Findings are sorted by severity, then by risk priority (P1 first)." width={2552} height={1858} />
+
+The header tells you the **quantum readiness** (the share of public-key assets that already use post-quantum or hybrid cryptography), the count per severity, and how many assets are **at risk today** according to Mosca's inequality, using the context in the example's `pqshift.yaml`.
+
+Add `-v` to see the code snippet, the explanation and the deadline for each finding:
+
+```bash
+pqshift scan examples/records-service -v
+```
+
+<Figure src="scan-verbose.png" n="3" alt="pqshift scan verbose output with snippets and deadlines" caption="Verbose mode: the matched line, why it is vulnerable, the NIST deadline and the replacement." width={2552} height={1690} />
+
+## Open the HTML report
+
+```bash
+pqshift scan examples/records-service --format html -o report.html
+open report.html        # xdg-open on Linux
+```
+
+The report is a single file with no external assets, so it can be attached to a ticket or archived as evidence.
+
+<Figure src="report.png" n="4" alt="PQShift HTML report with readiness, severity counts, inventory and filterable findings" caption="The self-contained HTML report: readiness, categories, inventory by algorithm, and filterable findings." width={2720} height={3280} />
+
+## Apply the safe fixes
+
+Configuration that only needs a hybrid group added can be fixed mechanically. `pqshift fix` prints a unified diff and the preconditions for each change. Nothing is written until you pass `--write`.
+
+```bash
+pqshift fix examples/records-service           # dry run
+pqshift fix examples/records-service --write   # apply
+```
+
+<Figure src="fix.png" n="5" alt="pqshift fix dry-run diff for nginx, sshd and Go" caption="Dry run: X25519MLKEM768 goes first, classical groups stay as fallback, and every edit states what it requires." width={2552} height={1984} />
+
+## Export the CBOM
+
+```bash
+pqshift scan examples/records-service --format cyclonedx -o records.cdx.json
+```
+
+This is a CycloneDX 1.6 document with one `cryptographic-asset` component per algorithm, certificate, protocol and key, each with its occurrences. It is validated against the official schema in PQShift's own test suite.
+
+## Gate CI
+
+```yaml
+# .github/workflows/pqshift.yml
+name: pqshift
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: alissonpelizaro/pqshift@v0
+        with:
+          fail-on: high
+```
+
+<Note kind="safe" title="Next">
+On an existing codebase, record a <a href="/pqshift/docs/guides/baselines/">baseline</a> first so the build fails only on new quantum-vulnerable code, then describe your systems in <a href="/pqshift/docs/guides/risk-context/">pqshift.yaml</a> so priorities reflect your data.
+</Note>

@@ -1,0 +1,10 @@
+---
+// A real screenshot on a light-table plate, revealed by a scan line.
+interface Props { src: string; alt: string; n: string; caption: string; width?: number; height?: number }
+const { src, alt, n, caption, width, height } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<figure class="figure scan">
+  <div class="plate"><a class="zoomable" href={`${base}shots/${src}`} aria-label={`Enlarge: ${alt}`}><img src={`${base}shots/${src}`} alt={alt} loading="lazy" decoding="async" width={width} height={height} /></a></div>
+  <figcaption><span class="label">Fig. {n}</span><span>{caption}</span></figcaption>
+</figure>

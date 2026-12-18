@@ -1,0 +1,55 @@
+---
+title: How detection works
+description: The engines, the knowledge base, comment stripping, the Go syntax tree, normalization, deduplication, and known limits.
+section: Concepts
+order: 4
+---
+import Note from "../../../components/Note.astro";
+
+## Pipeline
+
+1. **Walk.** The target is walked once; default and configured excludes prune directories early.
+2. **Engines.** Each file is offered to the four file engines (`source`, `deps`, `certs`, `configs`), which run in a worker pool.
+3. **Normalize.** Every algorithm name an engine sees (`prime256v1`, `SHA256withECDSA`, `ES256`, `ecdh-sha2-nistp256`, `Kyber768`, `RSA/ECB/OAEPWithSHA-256AndMGF1Padding`) goes through one normalizer backed by the [algorithm catalog](/pqshift/docs/reference/algorithms/). It extracts the algorithm, key size, curve, hash and usage.
+4. **Finalize.** Findings are de-duplicated, fingerprinted, tagged, scored by the policy profile and the risk model, classified into a [category](/pqshift/docs/reference/categories/), and compared with the baseline.
+
+## Source code
+
+**Go** is parsed with the standard `go/ast` package. Imports are resolved, including aliases, so `crand "crypto/rand"` or `jwtv5 "github.com/golang-jwt/jwt/v5"` are understood. Composite literals are analyzed: a `tls.Config` whose `CurvePreferences` omits every post-quantum group is reported as *disabling* Go's hybrid default, which is a different and more urgent finding than "uses X25519". Constants that are only compared (`case tls.CurveP256:`) are not reported as uses.
+
+**Other languages** use [detection rules](/pqshift/docs/reference/rules/): regular expressions applied after comments are blanked out (preserving line numbers), optionally gated on an import being present in the file, with captured groups mapped to algorithms, key sizes and curves. Docstrings in Python count as comments.
+
+Each rule declares a confidence. A rule that matches a library-specific API (`rsa.generate_private_key`) is high; one that matches a generic string literal is lower and scores lower.
+
+## Dependencies
+
+Manifest and lock files are parsed, not grepped. Each dependency is looked up in the [library catalog](/pqshift/docs/reference/libraries/), which records whether and since which version the library offers post-quantum algorithms. A `cryptography==42.0.8` pin is reported as *upgrade required* (ML-KEM and ML-DSA arrived in 47.0.0 for AWS-LC and BoringSSL builds, and in 49.0.0 for OpenSSL 3.5 builds); `pyjwt` as *no post-quantum support*.
+
+The Go toolchain gets special treatment: `go 1.24` and later in `go.mod` means `crypto/tls` negotiates X25519MLKEM768 by default, so the module's TLS clients and servers are hybrid unless something turns it off (`godebug tlsmlkem=0`, which PQShift reports).
+
+## Certificates and keys
+
+PEM blocks are found anywhere, including indented inside YAML or with escaped newlines inside JSON. Certificates, CSRs, public and private keys, OpenSSH keys and keystores are parsed with Go's `crypto/x509` and `x/crypto/ssh`, so key types and sizes are exact, including ML-DSA certificates.
+
+## Configuration
+
+The configuration engine understands each format's directives: nginx `ssl_ecdh_curve` and `ssl_protocols`, OpenSSH `KexAlgorithms` and `HostKeyAlgorithms`, strongSwan proposals (`modp2048`, `ecp384`, `mlkem768`), WireGuard peers (with or without `PresharedKey`), Terraform `tls_private_key`, KMS key specs and load-balancer policies, cert-manager `privateKey` blocks, and more. When a server relies on its TLS library's defaults, PQShift says so explicitly (`PQS010`), because the outcome depends on the library version, not the file.
+
+## De-duplication
+
+One line can mention the same asset twice (`rsa-sha2-256,rsa-sha2-512`), or a curve can appear as the argument of a call already reported (`ecdsa.GenerateKey(elliptic.P384(), …)`). Findings with the same location, algorithm and parameters are merged, and a generic `EC` reference is dropped when the same line already has the specific ECDSA or ECDH finding.
+
+## Known limits
+
+Static analysis sees what is written, not what runs. PQShift will miss:
+
+- algorithm names built at runtime or read from variables (`Cipher.getInstance(algName)`), unless the literal appears on the same line;
+- Python modules imported under an alias the rules do not know (`from Crypto.PublicKey import RSA as R`);
+- cryptography inside compiled binaries, containers and closed-source dependencies;
+- protocols negotiated by infrastructure you did not scan.
+
+The [benchmark](/pqshift/docs/project/benchmark/) keeps examples of the first two as labelled misses, so improvements are measured rather than claimed. For the last two, use [probes](/pqshift/docs/guides/probing/).
+
+<Note title="Run it twice">
+Static and live results complement each other: a scan says what the code and configuration ask for; a probe says what the endpoint actually does.
+</Note>

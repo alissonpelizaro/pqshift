@@ -1,0 +1,56 @@
+---
+title: Risk scoring
+description: The exact formula behind risk scores, Mosca flags and P1–P4 priorities.
+section: Concepts
+order: 5
+---
+
+Severity is a property of the algorithm under a profile. Risk is a property of *your* system. The model is deliberately simple and additive so every point can be explained, and each finding lists the factors that contributed in `risk.factors`.
+
+## Formula
+
+Quantum-safe and informational findings are not scored. For everything else:
+
+| Component | Points |
+|---|---|
+| **Base**: classically broken | 70 |
+| **Base**: vulnerable key establishment (KEM, key agreement, RSA encryption) | 50 |
+| **Base**: vulnerable signature or other public-key use | 35 |
+| **Base**: library finding | 15 |
+| **Base**: anything else | 20 |
+| Exposure `internet` / `partner` / `internal` / `offline` / `unknown` | +15 / +8 / 0 / −5 / +3 |
+| Sensitive data, +6 per label (`phi`, `pii`, `financial`, `cui`, `classified`, `secrets`, `credentials`, `ip`) | up to +15 |
+| Certificate authority | +5 |
+| **Mosca: X + Y > Z** for a vulnerable asset | +15 key establishment, +8 otherwise |
+| Rule confidence `medium` / `low` | −5 / −10 |
+| Classical fallback next to a hybrid, or WireGuard with a pre-shared key | −20 |
+| Test code | −15 |
+
+The total is clamped to 0–100.
+
+X is the matched asset's `retention-years` (or the default). For signature certificates, X is the longer of that and the years until the certificate expires. Y is `migration-years` and Z is `years-to-crqc`.
+
+## Priorities
+
+| Priority | Score | Reading |
+|---|---|---|
+| **P1** | 75–100 | Exposed today; fix in the current planning cycle |
+| **P2** | 55–74 | High exposure or long-lived; schedule now |
+| **P3** | 35–54 | Part of the planned migration |
+| **P4** | 0–34 | Low exposure; migrate with routine upgrades |
+
+## Example
+
+The nginx `ssl_ecdh_curve X25519:prime256v1` in the example records API:
+
+| | |
+|---|---|
+| Vulnerable key establishment | 50 |
+| Exposure `internet` | +15 |
+| Data `pii`, `phi` | +12 |
+| Mosca: 30 + 5 > 10 | +15 |
+| **Score** | **92 → P1** |
+
+## Effort
+
+Separately from risk, each finding gets an effort estimate: **low** for configuration, runtime and library defaults, or a library that already offers post-quantum algorithms; **medium** for code and other dependencies; **high** for certificates, CAs, private keys and signature schemes. Sorting by priority, then effort, gives a reasonable first sprint.

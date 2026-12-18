@@ -1,0 +1,48 @@
+---
+title: The quantum threat to cryptography
+navTitle: The quantum threat
+description: What a cryptographically relevant quantum computer breaks, what it does not, and why the deadline is earlier than the computer.
+section: Concepts
+order: 1
+---
+import Note from "../../../components/Note.astro";
+
+## What breaks
+
+Almost all public-key cryptography deployed today rests on two problems: factoring large integers (RSA) and computing discrete logarithms (Diffie-Hellman, DSA, and every elliptic-curve scheme: ECDH, X25519, ECDSA, Ed25519). **Shor's algorithm** solves both in polynomial time on a large enough, error-corrected quantum computer, a *cryptographically relevant quantum computer* (CRQC).
+
+When that machine exists, it can recover private keys from public keys. Key sizes do not help: RSA-4096 and P-521 fall just like RSA-2048 and P-256, only somewhat later.
+
+## What survives
+
+Symmetric ciphers and hash functions face **Grover's algorithm**, which offers at most a quadratic speed-up on brute-force search. In practice that halves the security level on paper and less than that in reality, because Grover parallelizes poorly. AES-256, SHA-384 and SHA-512 keep a comfortable margin; AES-128 is generally considered adequate but is excluded by stricter profiles such as CNSA 2.0.
+
+So the migration is about **public-key** cryptography: key establishment and digital signatures.
+
+## Why the deadline is now
+
+### Harvest now, decrypt later
+
+Traffic recorded today can be decrypted the day a CRQC is available. Anyone able to capture and store encrypted traffic (a network operator, a cloud tap, a state actor) can start collecting now. Every TLS session, VPN tunnel and SSH connection whose key exchange is classical is a ciphertext with a future expiry date.
+
+If data must stay secret for longer than the time left before a CRQC, it is already exposed. That is [Mosca's inequality](/pqshift/docs/guides/risk-context/), and it is why PQShift ranks **key establishment** above everything else.
+
+### Trust now, forge later
+
+Signatures have a different clock. A forged signature is only useful while something still trusts the key: a root CA valid until 2040, a firmware signing key burned into devices, a code-signing certificate, a document that must remain verifiable for decades. Long-lived trust anchors need post-quantum (or hybrid) replacements well before a CRQC exists, because replacing them takes years.
+
+## When
+
+Nobody knows, and the estimates keep moving in one direction. Published resource estimates for breaking RSA-2048 dropped from billions of physical qubits in early work to about twenty million in 2019 and to under one million noisy qubits in a 2025 estimate by Craig Gidney. Expert surveys such as the Global Risk Institute's annual *Quantum Threat Timeline Report* put a meaningful probability on a CRQC within ten to fifteen years.
+
+Standards bodies did not wait for certainty. NIST published the first post-quantum standards in August 2024 and set 2035 as the date after which quantum-vulnerable algorithms are disallowed. See [Timelines](/pqshift/docs/concepts/timelines/).
+
+<Note title="What PQShift assumes">
+PQShift does not predict a date. It asks you for one (<code>years-to-crqc</code>, default 10) and applies it consistently, so the assumption is explicit, reviewable and easy to change.
+</Note>
+
+## Further reading
+
+- NIST, [Post-Quantum Cryptography project](https://csrc.nist.gov/projects/post-quantum-cryptography)
+- M. Mosca, *Cybersecurity in an era with quantum computers: will we be ready?* (2015)
+- C. Gidney, *How to factor 2048 bit RSA integers with less than a million noisy qubits* (2025)

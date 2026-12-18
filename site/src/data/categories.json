@@ -1,0 +1,86 @@
+[
+  {
+    "id": "PQS000",
+    "name": "quantum-safe",
+    "title": "Quantum-safe cryptography",
+    "description": "Standardized post-quantum or hybrid algorithm, or symmetric cryptography with adequate margin. Recorded in the inventory.",
+    "defaultSeverity": "info"
+  },
+  {
+    "id": "PQS001",
+    "name": "quantum-vulnerable-key-exchange",
+    "title": "Quantum-vulnerable key establishment",
+    "description": "RSA, Diffie-Hellman or elliptic-curve key establishment. Traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists (harvest now, decrypt later).",
+    "defaultSeverity": "high"
+  },
+  {
+    "id": "PQS002",
+    "name": "quantum-vulnerable-signature",
+    "title": "Quantum-vulnerable signature",
+    "description": "RSA, DSA, ECDSA or EdDSA signatures or keys whose usage could not be narrowed. A quantum computer can forge them (trust now, forge later).",
+    "defaultSeverity": "medium"
+  },
+  {
+    "id": "PQS003",
+    "name": "quantum-vulnerable-certificate",
+    "title": "Certificate with a quantum-vulnerable key",
+    "description": "X.509 certificate whose public key and signature are classical. Plan reissuance with ML-DSA or composite certificates.",
+    "defaultSeverity": "medium"
+  },
+  {
+    "id": "PQS004",
+    "name": "quantum-vulnerable-key-material",
+    "title": "Quantum-vulnerable key material",
+    "description": "Private keys, public keys, SSH keys or CSRs that use classical algorithms.",
+    "defaultSeverity": "medium"
+  },
+  {
+    "id": "PQS005",
+    "name": "classically-broken-algorithm",
+    "title": "Classically broken algorithm",
+    "description": "MD5, SHA-1, DES, 3DES, RC4 or keys below 112-bit security. Insecure today, independent of quantum computing.",
+    "defaultSeverity": "critical"
+  },
+  {
+    "id": "PQS006",
+    "name": "legacy-protocol-version",
+    "title": "Legacy protocol version",
+    "description": "SSL 3.0, TLS 1.0 or TLS 1.1 enabled.",
+    "defaultSeverity": "critical"
+  },
+  {
+    "id": "PQS007",
+    "name": "post-quantum-default-disabled",
+    "title": "Post-quantum default disabled",
+    "description": "Configuration that turns off a hybrid post-quantum key exchange the platform would otherwise use (Go CurvePreferences, GODEBUG tlsmlkem=0, OpenSSH KexAlgorithms removals).",
+    "defaultSeverity": "high"
+  },
+  {
+    "id": "PQS008",
+    "name": "classical-fallback",
+    "title": "Classical fallback",
+    "description": "Classical key exchange offered next to a post-quantum hybrid, or WireGuard with a pre-shared key. Acceptable during transition; remove once clients support the hybrid.",
+    "defaultSeverity": "low"
+  },
+  {
+    "id": "PQS009",
+    "name": "library-without-pqc",
+    "title": "Library without post-quantum support",
+    "description": "Dependency that exposes only classical public-key algorithms, or a version that predates its post-quantum support.",
+    "defaultSeverity": "low"
+  },
+  {
+    "id": "PQS010",
+    "name": "unverified-default-key-exchange",
+    "title": "Key exchange left to library defaults",
+    "description": "TLS or SSH endpoint configured without explicit groups. Post-quantum support depends on the OpenSSL or OpenSSH version deployed.",
+    "defaultSeverity": "low"
+  },
+  {
+    "id": "PQS011",
+    "name": "below-cnsa-2.0-parameters",
+    "title": "Below CNSA 2.0 parameters",
+    "description": "Quantum-safe algorithm whose parameter set does not meet CNSA 2.0 (ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512).",
+    "defaultSeverity": "low"
+  }
+]

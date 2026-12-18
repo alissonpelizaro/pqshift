@@ -1,0 +1,36 @@
+---
+title: Roadmap
+description: What is shipped, what is next, and what is intentionally out of scope.
+section: Project
+order: 3
+---
+
+## Shipped in 0.1
+
+- Source engine for Go (syntax tree), Python, Java, Kotlin, JavaScript, TypeScript, C, C++ and C#.
+- Dependency engine for Go, PyPI, npm, Maven, Gradle, Cargo, Conan and vcpkg, with a library support catalog.
+- Certificate and key engine (PEM anywhere, DER, OpenSSH, keystores, ML-DSA certificates).
+- Configuration engine for nginx, Apache, HAProxy, OpenSSH, OpenVPN, strongSwan, WireGuard, Terraform, cert-manager.
+- Live TLS and SSH probes.
+- NIST IR 8547 and CNSA 2.0 profiles; Mosca-based risk scoring.
+- CycloneDX 1.6 CBOM, SARIF 2.1.0, JSON, Markdown and HTML outputs, with schema validation in CI.
+- `fix` for TLS and SSH configuration, baselines, inline suppressions, CBOM diff.
+- GitHub Action, GitLab template, public benchmark.
+
+## Next
+
+- **Rust and Swift** source rules; deeper **Java** analysis (constant propagation for algorithm names held in variables).
+- **Container images and binaries**: inventory OpenSSL, BoringSSL and Go versions linked into artifacts.
+- **Kubernetes and service mesh**: Istio, Linkerd and Envoy TLS settings; ingress controllers.
+- **Cloud inventory** through read-only APIs: KMS keys, certificate managers, load balancer policies, as live data rather than Terraform.
+- **IDE integration** through SARIF-capable extensions.
+- More `fix` targets: Envoy, Caddy, Traefik, Java `jdk.tls.namedGroups`.
+- Tracking CBOM minimum elements as US federal guidance on cryptographic inventories is published.
+
+## Out of scope
+
+- Implementing cryptography. PQShift recommends libraries; it does not ship algorithms.
+- Breaking or attacking anything. Probes perform handshakes only.
+- A hosted service. The tool runs where your code is.
+
+Ideas and priorities are discussed in [GitHub issues](https://github.com/alissonpelizaro/pqshift/issues).

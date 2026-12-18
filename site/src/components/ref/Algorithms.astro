@@ -1,0 +1,28 @@
+---
+import algos from "../../data/algorithms.json";
+const label: Record<string, string> = {
+  vulnerable: "vulnerable", "quantum-safe": "quantum-safe", hybrid: "hybrid", "classically-broken": "broken", weakened: "weakened", unknown: "unknown",
+};
+---
+<div class="ref-table">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Algorithm</th><th>Primitive</th><th>Status</th><th>Security</th><th>Replacement</th></tr></thead>
+      <tbody>
+        {algos.map((a: any) => (
+          <tr id={a.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}>
+            <td><strong>{a.name}</strong><div class="sub">{a.family}{a.oid && <> · <code>{a.oid}</code></>}</div></td>
+            <td class="langs">{a.primitive}</td>
+            <td><span class={`stamp ${a.status}`}>{label[a.status] ?? a.status}</span></td>
+            <td class="langs">{a.nistQuantumLevel ? `NIST level ${a.nistQuantumLevel}` : a.classicalBits ? `${a.classicalBits}-bit classical` : "—"}</td>
+            <td class="desc">{a.replacement ?? a.description}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+<style>
+  .sub { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+  .desc { font-size: 14px; color: var(--ink-2); min-width: 240px; }
+</style>

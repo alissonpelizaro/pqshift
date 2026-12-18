@@ -1,0 +1,47 @@
+---
+title: CBOM and progress tracking
+navTitle: CBOM & progress
+description: Produce a CycloneDX 1.6 cryptographic bill of materials and compare two of them to measure migration.
+section: Guides
+order: 8
+---
+import Note from "../../../components/Note.astro";
+
+A cryptographic bill of materials (CBOM) is the inventory that crypto-agility programs and procurement increasingly ask for: which algorithms, keys, certificates and protocols a system uses, and where. PQShift writes it in [CycloneDX 1.6](https://cyclonedx.org/capabilities/cbom/), the format OWASP standardized for exactly this.
+
+```bash
+pqshift scan . --format cyclonedx -o app.cdx.json
+pqshift probe tls --targets-file endpoints.txt --format cyclonedx -o endpoints.cdx.json
+```
+
+## What is inside
+
+- One `cryptographic-asset` component per distinct asset, with `cryptoProperties.assetType` set to `algorithm`, `certificate`, `protocol` or `related-crypto-material` (keys).
+- `algorithmProperties`: primitive, parameter set, crypto functions, classical security level and NIST quantum security level.
+- `certificateProperties`: subject, issuer, validity and format.
+- `evidence.occurrences`: every file and line (or endpoint) where the asset appears, with the matched code.
+- Libraries as `library` components with a package URL (`pkg:pypi/cryptography@42.0.8`).
+- Properties prefixed `pqshift:` for what the standard has no field for: quantum status, severity, category, deadline, remediation, risk score and priority, detection rule, confidence, and suppressed occurrences.
+
+The output is validated against the official CycloneDX 1.6 JSON schema in PQShift's test suite on every commit.
+
+## Comparing two CBOMs
+
+```bash
+pqshift diff last-quarter.cdx.json today.cdx.json
+```
+
+`diff` matches assets across the two files and reports what was added, removed and changed, plus readiness before and after. It works on any CycloneDX file with cryptographic assets, not only PQShift's.
+
+With `--fail-on-new` it exits 1 when the second CBOM introduces quantum-vulnerable assets, which makes it a precise pull-request gate:
+
+```yaml
+- run: pqshift scan . --format cyclonedx -o pr.cdx.json --fail-on none
+- run: pqshift diff main.cdx.json pr.cdx.json --fail-on-new
+```
+
+Use `--json` to feed dashboards.
+
+<Note title="Keeping history">
+Store one CBOM per release next to your SBOMs. The sequence of readiness values is the simplest honest migration metric you can show an auditor.
+</Note>

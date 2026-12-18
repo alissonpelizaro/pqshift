@@ -1,0 +1,78 @@
+---
+title: Probing live endpoints
+description: Check which key exchange TLS and SSH servers actually negotiate, and inventory their certificates and host keys.
+section: Guides
+order: 2
+---
+import Note from "../../../components/Note.astro";
+import Figure from "../../../components/Figure.astro";
+
+Configuration files show intent. A probe shows what a server really does after load balancers, CDNs, library defaults and forgotten overrides have had their say.
+
+```bash
+pqshift probe tls api.example.com
+pqshift probe ssh bastion.example.com
+```
+
+<Note kind="warn" title="Authorization">
+A probe performs ordinary handshakes and nothing else: no authentication, no payloads, no exploitation. Still, probe only systems you own or are authorized to test.
+</Note>
+
+## What a TLS probe does
+
+1. A default handshake records the negotiated version, cipher suite, group and the full certificate chain.
+2. Each post-quantum group is offered alone, in turn: `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM1024`. The ones the server accepts are reported.
+3. Each classical group is offered alone (`X25519`, `P-256`, `P-384`, `P-521`) to learn what remains available as fallback.
+4. TLS 1.0 and 1.1 are tried, to catch legacy versions still enabled.
+
+Certificates are recorded, not validated: a probe is an inventory, so expired or self-signed chains are still reported.
+
+## What an SSH probe does
+
+PQShift reads the server banner and its `SSH_MSG_KEXINIT`, the list of key exchange and host key algorithms the server offers, and disconnects. It recognizes `mlkem768x25519-sha256` and `sntrup761x25519-sha512` as hybrids.
+
+## Try it locally
+
+The repository includes two demo endpoints, one with Go's defaults (hybrid key exchange) and one configured like a legacy terminator:
+
+```bash
+go run ./examples/demo-endpoints &
+pqshift probe tls localhost:8443 localhost:8444
+```
+
+<Figure src="probe.png" n="6" alt="pqshift probe tls output for two local demo endpoints" caption="One endpoint negotiates X25519MLKEM768; the other offers only P-256 and still accepts TLS 1.0." width={2552} height={1102} />
+
+## Many endpoints
+
+```bash
+cat > endpoints.txt <<'LIST'
+# one host[:port] per line; comments allowed
+api.example.com
+records.example.com:8443
+LIST
+pqshift probe tls --targets-file endpoints.txt --concurrency 8 --format cyclonedx -o endpoints.cdx.json
+```
+
+| Flag | Default | Effect |
+|---|---|---|
+| `--targets-file` | | One `host[:port]` per line, `#` comments allowed |
+| `--concurrency` | 4 | Endpoints probed in parallel |
+| `--timeout` | 8s | Per-handshake timeout |
+| `--sni` | host name | Override the TLS server name, for IPs or shared front ends |
+| `-c`, `--config` | | `pqshift.yaml` whose `context.assets[].endpoints` set exposure and data for risk scoring |
+
+All output flags of `scan` work here too, including `--fail-on`.
+
+## Feeding risk context
+
+Endpoints match assets by `host:port` in [pqshift.yaml](/pqshift/docs/reference/configuration/), so a probe of your records API inherits its retention and data classification:
+
+```yaml
+context:
+  assets:
+    - name: records-api
+      endpoints: ["records.example.com:443"]
+      data: [pii, phi]
+      retention-years: 30
+      exposure: internet
+```

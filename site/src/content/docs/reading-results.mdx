@@ -1,0 +1,55 @@
+---
+title: Reading the results
+description: Severity, risk priority, categories, quantum status, deadlines and readiness, and how they relate.
+section: Start
+order: 3
+---
+import Note from "../../components/Note.astro";
+
+Every finding carries several independent signals. They answer different questions, so it helps to know which one to sort by.
+
+## Quantum status
+
+What the algorithm is, independent of where it is used.
+
+| Status | Meaning | Examples |
+|---|---|---|
+| `vulnerable` | Broken by Shor's algorithm on a cryptographically relevant quantum computer. | RSA, DH, ECDH, X25519, ECDSA, Ed25519, DSA |
+| `classically-broken` | Already broken or disallowed today, quantum or not. | MD5, SHA-1 signatures, 3DES, RC4, TLS 1.0 |
+| `weakened` | Grover's algorithm reduces the margin; fine at larger sizes. | AES-128, SHA-224 |
+| `hybrid` | Classical and post-quantum combined; secure if either holds. | X25519MLKEM768, SecP256r1MLKEM768 |
+| `quantum-safe` | Standardized post-quantum, or adequately sized symmetric. | ML-KEM, ML-DSA, SLH-DSA, AES-256, SHA-384 |
+
+## Severity
+
+How urgent the finding is under the active [profile](/pqshift/docs/concepts/timelines/), on a fixed scale: `critical`, `high`, `medium`, `low`, `info`.
+
+- **critical**: classically broken algorithms and protocol versions, and public-key parameters below 112 bits (RSA-1024). These are disallowed already.
+- **high**: quantum-vulnerable **key establishment** (exposed to harvest-now-decrypt-later), and configuration that switches off a post-quantum default.
+- **medium**: quantum-vulnerable signatures, certificates and keys; MD5 or SHA-1 used as a plain digest.
+- **low**: classical groups kept as fallback next to a hybrid, libraries without post-quantum support, unverified defaults, and anything in test code.
+- **info**: quantum-safe and hybrid assets, kept for the inventory.
+
+`--fail-on` and `--min-severity` use this scale.
+
+## Risk score and priority
+
+Severity describes the algorithm; **risk** describes your exposure. The score (0–100) combines the kind of asset, how exposed the system is, what data it protects and, above all, whether Mosca's inequality says it is already at risk. Priorities bucket the score: **P1** (75+), **P2** (55+), **P3** (35+), **P4**.
+
+Two identical `ECDH P-256` findings can be P1 in the internet-facing records API and P4 in an offline build tool. That difference only appears once you describe your systems in [pqshift.yaml](/pqshift/docs/guides/risk-context/); without context PQShift uses conservative defaults. The full formula is in [Risk scoring](/pqshift/docs/concepts/risk-scoring/).
+
+## Categories
+
+Each finding belongs to one category, `PQS000` to `PQS011`. Categories are the SARIF rule IDs, so GitHub code scanning groups alerts by them and links each one to its [reference entry](/pqshift/docs/reference/categories/).
+
+## Deadline
+
+The date the active profile retires the algorithm, for example *Deprecated after 2030, disallowed after 2035 (NIST IR 8547)* or *Already disallowed*.
+
+## Quantum readiness
+
+The share of **public-key** assets that are hybrid or quantum-safe. Hashes, symmetric ciphers and library findings are excluded so the number tracks the migration that matters. It is reported in every format and as an output of the GitHub Action, so you can chart it over time.
+
+<Note title="Tags">
+Findings also carry tags such as <code>classical-fallback</code>, <code>disables-pq-default</code>, <code>runtime-default</code>, <code>library-default</code>, <code>private-key</code>, <code>ca</code>, <code>expired</code> and <code>test</code>. They explain why a severity was raised or lowered, and appear in JSON, SARIF properties and CBOM properties.
+</Note>

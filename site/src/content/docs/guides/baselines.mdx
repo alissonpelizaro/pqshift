@@ -1,0 +1,54 @@
+---
+title: Baselines and suppressions
+description: Adopt PQShift on an existing codebase without a red build, and mark intentional uses explicitly.
+section: Guides
+order: 5
+---
+import Note from "../../../components/Note.astro";
+
+A large codebase will have hundreds of quantum-vulnerable assets on day one. They need a migration plan, not a failing build. Baselines and suppressions separate *known* from *new*.
+
+## Baselines
+
+A baseline is a JSON list of finding fingerprints.
+
+```bash
+pqshift baseline . -o .pqshift/baseline.json
+pqshift scan . --baseline .pqshift/baseline.json --fail-on high
+```
+
+Findings whose fingerprint is in the baseline stay in JSON and CBOM output marked `baselined`, are left out of SARIF, and never trigger `--fail-on`. New ones do.
+
+Fingerprints are built from the rule, the file, the matched code and the algorithm, **not the line number**, so moving code around does not resurrect old findings. Changing the vulnerable line itself does, which is what you want.
+
+Set the baseline once in [pqshift.yaml](/pqshift/docs/reference/configuration/) so every run uses it:
+
+```yaml
+baseline: .pqshift/baseline.json
+```
+
+<Note kind="safe" title="Shrink it over time">
+Regenerate the baseline after each migration step and review the diff in the pull request: a shrinking baseline is a measurable migration.
+</Note>
+
+## Inline suppressions
+
+When a use is intentional, say so next to it. A `pqshift:ignore` comment on the same line or the line above suppresses findings on that line:
+
+```go
+// pqshift:ignore the probe offers classical groups on purpose, to detect fallback.
+var classicalGroups = []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521}
+```
+
+```nginx
+ssl_ecdh_curve prime256v1;  # pqshift:ignore partner appliance, tracked in OPS-1234
+```
+
+Suppressed findings stay auditable: they are counted in the summary, kept in JSON with `suppressed: true`, and kept in the CBOM, where the property `pqshift:suppressedOccurrences` counts them. The table and SARIF leave them out, so they do not raise code scanning alerts. Write the reason in the comment; reviewers will ask.
+
+PQShift scans itself in CI with exactly this mechanism: its probe has to offer TLS 1.0 and classical groups to detect them, and those lines are suppressed with a justification.
+
+## Baseline or suppression?
+
+- **Baseline** for debt you intend to migrate.
+- **Suppression** for uses that are correct as they are: interoperability tests, protocol probes, legacy verification of old signatures.

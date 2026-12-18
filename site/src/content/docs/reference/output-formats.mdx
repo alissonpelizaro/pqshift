@@ -1,0 +1,78 @@
+---
+title: Output formats
+description: The JSON schema, the CycloneDX CBOM mapping, the SARIF mapping, Markdown and HTML.
+section: Reference
+order: 7
+---
+import Note from "../../../components/Note.astro";
+
+| Format | Flag value | Default file | Best for |
+|---|---|---|---|
+| Table | `table` | terminal | People |
+| JSON | `json` | `pqshift.json` | Scripts and dashboards |
+| CycloneDX 1.6 | `cyclonedx`, `cbom`, `cdx` | `pqshift.cdx.json` | Inventory, procurement, `pqshift diff` |
+| SARIF 2.1.0 | `sarif` | `pqshift.sarif` | GitHub code scanning and other SAST viewers |
+| Markdown | `markdown`, `md` | `pqshift.md` | Pull-request comments, job summaries |
+| HTML | `html` | `pqshift-report.html` | Sharing and archiving; one file, no external assets |
+
+## JSON
+
+```json
+{
+  "tool": "pqshift",
+  "version": "0.1.0",
+  "target": "examples/records-service",
+  "profile": "nist-ir-8547",
+  "startedAt": "2026-12-17T20:48:02Z",
+  "durationMs": 4,
+  "summary": {
+    "filesScanned": 10, "assets": 19, "findings": 19,
+    "bySeverity": { "high": 9, "medium": 7, "low": 3 },
+    "readinessPercent": 0, "atRiskNow": 13
+  },
+  "findings": [ … ]
+}
+```
+
+Each finding:
+
+| Field | Description |
+|---|---|
+| `id` | Stable fingerprint (rule, path, matched code, algorithm); used by baselines and SARIF `partialFingerprints` |
+| `ruleId`, `engine` | The detection rule and engine |
+| `category` | `PQS000`–`PQS011` |
+| `assetType` | `algorithm`, `certificate`, `protocol`, `related-crypto-material` |
+| `algorithm`, `family`, `primitive`, `function` | Normalized algorithm and how it is used |
+| `keySize`, `curve`, `parameter`, `oid` | Parameters when known |
+| `quantumStatus` | `vulnerable`, `classically-broken`, `weakened`, `hybrid`, `quantum-safe`, `unknown` |
+| `severity`, `confidence` | Profile severity and rule confidence |
+| `title`, `message`, `remediation`, `deadline` | Human-readable explanation |
+| `location` | `path`, `line`, `column`, `snippet`, or `endpoint` for probes |
+| `certificate`, `protocol`, `library` | Type-specific details |
+| `risk` | `score`, `priority`, `atRiskNow`, `exposure`, `data`, `retentionYears`, `effort`, `factors`, `contextMatched` |
+| `tags` | E.g. `classical-fallback`, `disables-pq-default`, `test`, `private-key` |
+| `baselined`, `suppressed` | Present when true |
+
+## CycloneDX
+
+See [CBOM and progress tracking](/pqshift/docs/guides/cbom/) for the structure. Mapping highlights:
+
+| PQShift | CycloneDX 1.6 |
+|---|---|
+| Algorithm finding | `components[type=cryptographic-asset].cryptoProperties.algorithmProperties` |
+| Primitive | `algorithmProperties.primitive` (`pke`, `signature`, `kem`, `key-agree`, `hash`, `ae`, …) |
+| Usage | `algorithmProperties.cryptoFunctions` (`keygen`, `sign`, `encapsulate`, …) |
+| Key size or parameter set | `algorithmProperties.parameterSetIdentifier` |
+| Security | `classicalSecurityLevel`, `nistQuantumSecurityLevel` |
+| Certificate | `cryptoProperties.certificateProperties` |
+| Each location | `evidence.occurrences[]` with `location`, `line`, `additionalContext` |
+| Library | `components[type=library]` with `purl` |
+| Everything else | `properties[]` named `pqshift:*` |
+
+## SARIF
+
+One rule per [category](/pqshift/docs/reference/categories/), with `help`, `helpUri` and a `security-severity` so GitHub ranks alerts as critical, high, medium or low. Results carry the algorithm, quantum status, detection rule, risk score and priority as properties, and the fingerprint as `partialFingerprints["pqshift/v1"]` so alerts survive line changes. Suppressed and baselined findings, and endpoint findings without a file, are not included.
+
+<Note title="Schemas are tested">
+PQShift's test suite validates its CycloneDX output against the official <code>bom-1.6.schema.json</code> and its SARIF output against <code>sarif-schema-2.1.0.json</code> on every commit.
+</Note>

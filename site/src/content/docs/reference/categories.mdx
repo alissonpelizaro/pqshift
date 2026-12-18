@@ -1,0 +1,12 @@
+---
+title: Finding categories
+navTitle: Categories (PQS000–011)
+description: The twelve categories every finding belongs to. They are the rule IDs in SARIF and GitHub code scanning.
+section: Reference
+order: 3
+---
+import Categories from "../../../components/ref/Categories.astro";
+
+Each finding is classified into exactly one category. Categories are stable identifiers: they are the SARIF `ruleId`, the `category` field in JSON and the `pqshift:category` property in the CBOM, and GitHub code scanning links each alert to its entry below. The default severity can be raised or lowered per finding by the profile and tags; see [Reading the results](/pqshift/docs/reading-results/).
+
+<Categories />
