@@ -21,8 +21,9 @@ PQShift recommends algorithms and libraries from public standards (NIST FIPS 203
 
 - Versions follow [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may change the CLI, the JSON output and severity policy. Each such change is listed in the [changelog](CHANGELOG.md).
 - CycloneDX and SARIF outputs always follow their published schemas. Both are validated in CI.
-- Releases are tagged from `main`, built by GoReleaser in GitHub Actions, and published with checksums and provenance attestations.
-- The `v0` tag of the GitHub Action moves to the latest 0.x release.
+- [Release Drafter](https://github.com/release-drafter/release-drafter) keeps a draft of the next release on every merge to `main`. Pull request titles choose the section and the version bump: `feat` raises the minor version, a breaking change (`feat!:` or a `BREAKING CHANGE` footer) the major version, and everything else the patch version. Changes scoped to `site` or typed `docs` never raise more than a patch.
+- A maintainer cuts the release from **Actions → release → Run workflow** (or by pushing the drafted tag). GoReleaser builds the archives, fills the draft, keeps its notes and publishes it with checksums and build provenance attestations.
+- The workflow then moves the major tag of the GitHub Action (`v0` while the project is 0.x) to the new release. If GitHub refuses the move because workflow files changed since the last release, the run prints the two commands to move it by hand.
 
 ## Changes to this document
 
